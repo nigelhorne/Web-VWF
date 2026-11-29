@@ -11,7 +11,7 @@ Web::VWF::Display - The base class of the pages
 
 =head1 VERSION
 
-Version 0.004.1
+Version 0.004.2
 
 =head1 DESCRIPTION
 
@@ -109,7 +109,7 @@ server-side form handling and do not need CSRF tokens at all:
 
 # -----------------------------------------------------------------------
 
-use version; our $VERSION = version->declare('0.004.1');
+use version; our $VERSION = version->declare('0.004.2');
 
 use v5.20;
 use strict;
@@ -817,6 +817,11 @@ sub http
 	#   Maps made by HTML::OSM load Leaflet from unpkg.com and tiles from
 	#   openstreetmap.org.  Only the version of Leaflet that HTML::OSM uses is
 	#   allowed, since unpkg.com serves every package on npm.
+	#   The charts on the meta_data page are drawn by D3, from HTML::D3, so
+	#   the one file that the template loads is allowed from d3js.org.
+	#   reCAPTCHA, on the captcha page, loads a script from google.com, which
+	#   loads more from gstatic.com and draws its widget in a frame, so
+	#   frame-src is needed too: without it default-src would block the frame.
 	# Strict-Transport-Security: instructs the browser to use HTTPS for the
 	#   next year; includeSubDomains covers all sub-sites.
 	return $rc .
@@ -825,7 +830,8 @@ sub http
 		"X-XSS-Protection: 1; mode=block\n" .
 		"Referrer-Policy: strict-origin-when-cross-origin\n" .
 		"Content-Security-Policy: default-src 'self'; " .
-			"script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet\@1.9.4/; " .
+			"script-src 'self' 'unsafe-inline' https://unpkg.com/leaflet\@1.9.4/ https://d3js.org/d3.v7.min.js https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; " .
+			"frame-src 'self' https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; " .
 			"style-src 'self' 'unsafe-inline' https://unpkg.com/leaflet\@1.9.4/; " .
 			"img-src 'self' data: https://unpkg.com/leaflet\@1.9.4/ https://*.tile.openstreetmap.org\n" .
 		"Strict-Transport-Security: max-age=31536000; includeSubDomains\n\n";

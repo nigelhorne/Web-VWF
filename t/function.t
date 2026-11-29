@@ -30,6 +30,7 @@ use Test::Memory::Cycle;
 
 use Cwd qw(abs_path);
 use File::Spec;
+use Time::Piece;
 use File::Temp qw(tempdir);
 use FindBin qw($Bin);
 use POSIX qw(strftime);
@@ -1767,6 +1768,23 @@ subtest 'Web::VWF::Display' => sub {
 			"Content-Security-Policy: default-src 'self'", 'Strict-Transport-Security: max-age=31536000; includeSubDomains') {
 			like($headers, qr/^\Q$h\E/m, "has $h");
 		}
+		# A script the policy does not list is blocked by the browser, which
+		# leaves the meta_data charts as empty frames and the captcha page
+		# with nothing to solve
+		my ($script_src) = $headers =~ /script-src ([^;\n]+)/;
+		# A source ending in / covers everything below it
+		my @sources = split(/ /, $script_src);
+		foreach my $page (qw(meta_data captcha)) {
+			my $template = File::Spec->catfile($Bin, File::Spec->updir(), qw(example templates web Web VWF Display), "$page.tmpl");
+			open(my $fh, '<', $template) or die "$template: $!";
+			my @scripts = do { local $/; <$fh> } =~ /<script\b[^>]*\bsrc="(https:[^"]+)"/g;
+			close($fh);
+			ok(scalar(@scripts), "the $page template loads a script");
+			foreach my $url (@scripts) {
+				ok((grep { $url eq $_ || (m{/\z} && index($url, $_) == 0) } @sources), "the policy allows $url");
+			}
+		}
+		like($headers, qr{frame-src [^;\n]*https://www\.google\.com/recaptcha/}, 'the policy allows the reCAPTCHA frame');
 		like($printed, qr/^Link: <\/a\.css>; rel=preload; as=style$/m, 'preload header');
 		like($printed, qr/^Link: <\/f\.woff>; rel=preload; as=font; crossorigin$/m, 'font preload is crossorigin');
 		like($printed, qr/^Set-Cookie: session=abc; path=\/; HttpOnly; SameSite=Strict; Secure$/m, 'secure cookie over https');
@@ -2063,7 +2081,7 @@ subtest 'Web::VWF::Display::index' => sub {
 		my $display = $page->();
 		delete $display->{'_info'};
 		croaks_with(sub { $display->html() }, 'Missing _info in object', 'no info');
-		croaks_with(sub { $page->(params => { name => 'x' })->html() }, "Missing 'index' handle", 'no database');
+		croaks_with(sub { $page->(params => { name => 'x' }, person => 'alice')->html() }, "Missing 'index' handle", 'no database to find a person in');
 		croaks_with(sub { $page->(params => { name => 'x' }, person => 'mallory')->html(index => $index_db) },
 			'No email entry assigned to mallory', 'unknown person');
 		restore_all();
@@ -2215,7 +2233,7 @@ subtest 'Web::VWF::Display::meta_data' => sub {
 
 	subtest 'get_request_rate_24h' => sub {
 		my $t = $stamp->($minute);
-		my $hour = substr($t, 11, 2) . ':00';
+		my $hour = Time::Piece->strptime($t, '%Y-%m-%d %H:%M:%S')->strftime('%a %H:00');
 		my $rows = $log->(
 			{ time => $t, http_code => 200 },
 			{ time => $t, http_code => 503 },
@@ -2233,7 +2251,7 @@ subtest 'Web::VWF::Display::meta_data' => sub {
 
 	subtest 'get_latency_24h' => sub {
 		my $t = $stamp->($minute);
-		my $hour = substr($t, 11, 2) . ':00';
+		my $hour = Time::Piece->strptime($t, '%Y-%m-%d %H:%M:%S')->strftime('%a %H:00');
 		my $r = $display->get_latency_24h($log->(map { { time => $t, duration_ms => $_ } } 10, 20, 30, 40), 'x');
 		is_deeply($r->{'avg'}, [[$hour, 25]], 'average');
 		is_deeply($r->{'p95'}, [[$hour, 30]], '95th percentile');
