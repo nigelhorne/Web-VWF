@@ -38,6 +38,26 @@ L<Web::VWF::Display::index> reads the address of the person named by C<?person=>
 with C<$index-E<gt>email({ entry =E<gt> $person })>.  A page is given this handle
 as C<index>, see L<Web::VWF/CONFIGURATION>.
 
+=head1 METHODS
+
+It has none of its own.  C<new> and the queries are those of
+L<Database::Abstraction>.
+
+=head2 new
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		directory => { type => 'string' },	# where index.csv is
+		logger => { type => 'object', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object', isa => 'Web::VWF::Data::index' }
+
 =head1 AUTHOR
 
 Nigel Horne, C<< <njh at nigelhorne.com> >>

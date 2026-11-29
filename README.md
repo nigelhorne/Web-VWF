@@ -114,10 +114,6 @@ Then write `$SITE/conf/default`.  This is enough to start with:
     			<name>index</name>
     			<description>The home page</description>
     		</page>
-    		<page>
-    			<name>meta_data</name>
-    			<description>Charts of the server and its traffic</description>
-    		</page>
     	</display>
     	<SiteTitle>
     		<Default>My Site</Default>
@@ -139,7 +135,6 @@ Test the site from the command line before pointing the web server at it:
 
 ```
     CONFIG_DIR=$SITE/conf root_dir=$SITE perl $SITE/cgi-bin/page.fcgi page=index
-    CONFIG_DIR=$SITE/conf root_dir=$SITE perl $SITE/cgi-bin/page.fcgi page=meta_data
 ```
 
 `CONFIG_DIR` stops configuration found elsewhere on the machine, such as in
@@ -167,8 +162,18 @@ Some things to bear in mind:
     who it can send to.  Replace the example's entries with your own.  The rest of
     the site works without it.
 
-- `meta_data` shows details of the server and its traffic to anyone who asks for
-    it.  Leave it out of `display` if that is not wanted.
+- The configuration above leaves out the `meta_data` dashboard, because it shows
+    details of the server and its traffic to anyone who asks for it.  If you want it
+    to be public, add it inside `<display>`:
+
+    ```xml
+    <page>
+        <name>meta_data</name>
+        <description>Charts of the server and its traffic</description>
+    </page>
+    ```
+
+    and test it with `page=meta_data`.
 
 ## Configuration
 
@@ -398,6 +403,26 @@ being refused.  When it is not, the hard limit refuses with a plain-text `429`.
     made for each process and the tokens do not outlive it.  See
     [Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).
 
+- `security.content_security_policy`
+
+    Sources to add to the `Content-Security-Policy` header, for scripts, images and
+    so on that your own templates load from elsewhere.  Every page is sent with a
+    policy that allows scripts from the site itself, inline scripts, Leaflet 1.9.4,
+    D3 v7 and Google reCAPTCHA; browsers block anything else.  Use one element for
+    each directive, with several sources separated by spaces or commas:
+
+    ```xml
+    <security>
+        <content_security_policy>
+            <script-src>https://www.googletagmanager.com/gtag/js</script-src>
+            <connect-src>https://www.google-analytics.com</connect-src>
+        </content_security_policy>
+    </security>
+    ```
+
+    The directives that can be added to are `script-src`, `style-src`, `img-src`,
+    `frame-src`, `connect-src`, `font-src` and `media-src`.
+
 ### `Throttle`
 
 The per-address throttle used by [Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow) and by
@@ -515,6 +540,10 @@ language from `LANG` and prints debug logging to STDOUT among the response.
 `run` refuses to run again from inside itself, and to run while the script is
 still being compiled, which happens when something reads the page script as if
 it were a configuration file.  It prints a message on STDERR and returns.
+
+If the access log (the `vwflog` setting) does not exist or is empty, it is
+created with its header row before the page is rendered.  A log that cannot be
+written is reported to the logger; the request is still served.
 
 #### Api Specification
 

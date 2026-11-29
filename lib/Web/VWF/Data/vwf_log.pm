@@ -45,6 +45,28 @@ The framework builds this handle itself and gives it to every page as
 C<vwf_log>, which is what L<Web::VWF::Display::meta_data> reads.  It is not one
 of the C<data> drivers a site declares.
 
+=head1 METHODS
+
+It has none of its own.  C<new> and the queries are those of
+L<Database::Abstraction>.
+
+=head2 new
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		directory => { type => 'string' },	# of the log
+		filename => { type => 'string' },	# of the log, without the directory
+		no_entry => { type => 'boolean', optional => 1 },	# the framework sets it
+		logger => { type => 'object', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object', isa => 'Web::VWF::Data::vwf_log' }
+
 =head1 AUTHOR
 
 Nigel Horne, C<< <njh at nigelhorne.com> >>

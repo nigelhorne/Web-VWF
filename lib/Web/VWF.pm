@@ -29,6 +29,7 @@ use Class::Simple;
 use Config::Abstraction;
 use Database::Abstraction;
 # use Devel::Confess;
+use Fcntl qw(:flock);
 use File::Basename;
 # The address is always defined: CGI::Alert warns about an undefined one, which
 # fails the B::Lint/warnings::unused check in CI and, in a FastCGI worker where
@@ -302,10 +303,6 @@ Then write F<$SITE/conf/default>.  This is enough to start with:
 				<name>index</name>
 				<description>The home page</description>
 			</page>
-			<page>
-				<name>meta_data</name>
-				<description>Charts of the server and its traffic</description>
-			</page>
 		</display>
 		<SiteTitle>
 			<Default>My Site</Default>
@@ -325,7 +322,6 @@ C<states> page and data, and its keys and secrets are placeholders.
 Test the site from the command line before pointing the web server at it:
 
 	CONFIG_DIR=$SITE/conf root_dir=$SITE perl $SITE/cgi-bin/page.fcgi page=index
-	CONFIG_DIR=$SITE/conf root_dir=$SITE perl $SITE/cgi-bin/page.fcgi page=meta_data
 
 C<CONFIG_DIR> stops configuration found elsewhere on the machine, such as in
 F<~/lib/conf>, being mixed in.
@@ -362,8 +358,16 @@ the site works without it.
 
 =item *
 
-C<meta_data> shows details of the server and its traffic to anyone who asks for
-it.  Leave it out of C<display> if that is not wanted.
+The configuration above leaves out the C<meta_data> dashboard, because it shows
+details of the server and its traffic to anyone who asks for it.  If you want it
+to be public, add it inside C<< <display> >>:
+
+	<page>
+		<name>meta_data</name>
+		<description>Charts of the server and its traffic</description>
+	</page>
+
+and test it with C<page=meta_data>.
 
 =back
 
@@ -606,6 +610,12 @@ The secret the CSRF tokens are signed with.  Without one a random secret is
 made for each process and the tokens do not outlive it.  See
 L<Web::VWF::Display>.
 
+=item C<security.content_security_policy>
+
+Sources to add to the C<Content-Security-Policy> header, for scripts, images and
+so on that your own templates load from elsewhere.  See
+L<Web::VWF::Display/Content-Security-Policy>.
+
 =back
 
 =head2 C<throttle>
@@ -751,6 +761,10 @@ language from C<LANG> and prints debug logging to STDOUT among the response.
 C<run> refuses to run again from inside itself, and to run while the script is
 still being compiled, which happens when something reads the page script as if
 it were a configuration file.  It prints a message on STDERR and returns.
+
+If the access log (the C<vwflog> setting) does not exist or is empty, it is
+created with its header row before the page is rendered.  A log that cannot be
+written is reported to the logger; the request is still served.
 
 =head3 API SPECIFICATION
 
@@ -2265,16 +2279,22 @@ sub _csv_escape
 
 # Write one access record to vwf.log (CSV format) and optionally to syslog.
 # All user-influenced fields are escaped through _csv_escape before output.
-# Create the log file, with its header row, if there isn't one yet
+# Create the log file, with its header row, if there isn't one yet.  Several
+# workers can get here at once, so it is opened for appending, which cannot
+# truncate another's rows, and the header is written under a lock only while the
+# file is empty.  An empty file left by logrotate is given its header too.
 sub _create_vwflog
 {
 	my ($vwflog) = @_;
 
-	return if(-e $vwflog);
+	return if(-s $vwflog);
 
-	open(my $fout, '>', $vwflog);
-	print $fout '"domain_name","time","IP","country","type","language","http_code","template","args","messages","error","duration_ms"',
-		"\n";
+	open(my $fout, '>>', $vwflog);
+	flock($fout, LOCK_EX);
+	unless(-s $fout) {
+		print $fout '"domain_name","time","IP","country","type","language","http_code","template","args","messages","error","duration_ms"',
+			"\n";
+	}
 	close $fout;
 }
 
@@ -2305,8 +2325,6 @@ sub _vwflog
 	}
 	$message ||= '';
 
-	_create_vwflog($vwflog);
-
 	# Collect any warn/notice-level messages emitted during this request.
 	my $warnings;
 	if(my $messages = $info->messages()) {
@@ -2318,9 +2336,12 @@ sub _vwflog
 
 	my $country = $lingua->country() || 'unknown';
 
-	# Open the log in append mode.  If the open fails we skip logging silently
-	# so that a disk-full or permissions error does not crash the live request.
-	if(open(my $fout, '>>', $vwflog)) {
+	# Append the record.  autodie makes a failed open fatal, even inside an if,
+	# so catch it: a full disc or wrong permissions must not crash a live request,
+	# nor lose the syslog copy below.
+	eval {
+		_create_vwflog($vwflog);
+		open(my $fout, '>>', $vwflog);
 		# SECURITY - CSV injection defence:
 		#   Every user-visible field is passed through _csv_escape so that
 		#   embedded double-quotes cannot break the CSV column structure, and
@@ -2341,7 +2362,8 @@ sub _vwflog
 			$duration_ms,
 			"\n";
 		close($fout);
-	}
+	};
+	$logger->warn("Can't write to $vwflog: $@") if($@ && $logger);
 
 	# Optionally mirror the record to syslog (configured via the syslog stanza).
 	if($syslog) {

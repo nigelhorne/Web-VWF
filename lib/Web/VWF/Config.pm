@@ -88,6 +88,25 @@ B<Returns:> Blessed Web::VWF::Config object
 
 B<Throws:> Error::Simple on configuration errors
 
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		info => { type => 'object', optional => 1 },
+		logger => { type => 'object', optional => 1 },	# with a debug() method
+		directory => { type => 'string', optional => 1 },
+		config_directory => { type => 'string', optional => 1 },	# must exist
+		config_file => { type => 'string', optional => 1 },
+		config => { type => 'hashref', optional => 1 },
+		lingua => { type => 'object', optional => 1 },
+		debug => { type => 'boolean', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object', isa => 'Web::VWF::Config' }
+
 =head3 FORMAL SPECIFICATION
 
     [STRING, HASH, LOGGER]

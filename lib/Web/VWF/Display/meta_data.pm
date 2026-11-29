@@ -38,7 +38,7 @@ use Time::Piece;
 use Time::Seconds;
 
 # The browser types counted in the breakdown chart.
-# Keep this in step with VWF::Display::_types() and CGI::Info::browser_type().
+# Keep this in step with Web::VWF::Display::_types() and CGI::Info::browser_type().
 Readonly my @BROWSER_TYPES => ('web', 'mobile', 'search', 'robot', 'ai');
 
 # A request cannot have taken longer than the window these charts cover, so a
@@ -472,6 +472,9 @@ memory, disk and uptime, the counts of requests, and five L<HTML::D3> charts: th
 browser types, the HTTP status codes, requests and errors per hour, latency per
 hour, and the slowest endpoints.  A chart with nothing to draw is replaced by a
 sentence saying so.  It needs L<HTML::D3> 0.30 or later.
+
+An access log with no requests in it, as on a new site or just after the log
+is rotated, is not an error: the charts say that there is nothing to show.
 
 =head1 METHODS
 

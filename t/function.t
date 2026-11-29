@@ -1115,7 +1115,34 @@ subtest 'Web::VWF' => sub {
 	};
 };
 
-# ===========================================================================
+subtest 'Web::VWF - the access log' => sub {
+	my $dir = File::Temp::tempdir(CLEANUP => 1);
+	my $slurp = sub { open(my $fh, '<', $_[0]) or die "$_[0]: $!"; local $/; return <$fh> };
+	my $log = File::Spec->catfile($dir, 'vwf.log');
+
+	Web::VWF::_create_vwflog($log);
+	like($slurp->($log), qr/\A"domain_name",[^\n]*"duration_ms"\n\z/, 'a new log is a header row');
+	Web::VWF::_create_vwflog($log);
+	is(() = $slurp->($log) =~ /\n/g, 1, 'written once');
+
+	# logrotate's "create" leaves an empty file behind
+	open(my $fh, '>', $log) or die "$log: $!";
+	close($fh);
+	Web::VWF::_create_vwflog($log);
+	like($slurp->($log), qr/\A"domain_name"/, 'an empty log is given its header');
+
+	open($fh, '>', $log) or die "$log: $!";
+	print $fh "kept\n";
+	close($fh);
+	Web::VWF::_create_vwflog($log);
+	is($slurp->($log), "kept\n", 'what is there is never overwritten');
+
+	lives_ok {
+		Web::VWF::_vwflog(bless({}, 'Web::VWF'), File::Spec->catfile($dir, 'missing', 'vwf.log'),
+			Local::Info->new(), Local::Lingua->new(country => 'gb', language => 'en'))
+	} 'a log that cannot be written does not stop the request';
+};
+
 subtest 'Web::VWF::CAPTCHA' => sub {
 	fresh();
 	my $json_reply = sub { HTTP::Response->new(200, 'OK', ['Content-Type' => 'application/json'], shift) };
@@ -1801,6 +1828,34 @@ subtest 'Web::VWF::Display' => sub {
 			$printable =~ s/\n/\\n/g;
 			croaks_with(sub { $display->http('Retry-After' => $bad) }, "Retry-After must be a number of seconds, not '$bad'", "Retry-After '$printable'");
 		}
+	};
+
+	subtest 'http - sources the site adds to the policy' => sub {
+		my $policy = sub {
+			my ($csp) = @_;
+			my $display = make_display(
+				_filename => '/t/page.tmpl',
+				config => { security => { content_security_policy => $csp } },
+				logger => Local::Logger->new(),
+			);
+			my ($rc) = $display->http() =~ /^Content-Security-Policy: (.*)$/m;
+			return { map { split(/ /, $_, 2) } split(/; /, $rc) };
+		};
+		my $default = $policy->(undef);
+		ok(!exists($default->{'connect-src'}), 'no connect-src unless asked for');
+
+		my $got = $policy->({
+			'script-src' => 'https://a.example.com/a.js, https://b.example.com/',
+			'connect-src' => ['https://c.example.com', 'https://c.example.com'],
+		});
+		is($got->{'script-src'}, "$default->{'script-src'} https://a.example.com/a.js https://b.example.com/", 'added to the defaults');
+		is($got->{'connect-src'}, "'self' https://c.example.com", q{a new directive keeps 'self'});
+		is($got->{'default-src'}, "'self'", 'default-src is as it was');
+
+		# These go straight into a header, so nothing may end a directive or a line
+		$got = $policy->({ 'script-src' => "https://d.example.com;object-src", 'img-src' => "x\0y", 'default-src' => '*' });
+		is_deeply($got, $default, 'unusable sources and directives are ignored');
+		is_deeply($policy->('https://e.example.com'), $default, 'a setting of the wrong shape is ignored');
 	};
 
 	subtest 'html - templates' => sub {
