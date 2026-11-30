@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.004.2
+0.004.2	Sun Nov 29 08:38:11 PM EST 2026
 	[ Bug Fixes ]
 	- The Content-Security-Policy blocked D3, leaving the meta_data charts empty, and
 	reCAPTCHA, leaving the CAPTCHA page with nothing to solve.

@@ -96,9 +96,9 @@ distribution's directory, with `SITE` set to the new site's directory:
     cp example/cgi-bin/page.fcgi $SITE/cgi-bin/
     cp example/databases/index.csv $SITE/databases/
     cp example/templates/web/Web/VWF/Display/index.tmpl \
-    	example/templates/web/Web/VWF/Display/meta_data.tmpl \
-    	example/templates/web/Web/VWF/Display/captcha.tmpl \
-    	$SITE/templates/web/Web/VWF/Display/
+            example/templates/web/Web/VWF/Display/meta_data.tmpl \
+            example/templates/web/Web/VWF/Display/captcha.tmpl \
+            $SITE/templates/web/Web/VWF/Display/
     chmod +x $SITE/cgi-bin/page.fcgi
 ```
 
@@ -107,27 +107,27 @@ Then write `$SITE/conf/default`.  This is enough to start with:
 ```
     <?xml version="1.0"?>
     <config>
-    	<root_dir>/path/to/the/site</root_dir>
-    	<vwflog>/var/log/example.com/vwf.log</vwflog>
-    	<display>
-    		<page>
-    			<name>index</name>
-    			<description>The home page</description>
-    		</page>
-    	</display>
-    	<SiteTitle>
-    		<Default>My Site</Default>
-    	</SiteTitle>
-    	<security>
-    		<csrf>
-    			<secret>the output of: openssl rand -hex 32</secret>
-    		</csrf>
-    	</security>
+            <root_dir>/path/to/the/site</root_dir>
+            <vwflog>/var/log/example.com/vwf.log</vwflog>
+            <display>
+                    <page>
+                            <name>index</name>
+                            <description>The home page</description>
+                    </page>
+            </display>
+            <SiteTitle>
+                    <Default>My Site</Default>
+            </SiteTitle>
+            <security>
+                    <csrf>
+                            <secret>the output of: openssl rand -hex 32</secret>
+                    </csrf>
+            </security>
     </config>
 ```
 
 The web server must be able to write the `vwflog` file.  To show a CAPTCHA to
-a client that makes too many requests, add the [`Recaptcha`](#recaptcha) settings.  `example/conf/default`
+a client that makes too many requests, add ["`recaptcha`"](#recaptcha).  `example/conf/default`
 shows more settings, but do not use it unchanged: it names the example's own
 `states` page and data, and its keys and secrets are placeholders.
 
@@ -143,7 +143,7 @@ Test the site from the command line before pointing the web server at it:
 Some things to bear in mind:
 
 - If the configuration has a `<display><directory>`, page modules are loaded
-    from there and _not_ from `@INC`, so copy them into it:
+from there and _not_ from `@INC`, so copy them into it:
 
     ```
         cp lib/Web/VWF/Display/index.pm lib/Web/VWF/Display/meta_data.pm /that/directory/
@@ -153,24 +153,21 @@ Some things to bear in mind:
     must be copied again after an upgrade.
 
 - A module and its template go together.  After copying a newer `meta_data.pm`,
-    copy `meta_data.tmpl` too, or the charts will be missing.
-
+copy `meta_data.tmpl` too, or the charts will be missing.
 - Templates may be under `templates/default/web/` instead of `templates/web/`.
-    Copy to whichever the site already uses.
-
+Copy to whichever the site already uses.
 - The contact form on the home page needs `databases/index.csv`, which lists
-    who it can send to.  Replace the example's entries with your own.  The rest of
-    the site works without it.
-
+who it can send to.  Replace the example's entries with your own.  The rest of
+the site works without it.
 - The configuration above leaves out the `meta_data` dashboard, because it shows
-    details of the server and its traffic to anyone who asks for it.  If you want it
-    to be public, add it inside `<display>`:
+details of the server and its traffic to anyone who asks for it.  If you want it
+to be public, add it inside `<display>`:
 
-    ```xml
-    <page>
-        <name>meta_data</name>
-        <description>Charts of the server and its traffic</description>
-    </page>
+    ```
+        <page>
+                <name>meta_data</name>
+                <description>Charts of the server and its traffic</description>
+        </page>
     ```
 
     and test it with `page=meta_data`.
@@ -406,22 +403,8 @@ being refused.  When it is not, the hard limit refuses with a plain-text `429`.
 - `security.content_security_policy`
 
     Sources to add to the `Content-Security-Policy` header, for scripts, images and
-    so on that your own templates load from elsewhere.  Every page is sent with a
-    policy that allows scripts from the site itself, inline scripts, Leaflet 1.9.4,
-    D3 v7 and Google reCAPTCHA; browsers block anything else.  Use one element for
-    each directive, with several sources separated by spaces or commas:
-
-    ```xml
-    <security>
-        <content_security_policy>
-            <script-src>https://www.googletagmanager.com/gtag/js</script-src>
-            <connect-src>https://www.google-analytics.com</connect-src>
-        </content_security_policy>
-    </security>
-    ```
-
-    The directives that can be added to are `script-src`, `style-src`, `img-src`,
-    `frame-src`, `connect-src`, `font-src` and `media-src`.
+    so on that your own templates load from elsewhere.  See
+    ["Content-Security-Policy" in Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay#Content-Security-Policy).
 
 ### `Throttle`
 
