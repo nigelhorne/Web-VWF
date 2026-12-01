@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.004.3
+0.004.3	Tue Dec  1 10:33:09 AM EST 2026
 	[ Bug Fixes ]
 	- The CAPTCHA page died with "Can't call method "recaptcha" on unblessed reference",
 	so no client over the rate limit was ever shown it.
