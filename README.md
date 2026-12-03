@@ -4,7 +4,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 ## Version
 
-Version 0.004.3
+Version 0.004.4
 
 ## Synopsis
 

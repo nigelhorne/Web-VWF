@@ -1,5 +1,14 @@
 Revision history for Web-VWF
 
+0.004.4
+	[ Bug Fixes ]
+	- A request is no longer lost when the syslog daemon cannot be reached: the
+	failure to mirror the access record to syslog is trapped, and logged once
+	until a write succeeds again, rather than on every request.
+	- An access record with wide characters could not be written to syslog, and
+	writing it to vwf.log warned "Wide character in print".  Its values are now
+	written to both as UTF-8.
+
 0.004.3	Tue Dec  1 10:33:09 AM EST 2026
 	[ Bug Fixes ]
 	- The CAPTCHA page died with "Can't call method "recaptcha" on unblessed reference",

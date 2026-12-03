@@ -3,7 +3,7 @@ package Web::VWF::Display::captcha;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.004.3');
+use version; our $VERSION = version->declare('0.004.4');
 use parent 'Web::VWF::Display';
 
 sub html {
@@ -57,7 +57,7 @@ Web::VWF::Display::captcha - The page that asks a client to prove it is a person
 
 =head1 VERSION
 
-Version 0.004.3
+Version 0.004.4
 
 =head1 DESCRIPTION
 

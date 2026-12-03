@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.004.3');
+use version; our $VERSION = version->declare('0.004.4');
 
 # TODO: Try Log::Any::Adapter::Abstraction instead of Log::Any
 
@@ -104,6 +104,7 @@ my $script_dir;
 my $env_prefix;
 my $config_abstraction;
 my $logger;
+my $syslog_failed;	# set once a syslog failure is logged, until a write succeeds
 
 # True while run() is executing, so that a nested call can be refused
 our $RUNNING;
@@ -194,7 +195,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.004.3
+Version 0.004.4
 
 =head1 SYNOPSIS
 
@@ -2299,6 +2300,19 @@ sub _csv_escape
 	return $v;
 }
 
+# vwf.log and syslog take bytes: given a character string, print warns "Wide
+# character" and Sys::Syslog dies.  The query string, the warnings and the
+# message can all hold such characters, so encode character strings as UTF-8.
+# Byte strings are already encoded and are left alone, which is why the file is
+# not simply opened with an encoding layer: that would encode them twice.
+sub _utf8_bytes
+{
+	my $value = shift;
+
+	utf8::encode($value) if(defined($value) && utf8::is_utf8($value));
+	return $value;
+}
+
 # Write one access record to vwf.log (CSV format) and optionally to syslog.
 # All user-influenced fields are escaped through _csv_escape before output.
 # Create the log file, with its header row, if there isn't one yet.  Several
@@ -2369,7 +2383,9 @@ sub _vwflog
 		#   embedded double-quotes cannot break the CSV column structure, and
 		#   leading formula characters cannot trigger code execution when the
 		#   file is opened in a spreadsheet application.
-		print $fout
+		# Each value is encoded on its own: joining them first would mix
+		# character and byte strings
+		print $fout map { _utf8_bytes($_) }
 			'"', _csv_escape($info->domain_name()), '",',
 			'"', strftime('%F %T', localtime), '",',
 			'"', _csv_escape($ENV{REMOTE_ADDR} // ''), '",',
@@ -2389,32 +2405,50 @@ sub _vwflog
 
 	# Optionally mirror the record to syslog (configured via the syslog stanza).
 	if($syslog) {
-		unless(Sys::Syslog->can('openlog')) {
-			require Sys::Syslog;
-			Sys::Syslog->import();
-		}
+		# An unreachable syslog daemon makes syslog() die: that must not
+		# crash a live request either
+		eval {
+			local $SIG{__DIE__};
 
-		# Configure the socket transport if a hash of options was provided.
-		if(ref($syslog) eq 'HASH') {
-			Sys::Syslog::setlogsock($syslog);
-		}
-		Sys::Syslog::openlog($self->{script_name}, 'cons,pid', 'user');
-		# Use positional %s/%d format args so that special characters in the
-		# values cannot be interpreted as syslog format directives.
-		Sys::Syslog::syslog('info|local0', '%s %s %s %s %s %d %s %s %d %s %s',
-			$info->domain_name() || '',
-			$ENV{REMOTE_ADDR} || '',
-			$country,
-			$info->browser_type() || '',
-			$lingua->language() || '',
-			$info->status() || '',
-			$template || '',
-			$info->as_string(raw => 1) || '',
-			$duration_ms,
-			$warnings,
-			$message
-		);
-		Sys::Syslog::closelog();
+			unless(Sys::Syslog->can('openlog')) {
+				require Sys::Syslog;
+				Sys::Syslog->import();
+			}
+
+			# Configure the socket transport if a hash of options was provided.
+			if(ref($syslog) eq 'HASH') {
+				Sys::Syslog::setlogsock($syslog);
+			}
+			Sys::Syslog::openlog($self->{script_name}, 'cons,pid', 'user');
+			my @values = (
+				$info->domain_name() || '',
+				$ENV{REMOTE_ADDR} || '',
+				$country,
+				$info->browser_type() || '',
+				$lingua->language() || '',
+				$info->status() || '',
+				$template || '',
+				$info->as_string(raw => 1) || '',
+				$duration_ms,
+				$warnings,
+				$message
+			);
+
+			# Use positional %s/%d format args so that special characters in the
+			# values cannot be interpreted as syslog format directives.
+			Sys::Syslog::syslog('info|local0', '%s %s %s %s %s %d %s %s %d %s %s',
+				map { _utf8_bytes($_) } @values);
+			Sys::Syslog::closelog();
+			$syslog_failed = 0;
+			1;
+		} or do {
+			my $error = $@;
+			# This runs on every request, so while the daemon is down only the
+			# first failure is logged, or each request could send an email
+			if(!$syslog_failed++) {
+				$logger->warn("Can't write to syslog: $error") if($logger);
+			}
+		};
 	}
 }
 

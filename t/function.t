@@ -223,6 +223,7 @@ package Local::Info {
 package Local::Lingua {
 	sub new { my ($class, %args) = @_; return bless { %args }, $class }
 	sub country { return $_[0]->{'country'} }
+	sub language { return $_[0]->{'language'} }
 	sub language_code_alpha2 { return $_[0]->{'language'} }
 	sub sublanguage_code_alpha2 { return $_[0]->{'dialect'} }
 	sub requested_language { return $_[0]->{'requested'} // 'English' }
@@ -1141,6 +1142,35 @@ subtest 'Web::VWF - the access log' => sub {
 		Web::VWF::_vwflog(bless({}, 'Web::VWF'), File::Spec->catfile($dir, 'missing', 'vwf.log'),
 			Local::Info->new(), Local::Lingua->new(country => 'gb', language => 'en'))
 	} 'a log that cannot be written does not stop the request';
+
+	# The syslog mirror, with Sys::Syslog replaced so that nothing is sent
+	require Sys::Syslog;
+	my (@sent, $down);
+	mock 'Sys::Syslog::openlog' => sub { 1 };
+	mock 'Sys::Syslog::closelog' => sub { 1 };
+	mock 'Sys::Syslog::syslog' => sub { die "no connection to syslog available\n" if($down); @sent = @_ };
+	my @warnings;
+	my $mirror = sub {
+		# Captured, as the program's warning handler would fail the test at
+		# exit: the stubs have no status, for one
+		local $SIG{__WARN__} = sub { push @warnings, @_ };
+		Web::VWF::_vwflog(bless({ script_name => 'test' }, 'Web::VWF'), $log,
+			Local::Info->new(), Local::Lingua->new(country => 'gb', language => 'en'), 1, shift)
+	};
+
+	$mirror->("caf\x{2713}");
+	is($sent[-1], "caf\xe2\x9c\x93", 'wide characters reach syslog as UTF-8');
+	is(scalar(grep { utf8::is_utf8($_) && /[^\x00-\xff]/ } @sent), 0, 'in every value');
+	is(scalar(grep { /Wide character/ } @warnings), 0, 'without a "Wide character" warning');
+	like($slurp->($log), qr/"caf\xe2\x9c\x93",/, 'and vwf.log has them as UTF-8');
+
+	# Bytes that are already UTF-8 must not be encoded again
+	$mirror->("\xe2\x9c\x93 bytes");
+	like($slurp->($log), qr/"\xe2\x9c\x93 bytes",/, 'byte strings are written unchanged');
+
+	$down = 1;
+	lives_ok { $mirror->('') } 'an unreachable syslog does not stop the request';
+	restore_all();
 };
 
 subtest 'Web::VWF::CAPTCHA' => sub {
