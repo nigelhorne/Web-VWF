@@ -81,7 +81,6 @@ WriteMakefile(
 		'POSIX' => 0,
 		'Readonly' => 0,
 		'Scalar::Util' => 0,
-		'String::Random' => 0,
 		'Sys::MemInfo' => 0,
 		'Sys::Syslog' => 0,
 		'Sys::Uptime' => 0,

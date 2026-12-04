@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.004.4');
+use version; our $VERSION = version->declare('0.005.0');
 
 # TODO: Try Log::Any::Adapter::Abstraction instead of Log::Any
 
@@ -183,7 +183,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.004.4
+Version 0.005.0
 
 =head1 SYNOPSIS
 
@@ -699,14 +699,24 @@ reached as F<example.com> is configured from F</usr/lib/vwf/example.com>.  Any
 other root can be named here - F</etc/vwf>, F</usr/local/etc/vwf> - and the
 default is F</usr/lib/vwf>.  Optional.
 
-=item * C<info>, C<logger>, C<config_directory>, C<config_file>, C<config> -
-handed to L<Web::VWF::Config>, which describes them.
+=item * C<config_directory> - Another directory to look for the configuration
+in, ahead of the usual ones.  It must exist.  Optional.
+
+=item * C<config_file> - The name of another configuration file, looked for in
+the configuration directories and read after the others.  Optional.
+
+=item * C<config> - A hash of settings that replace those of the same top-level
+name in the files.  An environment variable still beats them.  Optional.
+
+=item * C<info>, C<logger> - Accepted but not used: C<run> makes its own.
 
 =back
 
-C<directory> can also be set at run time with L<Object::Configure>, for example
-with the environment variable C<Web__VWF__directory>.  What is set that way
-wins over the argument.  No other argument is affected.
+C<directory> and C<config_directory> can also be set at run time with
+L<Object::Configure>, for example with the environment variables
+C<Web__VWF__directory> and C<Web__VWF__config_directory>.  What is set that way
+wins over the argument.  No other argument is affected.  C<config_directory>
+must exist, and is not searched when C<CONFIG_DIR> is set.
 
 =head3 API SPECIFICATION
 
@@ -736,15 +746,21 @@ sub new
 
 	my $class = ref($proto) || $proto;
 
-	# directory can also be set at run time.  Object::Configure is given nothing
-	# else: to it, config_file is a file to read at once, but here it is a name
-	# that Web::VWF::Config looks for later.  What it returns has extra entries,
-	# such as a logger of its own, so the caller's parameters are left as they are.
-	my %own = exists($params->{'directory'}) ? (directory => $params->{'directory'}) : ();
-	my $directory = Object::Configure::configure($class, \%own)->{'directory'};
+	# directory and config_directory can also be set at run time.  Object::Configure
+	# is given nothing else: to it, config_file is a file to read at once, but here
+	# it is a name that Web::VWF::Config looks for later.  What it returns has extra
+	# entries, such as a logger of its own, so only those two are taken from it.
+	my %own = map { exists($params->{$_}) ? ($_ => $params->{$_}) : () } qw(directory config_directory);
+	my $configured = Object::Configure::configure($class, \%own);
+	my $directory = $configured->{'directory'};
 
 	if(defined($directory) && ref($directory)) {
 		Carp::croak('directory must be a string');
+	}
+
+	# A copy, so that the caller's hash is not changed
+	if(defined($configured->{'config_directory'})) {
+		$params = { %{$params}, config_directory => $configured->{'config_directory'} };
 	}
 
 	return bless {
@@ -833,34 +849,6 @@ sub _directory
 	my $self = shift;
 
 	return $self->{'directory'} // $ENV{root_dir} // $Web::VWF::Config::DEFAULT_DIRECTORY;
-}
-
-=head2 _config
-
-Internal: not part of the public interface.  The site's configuration, read once and kept: a site that has no F<conf/> of its
-own beside F<cgi-bin/> is configured from the server's directory for it, and
-L<Web::VWF::Config> describes the rest of the search.
-
-=head3 API SPECIFICATION
-
-=head4 INPUT
-
-	{}
-
-=head4 OUTPUT
-
-	{ type => 'object', isa => 'Web::VWF::Config' }
-
-=cut
-
-sub _config
-{
-	my $self = shift;
-
-	return $self->{'config'} ||= Web::VWF::Config->new({
-		%{$self->{'params'}},
-		directory => $self->_directory(),
-	});
 }
 
 =head2 sig_handler
@@ -1225,7 +1213,13 @@ sub _doit
 	# $config is built once per process and reused.  We cannot build it before
 	# the first Accept() because the domain name is not known until then.
 	# So don't pass $info in since it was created before the connection
+	# What new() was given that says where else to look for the configuration, or
+	# what to put into it
+	my %given = map { defined($self->{'params'}{$_}) ? ($_ => $self->{'params'}{$_}) : () }
+		qw(config_directory config_file config);
+
 	$config ||= Web::VWF::Config->new({
+		%given,
 		directory => $self->_directory(),
 		logger => $logger,
 		debug => $params{'debug'},
@@ -1600,6 +1594,9 @@ sub _doit
 		lingua => $lingua,
 		config => $config,
 		server_directory => $SERVER_CONF_DIR,
+		# A page looks for a configuration directory of its own.  config_file and
+		# config reach it as part of $config
+		(exists($given{'config_directory'}) ? (config_directory => $given{'config_directory'}) : ()),
 		log => $log
 	};
 

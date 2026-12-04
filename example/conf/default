@@ -55,6 +55,12 @@
 			<description>List of data about the U.S. states (states.csv, with the driver, states.pm)</description>
 		</driver>
 	</data>
+	<!--
+		Addresses that are always allowed through the access control, separated by
+		commas or spaces.  The default is 127.0.0.1 alone; add your own, for
+		example: 127.0.0.1, 192.0.2.10
+	-->
+	<allow_ips>127.0.0.1</allow_ips>
 	<memory_cache>
 		<driver>Null</driver>
 	</memory_cache>

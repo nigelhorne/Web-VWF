@@ -23,11 +23,11 @@ Provides cross-driver cache initialization and Haversine formula implementation.
 
 =head1 VERSION
 
-Version 0.004.4
+Version 0.005.0
 
 =cut
 
-use version; our $VERSION = version->declare('0.004.4');
+use version; our $VERSION = version->declare('0.005.0');
 
 use v5.20;
 use strict;

@@ -8,7 +8,7 @@ package Web::VWF::Display::meta_data;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.004.4');
+use version; our $VERSION = version->declare('0.005.0');
 
 use parent 'Web::VWF::Display';
 
@@ -462,7 +462,7 @@ Web::VWF::Display::meta_data - The status page: the server and its traffic
 
 =head1 VERSION
 
-Version 0.004.4
+Version 0.005.0
 
 =head1 SYNOPSIS
 

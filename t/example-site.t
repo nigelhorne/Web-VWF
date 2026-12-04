@@ -179,6 +179,75 @@ like(render('page=table'), qr/^Status: 404 Not Found/m, 'the table helper is not
 	like($index, qr{<title>VWF example site</title>}, 'and renders its page');
 }
 
+# config_directory set at run time is where a request's configuration is found:
+# move the site's configuration somewhere that nothing else would look
+{
+	my $dir = tempdir(CLEANUP => 1);
+	$site = File::Spec->catdir($dir, 'example');
+	File::Copy::Recursive::dircopy(File::Spec->catdir($root, 'example'), $site) or die "Cannot copy the example: $!";
+	File::Path::remove_tree(File::Spec->catdir($site, 'conf'));
+	my $elsewhere = File::Spec->catdir($dir, 'elsewhere');
+	mkdir($elsewhere) or die "mkdir: $!";
+
+	my $conf = File::Spec->catfile($elsewhere, 'default');
+	open(my $out, '>', $conf) or die "$conf: $!";
+	print $out '<?xml version="1.0"?><config>',
+		'<vwflog>', File::Spec->catfile($dir, 'vwf.log'), '</vwflog>',
+		'<display><page><name>index</name><description>Found elsewhere</description></page></display>',
+		'<memory_cache><driver>Null</driver></memory_cache>',
+		'<disc_cache><driver>Null</driver></disc_cache>',
+		'</config>';
+	close($out);
+
+	local $ENV{'Web__VWF__config_directory'} = $elsewhere;
+	local $ENV{'HOME'} = $dir;	# no ~/lib/conf to mix in
+	local $ENV{'root_dir'} = $site;
+	local $ENV{'CACHEDIR'} = File::Spec->catdir($dir, 'cache');
+	local $ENV{'LANG'} = 'en_GB.UTF-8';
+	delete local @ENV{qw(CONFIG_DIR DOCUMENT_ROOT REMOTE_ADDR REQUEST_METHOD QUERY_STRING)};
+
+	my $run = sub {
+		open(my $fh, '-|', $^X, '-I' . File::Spec->catdir($root, 'lib'),
+			File::Spec->catfile($site, 'cgi-bin', 'page.fcgi'), @_) or die "page.fcgi: $!";
+		local $/;
+		return <$fh> // '';
+	};
+
+	like($run->(), qr/page=index - Found elsewhere/, 'the framework reads config_directory');
+	my $index = $run->('page=index');
+	like($index, qr{<title>VWF example site</title>}, 'and a page is rendered with it');
+	unlike($index, qr/Configuration error|Software error|Access Denied/, 'without errors');
+}
+
+# config_file and config, as a page script gives them to new(), are part of the
+# configuration a request is served with.  Without a page, the 300 response
+# shows the pages' descriptions, which is how to see what was read.
+{
+	my $dir = tempdir(CLEANUP => 1);
+	$site = File::Spec->catdir($dir, 'example');
+	File::Copy::Recursive::dircopy(File::Spec->catdir($root, 'example'), $site) or die "Cannot copy the example: $!";
+
+	my $extra = File::Spec->catfile($site, 'conf', 'extra');
+	open(my $out, '>', $extra) or die "$extra: $!";
+	print $out '<?xml version="1.0"?><config><display><page><name>index</name>',
+		'<description>From config_file</description></page></display></config>';
+	close($out);
+
+	my $script = File::Spec->catfile($site, 'cgi-bin', 'page.fcgi');
+	my $with = sub {
+		my $arguments = shift;
+
+		open(my $fh, '>', $script) or die "$script: $!";
+		print $fh "use strict;\nuse warnings;\nuse Web::VWF;\nWeb::VWF->new($arguments)->run();\n";
+		close($fh);
+		return render();
+	};
+
+	like($with->("{ config_file => 'extra' }"), qr/page=index - From config_file/, 'config_file is read');
+	like($with->("{ config_file => 'extra', config => { display => { page => { name => 'index', description => 'From config' } } } }"),
+		qr/page=index - From config\r?$/m, 'config beats the files');
+}
+
 # A client over the rate limit, when the CAPTCHA page refuses to be built (here
 # because of its Referer), is still answered.  The count is put into a cache that
 # the script shares, so that no request has to go as far as the network checks.

@@ -4,7 +4,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 ## Version
 
-Version 0.004.4
+Version 0.005.0
 
 ## Synopsis
 
@@ -489,12 +489,19 @@ sites it serves in: one directory per site, named after the site, so that a site
 reached as `example.com` is configured from `/usr/lib/vwf/example.com`.  Any
 other root can be named here - `/etc/vwf`, `/usr/local/etc/vwf` - and the
 default is `/usr/lib/vwf`.  Optional.
-- `info`, `logger`, `config_directory`, `config_file`, `config` -
-handed to [Web::VWF::Config](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AConfig), which describes them.
+- `config_directory` - Another directory to look for the configuration
+in, ahead of the usual ones.  It must exist.  Optional.
+- `config_file` - The name of another configuration file, looked for in
+the configuration directories and read after the others.  Optional.
+- `config` - A hash of settings that replace those of the same top-level
+name in the files.  An environment variable still beats them.  Optional.
+- `info`, `logger` - Accepted but not used: `run` makes its own.
 
-`directory` can also be set at run time with [Object::Configure](https://metacpan.org/pod/Object%3A%3AConfigure), for example
-with the environment variable `Web__VWF__directory`.  What is set that way
-wins over the argument.  No other argument is affected.
+`directory` and `config_directory` can also be set at run time with
+[Object::Configure](https://metacpan.org/pod/Object%3A%3AConfigure), for example with the environment variables
+`Web__VWF__directory` and `Web__VWF__config_directory`.  What is set that way
+wins over the argument.  No other argument is affected.  `config_directory`
+must exist, and is not searched when `CONFIG_DIR` is set.
 
 #### Api Specification
 
@@ -586,26 +593,6 @@ given, or `/usr/lib/vwf`.  [Web::VWF::Config](https://metacpan.org/pod/Web%3A%3A
 
 ```perl
     { type => 'string' }
-```
-
-### \_Config
-
-Internal: not part of the public interface.  The site's configuration, read once and kept: a site that has no `conf/` of its
-own beside `cgi-bin/` is configured from the server's directory for it, and
-[Web::VWF::Config](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AConfig) describes the rest of the search.
-
-#### Api Specification
-
-##### Input
-
-```
-    {}
-```
-
-##### Output
-
-```perl
-    { type => 'object', isa => 'Web::VWF::Config' }
 ```
 
 ### Sig\_Handler

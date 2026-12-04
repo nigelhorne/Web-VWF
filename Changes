@@ -1,9 +1,12 @@
 Revision history for Web-VWF
 
-0.004.4
+0.005.0
 	[ Incompatible changes ]
 	- The default allow_ips is now only 127.0.0.1; it also held a public address.
 	A site that relied on that must list it in allow_ips.
+	- The index page's placeholder login (action=login, with its session cookie
+	and redirect to an admin page) has been removed.  Its credentials were fixed
+	in the code.  String::Random is no longer needed.
 	- Perl 5.26 is now the minimum.  5.20 was declared, but the dependencies do not
 	install on it.
 
@@ -12,8 +15,9 @@ Revision history for Web-VWF
 	Web::VWF::Display::table.  That module takes the site's configuration as
 	config, rather than always reading it from disc.
 	- Added SECURITY.md.
-	- The directory argument of new() can be set at run time with
-	Object::Configure.
+	- The example configuration shows the allow_ips setting.
+	- The directory and config_directory arguments of new() can be set at run
+	time with Object::Configure.
 	- Documented the response codes and the syslog setting, and added the missing
 	SYNOPSIS, DESCRIPTION and VERSION sections.
 
@@ -24,6 +28,8 @@ Revision history for Web-VWF
 	one that was a plain true value stopped the request.
 	- A log that cannot be written is reported once, not on every request.
 	- Declare the core modules that the tests use.
+	- The config_directory, config_file and config arguments of new() were ignored
+	when serving requests.  A site that passes them will now have them used.
 	- A request is no longer lost when the syslog daemon cannot be reached: the
 	failure to mirror the access record to syslog is trapped, and logged once
 	until a write succeeds again, rather than on every request.

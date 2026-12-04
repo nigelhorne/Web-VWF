@@ -1103,6 +1103,14 @@ subtest 'Web::VWF' => sub {
 		is(Web::VWF->new()->_directory(), '/srv/configured', 'directory set at run time');
 		is(Web::VWF->new(directory => '/etc/vwf')->_directory(), '/srv/configured', 'it beats the argument');
 
+		ok(!exists(Web::VWF->new()->{'params'}{'config_directory'}), 'no config_directory unless one is set');
+		{
+			local $ENV{'Web__VWF__config_directory'} = '/etc/configured';
+			my %args = (config_directory => '/etc/argument');
+			is(Web::VWF->new(\%args)->{'params'}{'config_directory'}, '/etc/configured', 'config_directory set at run time');
+			is($args{'config_directory'}, '/etc/argument', "the caller's hash is not changed");
+		}
+
 		# config_file is a name for Web::VWF::Config to look for, not a file for
 		# Object::Configure to read, and nothing is added to the caller's arguments
 		my $vwf;
@@ -1110,23 +1118,6 @@ subtest 'Web::VWF' => sub {
 		is_deeply($vwf->{'params'}, { config_file => 'no-such-file.xml', logger => 'l' }, 'arguments left as they were');
 	};
 
-	subtest 'config' => sub {
-		# Read once, with the server directory and the caller's own arguments
-		my @calls;
-		mock 'Web::VWF::Config::new' => sub { push @calls, $_[1]; return bless({}, 'Web::VWF::Config') };
-		my $vwf = Web::VWF->new(config_file => 'site.xml');
-		my $config = $vwf->_config();
-		isa_ok($config, 'Web::VWF::Config');
-		is($vwf->_config(), $config, 'kept, not re-read');
-		is(scalar(@calls), 1, 'configuration read once');
-		is_deeply($calls[0], { config_file => 'site.xml', directory => $CONFIG{'default_vwf_directory'} }, 'arguments passed on');
-		restore_all();
-
-		# A failed read must not be remembered as a configuration
-		mock 'Web::VWF::Config::new' => sub { die "unreadable\n" };
-		throws_ok { $vwf->new()->_config() } qr/\Aunreadable/, 'error propagates';
-		restore_all();
-	};
 };
 
 subtest 'Web::VWF - the access log' => sub {
@@ -2229,12 +2220,10 @@ subtest 'Web::VWF::Display::index' => sub {
 	fresh();
 	local $ENV{'REMOTE_ADDR'};
 
-	my (@rendered, $cache);
+	my @rendered;
 	my $setup = sub {
 		@rendered = ();
-		$cache = Local::Cache->new();
 		mock 'Web::VWF::Display::html' => sub { my $self = shift; push @rendered, [@_]; return 'page' };
-		mock 'Web::VWF::Display::index::create_disc_cache' => sub { return $cache };
 		return;
 	};
 	my $index_db = bless({ updated => 'today', emails => { alice => 'alice@example.com' } }, 'Local::IndexDB');
@@ -2266,53 +2255,28 @@ subtest 'Web::VWF::Display::index' => sub {
 		my $display = $page->();
 		delete $display->{'_info'};
 		croaks_with(sub { $display->html() }, 'Missing _info in object', 'no info');
-		croaks_with(sub { $page->(params => { name => 'x' }, person => 'alice')->html() }, "Missing 'index' handle", 'no database to find a person in');
-		croaks_with(sub { $page->(params => { name => 'x' }, person => 'mallory')->html(index => $index_db) },
+		croaks_with(sub { $page->(params => { person => 'alice' }, person => 'alice')->html() }, "Missing 'index' handle", 'no database to find a person in');
+		croaks_with(sub { $page->(params => { person => 'alice' }, person => 'mallory')->html(index => $index_db) },
 			'No email entry assigned to mallory', 'unknown person');
 		restore_all();
 	};
 
-	subtest 'login' => sub {
+	subtest 'there is no login' => sub {
 		$setup->();
-		$page->(params => { action => 'login', name => 'VWF' })->html(index => $index_db);
-		is_deeply(\@rendered, [[{ error => 'Fill in name and password' }]], 'password required');
-
-		# Every wrong combination is refused, and none starts a session
-		foreach my $creds (['VWF', 'wrong'], ['wrong', 'Password'], ['vwf', 'password'], ['Password', 'VWF']) {
-			@rendered = ();
-			my $display = $page->(params => { action => 'login', name => $creds->[0], password => $creds->[1] });
-			$display->html(index => $index_db);
-			is_deeply(\@rendered, [[{ error => 'Incorrect name or password' }]], "refused: @{$creds}");
-			ok(!$display->{'_cookies'}, 'no session cookie');
-		}
-		is_deeply($cache->{'sets'}, [], 'no session stored');
-
-		my $display = $page->(params => { action => 'login', name => 'VWF', password => 'Password' });
-		is($display->html(index => $index_db), 'Location: /cgi-bin/page.fcgi?page=admin', 'right credentials redirect');
-		my $session = $display->{'_cookies'}{'session'};
-		like($session, qr/\A\w{8}\z/, 'session cookie set');
-		is($cache->get('VWF'), $session, 'session stored');
-		restore_all();
-	};
-
-	subtest 'session cookie' => sub {
-		$setup->();
-		$cache->set('VWF', 'goodkey1');
-		is($page->(params => { name => 'x' }, cookies => { session => 'goodkey1' })->html(index => $index_db),
-			'Location: /cgi-bin/page.fcgi?page=admin', 'valid session goes to admin');
-
-		# A forged cookie gets nowhere, and must not end the real session
-		@rendered = ();
-		$page->(params => { name => 'x' }, cookies => { session => 'forged!!' })->html(index => $index_db);
-		is_deeply(\@rendered, [[{ error => 'You need to login to access the admin screen' }]], 'forged cookie refused');
-		is($cache->get('VWF'), 'goodkey1', 'real session survives');
+		# What used to be the placeholder's credentials and its session cookie
+		# now count for nothing: no redirect, no cookie
+		my $display = $page->(params => { action => 'login', name => 'VWF', password => 'Password' },
+			cookies => { session => 'goodkey1' });
+		is($display->html(index => $index_db), 'page', 'no redirect to an admin page');
+		ok(!$display->{'_cookies'}, 'no session cookie');
+		is_deeply(\@rendered, [[{ error => 'Who do you want to contact?' }]], 'treated as any other request');
 		restore_all();
 	};
 
 	subtest 'mail rate limit' => sub {
 		$setup->();
 		local $ENV{'REMOTE_ADDR'} = $CONFIG{'client_ip'};
-		my $display = $page->(params => { name => 'x' }, person => 'alice');
+		my $display = $page->(params => { person => 'alice' }, person => 'alice');
 		$display->{'mailfrom'}{$CONFIG{'client_ip'}} = $CONFIG{'mail_limit'};
 		warnings_are { $display->html(index => $index_db) } [], 'no logger, no crash';
 		is_deeply(\@rendered, [[{ error => 'You have reached your limit for sendmail e-mails' }]], 'limit enforced');
@@ -2322,7 +2286,7 @@ subtest 'Web::VWF::Display::index' => sub {
 
 	subtest 'who to contact' => sub {
 		$setup->();
-		$page->(params => { name => 'x' })->html(index => $index_db);
+		$page->(params => { person => 'alice' })->html(index => $index_db);
 		is_deeply(\@rendered, [[{ error => 'Who do you want to contact?' }]], 'person required');
 		restore_all();
 	};

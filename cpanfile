@@ -49,13 +49,12 @@ requires 'Log::Abstraction';
 requires 'Log::WarnDie', '0.09';
 requires 'Math::Trig';
 requires 'Module::Runtime';   # Safe dynamic loading; avoids string eval
-requires 'Object::Configure';
+requires 'Object::Configure', '0.27';
 requires 'POSIX';
 requires 'Params::Get', '0.13';
 requires 'Params::Validate::Strict';
 requires 'Readonly';
 requires 'Scalar::Util';
-requires 'String::Random';
 requires 'Sys::MemInfo';
 requires 'Sys::Syslog';
 requires 'Sys::Uptime';
