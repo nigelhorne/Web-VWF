@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.005.0
+0.005.0	Fri Dec  4 11:28:16 AM EST 2026
 	[ Incompatible changes ]
 	- The contact page sends mail only for a POST of a form with a CSRF token; a
 	link to ?person=NAME no longer sends anything.  Add the form in the example's
