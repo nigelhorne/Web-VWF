@@ -1,7 +1,29 @@
 Revision history for Web-VWF
 
 0.004.4
+	[ Incompatible changes ]
+	- The default allow_ips is now only 127.0.0.1; it also held a public address.
+	A site that relied on that must list it in allow_ips.
+	- Perl 5.26 is now the minimum.  5.20 was declared, but the dependencies do not
+	install on it.
+
+	[ Enhancements ]
+	- The example site has a planets page, which reads a flat file with
+	Web::VWF::Display::table.  That module takes the site's configuration as
+	config, rather than always reading it from disc.
+	- Added SECURITY.md.
+	- The directory argument of new() can be set at run time with
+	Object::Configure.
+	- Documented the response codes and the syslog setting, and added the missing
+	SYNOPSIS, DESCRIPTION and VERSION sections.
+
 	[ Bug Fixes ]
+	- Declare LWP::Protocol::https, without which reCAPTCHA answers cannot be
+	checked and the DShield feed cannot be fetched.
+	- A syslog setting with a host or a path but no type never sent a record, and
+	one that was a plain true value stopped the request.
+	- A log that cannot be written is reported once, not on every request.
+	- Declare the core modules that the tests use.
 	- A request is no longer lost when the syslog daemon cannot be reached: the
 	failure to mirror the access record to syslog is trapped, and logged once
 	until a write succeeds again, rather than on every request.

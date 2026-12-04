@@ -35,6 +35,10 @@ jobs:
           - "5.38"
           - "5.40"
           - "5.42"
+        include:
+          # MIN_PERL_VERSION in Makefile.PL
+          - os: ubuntu-latest
+            perl: "5.26"
         exclude:
           - os: windows-latest
             perl: "5.40"

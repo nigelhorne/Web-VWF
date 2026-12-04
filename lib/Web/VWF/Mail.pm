@@ -34,6 +34,10 @@ Readonly::Scalar my $CRLF => "\r\n";
 
 Web::VWF::Mail - send mail through sendmail(1), DKIM signed when configured
 
+=head1 VERSION
+
+Version 0.004.4
+
 =head1 SYNOPSIS
 
 	my $mail = Web::VWF::Mail->new(

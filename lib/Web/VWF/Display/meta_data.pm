@@ -464,6 +464,12 @@ Web::VWF::Display::meta_data - The status page: the server and its traffic
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	# Reached as ?page=meta_data, when the site lists it in <display>
+	my $page = Web::VWF::Display::meta_data->new({ config => $config, info => $info, lingua => $lingua });
+	print $page->as_string({ vwf_log => $vwf_log }) if($page);
+
 =head1 DESCRIPTION
 
 A dashboard for the site's owner.  It reads the access log through the

@@ -1,6 +1,6 @@
 # Generated from Makefile.PL using makefilepl2cpanfile
 
-requires 'perl', '5.20.0';
+requires 'perl', '5.26.0';
 
 requires 'CGI::ACL', '0.06';   # For deny_cloud
 requires 'CGI::Alert';
@@ -41,6 +41,7 @@ requires 'HTTP::Date';   # For the Last-Modified header
 requires 'HTTP::Status';
 requires 'IPC::System::Simple';   # For `use autodie qw(:all)`
 requires 'JSON::MaybeXS';
+requires 'LWP::Protocol::https';   # For the https URLs of reCAPTCHA and DShield
 requires 'LWP::Simple::WithCache';   # Allow.pm, the DShield feed
 requires 'LWP::UserAgent';
 requires 'List::Util', '1.26';   # For sum0()
@@ -86,7 +87,11 @@ on 'configure' => sub {
 };
 
 on 'test' => sub {
+	requires 'Cwd';
+	requires 'File::Copy';
 	requires 'File::Copy::Recursive';   # t/example-site.t, to run the example from a copy
+	requires 'File::Temp';
+	requires 'FindBin';
 	requires 'HTTP::Response';
 	requires 'Test::DescribeMe';
 	requires 'Test::Memory::Cycle';
@@ -94,6 +99,7 @@ on 'test' => sub {
 	requires 'Test::Most';
 	requires 'Test::Needs';   # t/pod.t, t/pod-coverage.t
 	requires 'Test::Returns';
+	requires 'Time::Local';
 	recommends 'Crypt::OpenSSL::RSA';
 	recommends 'Mail::DKIM';
 };

@@ -23,6 +23,11 @@ Web::VWF::Data::index - The database behind the index page
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	my $index = Web::VWF::Data::index->new({ directory => '/path/to/databases' });
+	my $email = $index->email({ entry => 'bob' });
+
 =head1 DESCRIPTION
 
 A L<Database::Abstraction> for the table C<index>: a file called F<index.csv>

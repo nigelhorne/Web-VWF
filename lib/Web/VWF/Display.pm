@@ -13,6 +13,18 @@ Web::VWF::Display - The base class of the pages
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	package Web::VWF::Display::hello;
+
+	use parent 'Web::VWF::Display';
+
+	sub html {
+		my $self = shift;
+
+		return $self->SUPER::html(greeting => 'Hello');
+	}
+
 =head1 DESCRIPTION
 
 Every page, such as C<Web::VWF::Display::index>, inherits from this.  Its

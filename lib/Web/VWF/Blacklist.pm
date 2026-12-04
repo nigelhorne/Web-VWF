@@ -35,6 +35,11 @@ Web::VWF::Blacklist - Country-based access control for VWF pages
 
 Version 0.004.4
 
+=head1 DESCRIPTION
+
+Holds the list of countries whose clients are refused: the site's
+C<blacklist_countries> setting, or a default list.
+
 =head1 SYNOPSIS
 
 	use Web::VWF::Blacklist;

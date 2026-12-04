@@ -56,6 +56,12 @@ like(render(), qr/^Status: 300 Multiple Choices/m, 'no page is 300');
 like(render(), qr{page=states - Displays information about the U\.S\. states}, 'the 300 describes each page');
 like(render('page=nosuch'), qr/^Status: 404 Not Found/m, 'an unknown page is 404');
 
+# A page that reads a flat file with Web::VWF::Display::table
+my $planets = render('page=planets');
+like($planets, qr{<td>3</td><td>Earth</td><td>Terrestrial</td>}, 'page=planets lists Earth');
+is(scalar(() = $planets =~ /<tr><td>/g), 8, 'page=planets lists all 8 planets');
+like(render('page=table'), qr/^Status: 404 Not Found/m, 'the table helper is not a page');
+
 # A <directory> in the configuration is where a page's module is loaded from:
 # move the states page out of example/lib and name where it went
 {

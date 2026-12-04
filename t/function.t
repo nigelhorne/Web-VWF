@@ -1097,6 +1097,19 @@ subtest 'Web::VWF' => sub {
 		is(Web::VWF->new(directory => undef)->_directory(), $CONFIG{'default_vwf_directory'}, 'undef means the default');
 	};
 
+	subtest 'runtime configuration' => sub {
+		local $ENV{'Web__VWF__directory'} = '/srv/configured';
+
+		is(Web::VWF->new()->_directory(), '/srv/configured', 'directory set at run time');
+		is(Web::VWF->new(directory => '/etc/vwf')->_directory(), '/srv/configured', 'it beats the argument');
+
+		# config_file is a name for Web::VWF::Config to look for, not a file for
+		# Object::Configure to read, and nothing is added to the caller's arguments
+		my $vwf;
+		lives_ok { $vwf = Web::VWF->new(config_file => 'no-such-file.xml', logger => 'l') } 'a config_file that is not here';
+		is_deeply($vwf->{'params'}, { config_file => 'no-such-file.xml', logger => 'l' }, 'arguments left as they were');
+	};
+
 	subtest 'config' => sub {
 		# Read once, with the server directory and the caller's own arguments
 		my @calls;
@@ -1168,8 +1181,74 @@ subtest 'Web::VWF - the access log' => sub {
 	$mirror->("\xe2\x9c\x93 bytes");
 	like($slurp->($log), qr/"\xe2\x9c\x93 bytes",/, 'byte strings are written unchanged');
 
+	# A character string and a UTF-8 byte string in the same warnings
+	my $info = Local::Info->new(messages => [
+		{ level => 'warn', message => "\x{2713}" },
+		{ level => 'warn', message => "\xe2\x9c\x93" },
+	]);
+	{
+		local $SIG{__WARN__} = sub { };
+		Web::VWF::_vwflog(bless({}, 'Web::VWF'), $log, $info, Local::Lingua->new(country => 'gb', language => 'en'));
+	}
+	like($slurp->($log), qr/"\xe2\x9c\x93; \xe2\x9c\x93",/, 'neither is encoded twice');
+
+	is(Web::VWF::_utf8_bytes("caf\xe9"), "caf\xc3\xa9", 'a Latin-1 string is written as UTF-8');
+
+	# What setlogsock() is given: it dies without a type
+	my @sockets;
+	mock 'Sys::Syslog::setlogsock' => sub { push @sockets, $_[0] };
+	foreach my $case (
+		[ { host => 'log.example.com' }, 'udp', 'a host alone' ],
+		[ { path => '/dev/log' }, 'unix', 'a path alone' ],
+		[ { type => 'tcp', host => 'log.example.com' }, 'tcp', 'a type of its own' ],
+		[ { facility => 'user' }, undef, 'nothing to say where' ],
+		[ 1, undef, 'a plain true value' ],
+	) {
+		my($setting, $type, $name) = @{$case};
+
+		@sockets = @sent = ();
+		{
+			local $SIG{__WARN__} = sub { };
+			Web::VWF::_vwflog(bless({ script_name => 'test' }, 'Web::VWF'), $log,
+				Local::Info->new(), Local::Lingua->new(country => 'gb', language => 'en'), $setting);
+		}
+		is(@sockets ? $sockets[0]{'type'} : undef, $type, "$name: socket type");
+		ok(scalar(@sent), "$name: the record is sent");
+	}
+
+	# A failure is reported once, and again after a write that worked
+	my $logger = Local::Logger->new();
+	my $web = bless({ script_name => 'test', logger => $logger }, 'Web::VWF');
+	my $write = sub {
+		my($file, $syslog) = @_;
+
+		local $SIG{__WARN__} = sub { };
+		Web::VWF::_vwflog($web, $file, Local::Info->new(), Local::Lingua->new(country => 'gb', language => 'en'), $syslog);
+	};
+	my $reports = sub {
+		my $what = shift;
+
+		return scalar(grep { $_->[0] eq 'warn' && $_->[1] =~ /\ACan't write to \Q$what\E/ } @{$logger->{'messages'}});
+	};
+
+	$write->($log, 1);
 	$down = 1;
-	lives_ok { $mirror->('') } 'an unreachable syslog does not stop the request';
+	lives_ok { $write->($log, 1) } 'an unreachable syslog does not stop the request';
+	$write->($log, 1);
+	is($reports->('syslog'), 1, 'two syslog failures are reported once');
+	$down = 0;
+	$write->($log, 1);
+	$down = 1;
+	$write->($log, 1);
+	is($reports->('syslog'), 2, 'and again after a success');
+
+	my $bad = File::Spec->catfile($dir, 'missing', 'vwf.log');
+	$write->($bad);
+	$write->($bad);
+	is($reports->($bad), 1, 'two vwf.log failures are reported once');
+	$write->($log);
+	$write->($bad);
+	is($reports->($bad), 2, 'and again after a success');
 	restore_all();
 };
 
@@ -2456,6 +2535,10 @@ subtest 'Web::VWF::Display::table' => sub {
 
 		mock 'Config::Auto::parse' => sub { die "unparsable\n" };
 		throws_ok { Web::VWF::Display::table->new(info => Local::Info->new()) } qr/\AConfiguration error: unparsable\n/, 'parse failure';
+
+		# Config::Auto::parse is still mocked to die: it must not be called
+		my $given = Web::VWF::Display::table->new(config => { root_dir => $dir }, info => Local::Info->new(), table => 'people');
+		is($given->get_file_path(), $file, 'a configuration that is passed in is used');
 		restore_all();
 	};
 

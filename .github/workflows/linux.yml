@@ -44,7 +44,7 @@ jobs:
           # cat's own success must not swallow it.
           cpanm --skip-satisfied -qn Database::Abstraction Log::WarnDie CGI::Lingua FCGI::Buffer || { cat /github/home/.cpanm/work/*/build.log; exit 1; }
           cpanm --skip-satisfied -qn String::Random Log::Dispatch::File Class::Simple Taint::Runtime
-          cpanm --skip-satisfied -qn LWP::UserAgent::Cached LWP::Simple::WithCache Data::Serializer CGI::Carp CGI::Alert B::Lint FCGI Template::Plugin::EnvHash HTML::SocialMedia Error IPC::System::Simple
+          cpanm --skip-satisfied -qn LWP::UserAgent::Cached LWP::Protocol::https LWP::Simple::WithCache Data::Serializer CGI::Carp CGI::Alert B::Lint FCGI Template::Plugin::EnvHash HTML::SocialMedia Error IPC::System::Simple
           cpanm --skip-satisfied -qn Template::Plugin::JSON Log::Any::Adapter::Log4perl XML::Simple CHI DBD::CSV
           # warnings::unused is here because the step below runs it against
           # page.fcgi and against every module under lib/; without it those
@@ -127,7 +127,7 @@ jobs:
           # marks with this D3, so a silent upgrade of either could change
           # what is being tested.  Debian drops superseded chromium packages,
           # so an install failure here means bumping these deliberately.
-          CHROMIUM_VERSION: '156.0.8078.114-1~deb13u1'
+          CHROMIUM_VERSION: '156.0.8078.129-1~deb13u1'
           D3_VERSION: '7.9.2'
           D3_SHA256: '912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1'
         run: |
@@ -147,3 +147,29 @@ jobs:
         env:
           D3_URL: file:///tmp/d3.v7.min.js
         run: prove -l t/meta-data-charts.t
+
+  # The suite mocks every collaborator, so it cannot notice a prerequisite that
+  # was never declared.  Install only what the tarball asks for, into an empty
+  # local::lib, and then do what needs those prerequisites.
+  tarball:
+    runs-on: ubuntu-latest
+
+    container:
+      image: perl:latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the distribution
+        run: |
+          perl Makefile.PL
+          make dist
+      - name: Install from the tarball alone
+        run: |
+          cpanm --local-lib-contained /tmp/clean --notest "$(ls -t Web-VWF-*.tar.gz | head -n 1)" || { cat "$HOME"/.cpanm/work/*/build.log; exit 1; }
+      - name: Load the framework and make an https request
+        run: |
+          export PERL5LIB=/tmp/clean/lib/perl5
+          cd /tmp
+          perl -MWeb::VWF -MWeb::VWF::Display -MWeb::VWF::CAPTCHA -e 'print "loaded\n"'
+          perl -MLWP::UserAgent -e 'my $r = LWP::UserAgent->new(timeout => 30)->get("https://www.google.com/"); die $r->status_line, "\n" unless($r->is_success); print "https works\n"'
+

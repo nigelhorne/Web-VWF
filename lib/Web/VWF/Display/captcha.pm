@@ -59,6 +59,12 @@ Web::VWF::Display::captcha - The page that asks a client to prove it is a person
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	# Web::VWF does this for a client over the soft rate limit
+	my $page = Web::VWF::Display::captcha->new({ config => $config, info => $info, lingua => $lingua });
+	print $page->as_string({ hard_block => 0, request_count => 101 }) if($page);
+
 =head1 DESCRIPTION
 
 Shown by L<Web::VWF> and not by C<?page=>, when a client goes over the soft rate

@@ -20,6 +20,10 @@
 			<name>states</name>
 			<description>Displays information about the U.S. states</description>
 		</page>
+		<page>
+			<name>planets</name>
+			<description>Lists the planets, from a small flat file</description>
+		</page>
 	</display>
 	<databases>
 		<!--

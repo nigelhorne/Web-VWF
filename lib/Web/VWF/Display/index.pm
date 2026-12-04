@@ -170,6 +170,12 @@ Web::VWF::Display::index - The home page, with its contact form
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	# Reached as ?page=index
+	my $page = Web::VWF::Display::index->new({ config => $config, info => $info, lingua => $lingua });
+	print $page->as_string({ config => $config, index => $index }) if($page);
+
 =head1 DESCRIPTION
 
 With no parameters it shows the F<index.tmpl> template.  With C<?person=NAME>

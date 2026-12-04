@@ -14,6 +14,13 @@ Web::VWF::Utils - Random subroutines for VWF
 Utility module for cache management and geospatial calculations.
 Provides cross-driver cache initialization and Haversine formula implementation.
 
+=head1 SYNOPSIS
+
+	use Web::VWF::Utils;	# create_disc_cache, create_memory_cache, distance
+
+	my $cache = create_memory_cache(config => $config, logger => $logger, namespace => 'example');
+	my $miles = distance(51.5, -0.1, 48.9, 2.4, 'M');
+
 =head1 VERSION
 
 Version 0.004.4

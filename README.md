@@ -129,7 +129,7 @@ Then write `$SITE/conf/default`.  This is enough to start with:
 The web server must be able to write the `vwflog` file.  To show a CAPTCHA to
 a client that makes too many requests, add ["`recaptcha`"](#recaptcha).  `example/conf/default`
 shows more settings, but do not use it unchanged: it names the example's own
-`states` page and data, and its keys and secrets are placeholders.
+`states` and `planets` pages and their data, and its keys and secrets are placeholders.
 
 Test the site from the command line before pointing the web server at it:
 
@@ -303,8 +303,8 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
 
 - `allow_ips`
 
-    Addresses always allowed through the access control.  Default: `108.44.193.70`
-    and `127.0.0.1`; a site should set its own.  It is not called `allowed_ips`,
+    Addresses always allowed through the access control.  Default: `127.0.0.1`;
+    a site should add its own.  It is not called `allowed_ips`,
     which would be taken as a constructor argument by [CGI::ACL](https://metacpan.org/pod/CGI%3A%3AACL).
 
 - `rate_limit_trusted_ips`
@@ -339,7 +339,16 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
 
 - `syslog`
 
-    Passed to [CGI::Info](https://metacpan.org/pod/CGI%3A%3AInfo) to log to syslog.  `server` is accepted for `host`.
+    Either a true value or a set of options.  It is passed to [CGI::Info](https://metacpan.org/pod/CGI%3A%3AInfo), to log
+    to syslog, and each access record is also sent to syslog, with the facility
+    `local0` and the level `info`.  The options `type`, `host`, `port`,
+    `path` and `timeout` say how to reach the daemon, as for `setlogsock` in
+    [Sys::Syslog](https://metacpan.org/pod/Sys%3A%3ASyslog); `server` is accepted for `host`.  `type` defaults to `udp`
+    when a `host` is given and to `unix` when a `path` is.  With none of the
+    three, or with a plain true value, the system's usual syslog is used.
+
+    If a record cannot be sent the request is still served, and only the first
+    failure is logged until a record is sent again.
 
 - `DKIMSelector`, `DKIMKey`
 
@@ -483,6 +492,10 @@ default is `/usr/lib/vwf`.  Optional.
 - `info`, `logger`, `config_directory`, `config_file`, `config` -
 handed to [Web::VWF::Config](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AConfig), which describes them.
 
+`directory` can also be set at run time with [Object::Configure](https://metacpan.org/pod/Object%3A%3AConfigure), for example
+with the environment variable `Web__VWF__directory`.  What is set that way
+wins over the argument.  No other argument is affected.
+
 #### Api Specification
 
 ##### Input
@@ -527,7 +540,20 @@ it were a configuration file.  It prints a message on STDERR and returns.
 
 If the access log (the `vwflog` setting) does not exist or is empty, it is
 created with its header row before the page is rendered.  A log that cannot be
-written is reported to the logger; the request is still served.
+written does not stop the request.  The first failure is reported to the logger,
+and no more until a record is written again.  Text in the access log and in
+syslog is written as UTF-8.
+
+Apart from `200` for a rendered page, and `304` from [FCGI::Buffer](https://metacpan.org/pod/FCGI%3A%3ABuffer) when the
+client's copy is current, the responses are:
+
+- `300` - no `page` was given; the pages are listed
+- `302` - a reCAPTCHA was solved; the client is sent back to the page
+- `400` - the page said that it does not know what to display
+- `403` - access was refused, or the page failed
+- `404` - the page is unknown or could not be constructed
+- `429` - the client is over a rate limit or a throttle
+- `500` - a module that the page needs is not installed
 
 #### Api Specification
 
@@ -732,6 +758,11 @@ warning, returns false for the few harmless ones that are not worth logging
 ```perl
     { type => 'boolean' }
 ```
+
+## See Also
+
+- [Configure an Object at Runtime](https://metacpan.org/pod/Object%3A%3AConfigure)
+- [Test Dashboard](https://nigelhorne.github.io/Web-VWF/coverage/)
 
 ## Author
 

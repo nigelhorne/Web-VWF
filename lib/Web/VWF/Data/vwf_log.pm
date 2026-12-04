@@ -33,6 +33,11 @@ Web::VWF::Data::vwf_log - The access log, as a database
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	# In a page, which Web::VWF gives the handle to as vwf_log
+	my $rows = $args{'vwf_log'}->selectall_arrayref();
+
 =head1 DESCRIPTION
 
 A L<Database::Abstraction> over the CSV file that the framework appends a line

@@ -42,6 +42,7 @@ use HTTP::Status;
 use Log::Abstraction;
 use Error qw(:try);
 use File::Spec;
+use Object::Configure;
 use Params::Get;
 use POSIX qw(strftime);
 use Readonly;
@@ -55,12 +56,9 @@ use Time::HiRes;
 use autodie qw(:all);
 
 # Where to find the site's own page modules and configuration.  The framework
-# modules themselves are installed by HTTP-VWF, so this only needs to point at
+# modules themselves are installed by Web-VWF, so this only needs to point at
 # the site's own lib directory when the site has page subclasses of its own.
-# use lib '/usr/lib/example.com/lib';
-# use lib '../lib';
 use lib CGI::Info::script_dir() . '/../lib';
-# use lib File::HomeDir->my_home() . '/lib/perl5';
 
 use Web::VWF::Allow;
 use Web::VWF::Blacklist;
@@ -104,19 +102,10 @@ my $script_dir;
 my $env_prefix;
 my $config_abstraction;
 my $logger;
-my $syslog_failed;	# set once a syslog failure is logged, until a write succeeds
+my %failing;	# which writes (vwf.log, syslog) have been reported as failing
 
 # True while run() is executing, so that a nested call can be refused
 our $RUNNING;
-
-# my $pagename = "Web::VWF::Display::$script_name";
-# eval "require $pagename";
-
-# Loaded later, only when needed
-# use Web::VWF::Display::index;
-# use Web::VWF::Display::upload;
-# use Web::VWF::Display::editor;
-# use Web::VWF::Display::meta_data;
 
 # -- What a site declares, and what it gets if it declares nothing -----------
 # The directory its databases are in, the data modules it loads, the languages
@@ -129,14 +118,13 @@ our $RUNNING;
 Readonly my $DEFAULT_DATABASE_DIR => 'databases';		# beside cgi-bin/
 Readonly my @DEFAULT_DATA_MODULES => qw(Web::VWF::Data::index);
 Readonly my @DEFAULT_SUPPORTED_LANGUAGES => qw(en-gb);
-# One site's own address, kept so that a site that came from this script and says
-# nothing keeps working; a site that wants a different list sets allow_ips.
+# Only the machine itself is trusted until a site says who else is.
 #
 # It is not called allowed_ips because that is a CGI::ACL constructor argument,
 # and CGI::ACL's new() runs the site's configuration through
 # Object::Configure::configure(), which hands a key of that name straight to it
 # as a string where a hash is expected, breaking the ACL outright.
-Readonly my @DEFAULT_ALLOW_IPS => qw(108.44.193.70 127.0.0.1);
+Readonly my @DEFAULT_ALLOW_IPS => qw(127.0.0.1);
 # Loopback and private addresses are exempt from rate limiting.
 Readonly my @DEFAULT_RATE_LIMIT_TRUSTED_IPS => qw(127.0.0.1 192.168.1.1);
 
@@ -318,7 +306,7 @@ Then write F<$SITE/conf/default>.  This is enough to start with:
 The web server must be able to write the C<vwflog> file.  To show a CAPTCHA to
 a client that makes too many requests, add L</C<recaptcha>>.  F<example/conf/default>
 shows more settings, but do not use it unchanged: it names the example's own
-C<states> page and data, and its keys and secrets are placeholders.
+C<states> and C<planets> pages and their data, and its keys and secrets are placeholders.
 
 Test the site from the command line before pointing the web server at it:
 
@@ -512,8 +500,8 @@ The languages the site has templates for.  Default: C<en-gb>.
 
 =item C<allow_ips>
 
-Addresses always allowed through the access control.  Default: C<108.44.193.70>
-and C<127.0.0.1>; a site should set its own.  It is not called C<allowed_ips>,
+Addresses always allowed through the access control.  Default: C<127.0.0.1>;
+a site should add its own.  It is not called C<allowed_ips>,
 which would be taken as a constructor argument by L<CGI::ACL>.
 
 =item C<rate_limit_trusted_ips>
@@ -548,7 +536,16 @@ that.
 
 =item C<syslog>
 
-Passed to L<CGI::Info> to log to syslog.  C<server> is accepted for C<host>.
+Either a true value or a set of options.  It is passed to L<CGI::Info>, to log
+to syslog, and each access record is also sent to syslog, with the facility
+C<local0> and the level C<info>.  The options C<type>, C<host>, C<port>,
+C<path> and C<timeout> say how to reach the daemon, as for C<setlogsock> in
+L<Sys::Syslog>; C<server> is accepted for C<host>.  C<type> defaults to C<udp>
+when a C<host> is given and to C<unix> when a C<path> is.  With none of the
+three, or with a plain true value, the system's usual syslog is used.
+
+If a record cannot be sent the request is still served, and only the first
+failure is logged until a record is sent again.
 
 =item C<DKIMSelector>, C<DKIMKey>
 
@@ -707,6 +704,10 @@ handed to L<Web::VWF::Config>, which describes them.
 
 =back
 
+C<directory> can also be set at run time with L<Object::Configure>, for example
+with the environment variable C<Web__VWF__directory>.  What is set that way
+wins over the argument.  No other argument is affected.
+
 =head3 API SPECIFICATION
 
 =head4 INPUT
@@ -731,16 +732,23 @@ C<new> croaks with C<directory must be a string> when C<directory> is a referenc
 sub new
 {
 	my $proto = shift;
-	my $params = Params::Get::get_params(undef, @_) // {};
+	my $params = Params::Get::get_params(undef, \@_) // {};
 
 	my $class = ref($proto) || $proto;
 
-	if(defined($params->{'directory'}) && ref($params->{'directory'})) {
+	# directory can also be set at run time.  Object::Configure is given nothing
+	# else: to it, config_file is a file to read at once, but here it is a name
+	# that Web::VWF::Config looks for later.  What it returns has extra entries,
+	# such as a logger of its own, so the caller's parameters are left as they are.
+	my %own = exists($params->{'directory'}) ? (directory => $params->{'directory'}) : ();
+	my $directory = Object::Configure::configure($class, \%own)->{'directory'};
+
+	if(defined($directory) && ref($directory)) {
 		Carp::croak('directory must be a string');
 	}
 
 	return bless {
-		directory => $params->{'directory'},
+		directory => $directory,
 		params => $params,
 	}, $class;
 }
@@ -766,7 +774,30 @@ it were a configuration file.  It prints a message on STDERR and returns.
 
 If the access log (the C<vwflog> setting) does not exist or is empty, it is
 created with its header row before the page is rendered.  A log that cannot be
-written is reported to the logger; the request is still served.
+written does not stop the request.  The first failure is reported to the logger,
+and no more until a record is written again.  Text in the access log and in
+syslog is written as UTF-8.
+
+Apart from C<200> for a rendered page, and C<304> from L<FCGI::Buffer> when the
+client's copy is current, the responses are:
+
+=over 4
+
+=item C<300> - no C<page> was given; the pages are listed
+
+=item C<302> - a reCAPTCHA was solved; the client is sent back to the page
+
+=item C<400> - the page said that it does not know what to display
+
+=item C<403> - access was refused, or the page failed
+
+=item C<404> - the page is unknown or could not be constructed
+
+=item C<429> - the client is over a rate limit or a throttle
+
+=item C<500> - a module that the page needs is not installed
+
+=back
 
 =head3 API SPECIFICATION
 
@@ -1243,7 +1274,8 @@ sub _doit
 	# Sys::Syslog convention) and pass the stanza to CGI::Info.
 	my $syslog;
 	if($syslog = $config->syslog()) {
-		if($syslog->{'server'}) {
+		# It can also be a plain true value, which has no server to rename
+		if((ref($syslog) eq 'HASH') && $syslog->{'server'}) {
 			$syslog->{'host'} = delete $syslog->{'server'};
 		}
 		$options->{'syslog'} = $syslog;
@@ -1680,7 +1712,7 @@ sub _doit
 		# the log has been rotated away, there is no file for meta_data to read.
 		# Failing to make one must not stop pages that never look at it.
 		eval { _create_vwflog($vwflog) };
-		$logger->warn("Can't create $vwflog: $@") if($@);
+		$self->_report_failure('vwf.log', "Can't create $vwflog: $@") if($@);
 
 		# Pass in handles to the databases: the site's own data handles, under
 		# the name each was declared with, and the access log, which the
@@ -2303,14 +2335,33 @@ sub _csv_escape
 # vwf.log and syslog take bytes: given a character string, print warns "Wide
 # character" and Sys::Syslog dies.  The query string, the warnings and the
 # message can all hold such characters, so encode character strings as UTF-8.
-# Byte strings are already encoded and are left alone, which is why the file is
-# not simply opened with an encoding layer: that would encode them twice.
+# Byte strings that are already UTF-8 are left alone, which is why the file is
+# not simply opened with an encoding layer: that would encode them twice.  A byte
+# string that is not valid UTF-8 can only be Latin-1 (or noise), and is encoded.
 sub _utf8_bytes
 {
 	my $value = shift;
 
-	utf8::encode($value) if(defined($value) && utf8::is_utf8($value));
+	return $value unless(defined($value));
+	$value = "$value" if(ref($value));	# e.g. an Error object
+
+	my $copy = $value;
+	utf8::encode($value) if(utf8::is_utf8($value) || !utf8::decode($copy));
 	return $value;
+}
+
+# A log that cannot be written fails on every request, and each warning can send
+# an email, so only the first is reported until the write works again, which the
+# caller says by deleting the entry from %failing.  The object's own logger is
+# used if it has one.
+sub _report_failure
+{
+	my($self, $what, $message) = @_;
+
+	return if($failing{$what}++);
+
+	my $report_to = $self->{'logger'} // $logger;
+	$report_to->warn($message) if($report_to);
 }
 
 # Write one access record to vwf.log (CSV format) and optionally to syslog.
@@ -2364,7 +2415,10 @@ sub _vwflog
 	# Collect any warn/notice-level messages emitted during this request.
 	my $warnings;
 	if(my $messages = $info->messages()) {
+		# Encoded before joining: joining a character string to a UTF-8 byte
+		# string would encode the bytes a second time
 		$warnings = join('; ',
+			map { _utf8_bytes($_) }
 			grep defined, map { (($_->{'level'} eq 'warn') || ($_->{'level'} eq 'notice')) ? $_->{'message'} : undef } @{$messages}
 			)
 	}
@@ -2400,8 +2454,9 @@ sub _vwflog
 			$duration_ms,
 			"\n";
 		close($fout);
-	};
-	$logger->warn("Can't write to $vwflog: $@") if($@ && $logger);
+		delete $failing{'vwf.log'};
+		1;
+	} or $self->_report_failure('vwf.log', "Can't write to $vwflog: $@");
 
 	# Optionally mirror the record to syslog (configured via the syslog stanza).
 	if($syslog) {
@@ -2415,9 +2470,13 @@ sub _vwflog
 				Sys::Syslog->import();
 			}
 
-			# Configure the socket transport if a hash of options was provided.
+			# Configure the socket transport if the options say how.
+			# setlogsock() dies without a type, so work one out, and leave
+			# the system's default alone when there is nothing to go on
 			if(ref($syslog) eq 'HASH') {
-				Sys::Syslog::setlogsock($syslog);
+				my %socket = %{$syslog};
+				$socket{'type'} //= $socket{'host'} ? 'udp' : $socket{'path'} ? 'unix' : undef;
+				Sys::Syslog::setlogsock(\%socket) if($socket{'type'});
 			}
 			Sys::Syslog::openlog($self->{script_name}, 'cons,pid', 'user');
 			my @values = (
@@ -2439,16 +2498,9 @@ sub _vwflog
 			Sys::Syslog::syslog('info|local0', '%s %s %s %s %s %d %s %s %d %s %s',
 				map { _utf8_bytes($_) } @values);
 			Sys::Syslog::closelog();
-			$syslog_failed = 0;
+			delete $failing{'syslog'};
 			1;
-		} or do {
-			my $error = $@;
-			# This runs on every request, so while the daemon is down only the
-			# first failure is logged, or each request could send an email
-			if(!$syslog_failed++) {
-				$logger->warn("Can't write to syslog: $error") if($logger);
-			}
-		};
+		} or $self->_report_failure('syslog', "Can't write to syslog: $@");
 	}
 }
 
@@ -2478,6 +2530,16 @@ sub DESTROY
 	CHI->stats->flush();
 	Log::WarnDie->dispatcher(undef);
 }
+
+=head1 SEE ALSO
+
+=over 4
+
+=item * L<Configure an Object at Runtime|Object::Configure>
+
+=item * L<Test Dashboard|https://nigelhorne.github.io/Web-VWF/coverage/>
+
+=back
 
 =head1 AUTHOR
 

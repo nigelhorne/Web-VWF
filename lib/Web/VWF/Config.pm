@@ -32,6 +32,19 @@ Web::VWF::Config - Site-independent configuration file for the Versatile Web Fra
 
 Version 0.004.4
 
+=head1 SYNOPSIS
+
+	use Web::VWF::Config;
+
+	my $config = Web::VWF::Config->new({ logger => $logger, info => $info });
+	my $root_dir = $config->root_dir();
+
+=head1 DESCRIPTION
+
+Reads a site's configuration files and environment into one hash, blessed so
+that each top-level key can also be read as a method.  L</new> says where the
+files are looked for.
+
 =cut
 
 use version; our $VERSION = version->declare('0.004.4');
@@ -145,7 +158,7 @@ sub new
 
 	if (exists $params->{logger} && defined $params->{logger}) {
 		throw Error::Simple('logger must be an object with debug method')
-		    unless ref($params->{logger}) && $params->{logger}->can('debug');
+			unless ref($params->{logger}) && $params->{logger}->can('debug');
 	}
 
 	if($params->{'logger'}) {
