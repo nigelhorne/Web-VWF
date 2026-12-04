@@ -30,7 +30,6 @@ requires 'FCGI';
 requires 'FCGI::Buffer';
 requires 'Fcntl';
 requires 'File::Basename';
-requires 'File::HomeDir';
 requires 'File::Path';
 requires 'File::Slurp';   # Display/table.pm
 requires 'File::Spec';
@@ -57,11 +56,10 @@ requires 'Readonly';
 requires 'Scalar::Util';
 requires 'Sys::MemInfo';
 requires 'Sys::Syslog';
-requires 'Sys::Uptime';
 requires 'System::Info';
 requires 'Template';   # The rendering engine behind the .tmpl files
 requires 'Template::Filters';
-requires 'Template::Plugin::EnvHash';
+requires 'Template::Plugin::EnvHash';   # For templates that USE it
 requires 'Template::Plugin::JSON';
 requires 'Template::Plugin::Math';
 requires 'Text::xSV::Slurp';

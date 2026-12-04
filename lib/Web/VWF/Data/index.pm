@@ -39,8 +39,8 @@ is F<example/databases/index.csv>:
 	entry!email
 	bob!bob@example.com
 
-L<Web::VWF::Display::index> reads the address of the person named by C<?person=>
-with C<$index-E<gt>email({ entry =E<gt> $person })>.  A page is given this handle
+L<Web::VWF::Display::index> reads the address of the person named in its contact
+form with C<$index-E<gt>email({ entry =E<gt> $person })>.  A page is given this handle
 as C<index>, see L<Web::VWF/CONFIGURATION>.
 
 =head1 METHODS

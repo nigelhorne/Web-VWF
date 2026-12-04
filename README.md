@@ -158,7 +158,8 @@ copy `meta_data.tmpl` too, or the charts will be missing.
 Copy to whichever the site already uses.
 - The contact form on the home page needs `databases/index.csv`, which lists
 who it can send to.  Replace the example's entries with your own.  The rest of
-the site works without it.
+the site works without it.  The form also needs `security.csrf.secret`, as
+above; delete the form from `index.tmpl` if the site has nobody to contact.
 - The configuration above leaves out the `meta_data` dashboard, because it shows
 details of the server and its traffic to anyone who asks for it.  If you want it
 to be public, add it inside `<display>`:
@@ -401,14 +402,15 @@ being refused.  When it is not, the hard limit refuses with a plain-text `429`.
 
 - `security.csrf.enable`
 
-    Set to `0` to turn off the CSRF cookie that pages with a form are given.
-    Default: 1.
+    Set to `0` to turn off CSRF protection: pages with a form are then given no
+    cookie, and the contact form is not checked.  Default: 1.
 
 - `security.csrf.secret`
 
     The secret the CSRF tokens are signed with.  Without one a random secret is
-    made for each process and the tokens do not outlive it.  See
-    [Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).
+    made for each process, so a form made by one worker is refused by another: set
+    it on any site with a form, including the contact form.  Use a secret of your
+    own, never the example's.  See [Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).
 
 - `security.content_security_policy`
 
@@ -419,7 +421,8 @@ being refused.  When it is not, the hard limit refuses with a plain-text `429`.
 ### `Throttle`
 
 The per-address throttle used by [Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow) and by
-[Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay), which share one file.
+[Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).  They share one file but count separately, so each allows
+`max_items`.  See [Web::VWF::Throttle](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AThrottle).
 
 - `throttle.max_items`
 
@@ -549,7 +552,8 @@ If the access log (the `vwflog` setting) does not exist or is empty, it is
 created with its header row before the page is rendered.  A log that cannot be
 written does not stop the request.  The first failure is reported to the logger,
 and no more until a record is written again.  Text in the access log and in
-syslog is written as UTF-8.
+syslog is written as UTF-8.  The value of a `csrf_token` parameter is not written
+to either.
 
 Apart from `200` for a rendered page, and `304` from [FCGI::Buffer](https://metacpan.org/pod/FCGI%3A%3ABuffer) when the
 client's copy is current, the responses are:
@@ -557,9 +561,10 @@ client's copy is current, the responses are:
 - `300` - no `page` was given; the pages are listed
 - `302` - a reCAPTCHA was solved; the client is sent back to the page
 - `400` - the page said that it does not know what to display
-- `403` - access was refused, or the page failed
+- `403` - access was refused (including by the throttle in
+[Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow)), or the page failed
 - `404` - the page is unknown or could not be constructed
-- `429` - the client is over a rate limit or a throttle
+- `429` - the client is over a rate limit, or the throttle of the page
 - `500` - a module that the page needs is not installed
 
 #### Api Specification

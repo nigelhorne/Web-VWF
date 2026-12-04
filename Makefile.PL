@@ -54,7 +54,6 @@ WriteMakefile(
 		'FCGI' => 0,
 		'FCGI::Buffer' => 0,
 		'File::Basename' => 0,
-		'File::HomeDir' => 0,
 		'File::Path' => 0,
 		'File::pfopen' => 0,
 		'File::Slurp' => 0,		# Display/table.pm
@@ -83,11 +82,10 @@ WriteMakefile(
 		'Scalar::Util' => 0,
 		'Sys::MemInfo' => 0,
 		'Sys::Syslog' => 0,
-		'Sys::Uptime' => 0,
 		'System::Info' => 0,
 		'Template' => 0,		# The rendering engine behind the .tmpl files
 		'Template::Filters' => 0,
-		'Template::Plugin::EnvHash' => 0,
+		'Template::Plugin::EnvHash' => 0,	# For templates that USE it
 		'Template::Plugin::JSON' => 0,
 		'Template::Plugin::Math' => 0,
 		'Text::xSV::Slurp' => 0,

@@ -13,7 +13,9 @@ use version; our $VERSION = version->declare('0.005.0');
 BEGIN {
 	# Sanitize environment variables
 	delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
-	$ENV{'PATH'} = '/usr/local/bin:/bin:/usr/bin';	# For insecurity
+	# For insecurity.  Not on Windows, which finds the DLLs that XS modules need
+	# through PATH, and has no such directories
+	$ENV{'PATH'} = '/usr/local/bin:/bin:/usr/bin' if($^O ne 'MSWin32');
 }
 
 no lib '.';
@@ -37,7 +39,6 @@ use File::Basename;
 use CGI::Alert $ENV{'SERVER_ADMIN'} || 'webmaster@localhost';
 use FCGI;
 use FCGI::Buffer;
-use File::HomeDir;
 use HTTP::Status;
 use Log::Abstraction;
 use Error qw(:try);
@@ -63,14 +64,8 @@ use lib CGI::Info::script_dir() . '/../lib';
 use Web::VWF::Allow;
 use Web::VWF::Blacklist;
 use Web::VWF::Config;
+use Web::VWF::Throttle ();
 use Web::VWF::Utils;
-
-# Where the server keeps the configuration of the sites it serves: one directory
-# per site, named after the site, read when the site has no conf/ of its own
-# beside cgi-bin/.  A site whose host keeps them elsewhere changes this line and
-# nothing else - it is passed to Web::VWF->new() below, and to the page modules,
-# so that both read the site's configuration from the same place.
-Readonly my $SERVER_CONF_DIR => '/usr/lib/vwf';
 
 # $TAINT = 1;
 # taint_env();
@@ -343,7 +338,8 @@ Copy to whichever the site already uses.
 
 The contact form on the home page needs F<databases/index.csv>, which lists
 who it can send to.  Replace the example's entries with your own.  The rest of
-the site works without it.
+the site works without it.  The form also needs C<security.csrf.secret>, as
+above; delete the form from F<index.tmpl> if the site has nobody to contact.
 
 =item *
 
@@ -600,14 +596,15 @@ Default: 50.
 
 =item C<security.csrf.enable>
 
-Set to C<0> to turn off the CSRF cookie that pages with a form are given.
-Default: 1.
+Set to C<0> to turn off CSRF protection: pages with a form are then given no
+cookie, and the contact form is not checked.  Default: 1.
 
 =item C<security.csrf.secret>
 
 The secret the CSRF tokens are signed with.  Without one a random secret is
-made for each process and the tokens do not outlive it.  See
-L<Web::VWF::Display>.
+made for each process, so a form made by one worker is refused by another: set
+it on any site with a form, including the contact form.  Use a secret of your
+own, never the example's.  See L<Web::VWF::Display>.
 
 =item C<security.content_security_policy>
 
@@ -620,7 +617,8 @@ L<Web::VWF::Display/Content-Security-Policy>.
 =head2 C<throttle>
 
 The per-address throttle used by L<Web::VWF::Allow> and by
-L<Web::VWF::Display>, which share one file.
+L<Web::VWF::Display>.  They share one file but count separately, so each allows
+C<max_items>.  See L<Web::VWF::Throttle>.
 
 =over 4
 
@@ -787,6 +785,9 @@ language from C<LANG> and prints debug logging to STDOUT among the response.
 C<run> refuses to run again from inside itself, and to run while the script is
 still being compiled, which happens when something reads the page script as if
 it were a configuration file.  It prints a message on STDERR and returns.
+
+The value of a C<csrf_token> parameter is not written to the access log or to
+syslog.
 
 If the access log (the C<vwflog> setting) does not exist or is empty, it is
 created with its header row before the page is rendered.  A log that cannot be
@@ -1027,6 +1028,35 @@ sub _append_stderr
 	};
 }
 
+# Purpose: send STDERR to a file.
+# Entry: the file's path.
+# Exit: nothing useful; it never dies, because a worker that cannot write the
+# file should still serve requests.  STDERR is then left as it was.
+# Side effects: reopens STDERR for appending.
+sub _redirect_stderr
+{
+	my $path = shift;
+
+	eval {
+		# Opened first, so that STDERR is not lost if this fails
+		open(my $fh, '>>', $path);
+		open(STDERR, '>&', $fh);
+	};
+}
+
+# Purpose: drop the cached copy of a request that failed, so that it is never
+# served to anyone else.  Only that one: emptying the whole cache let any client
+# who could provoke an error do so at will.
+# Entry: the response cache and the request's key, either of which may be undef.
+# Exit: nothing useful.
+# Side effects: removes the entry.
+sub _forget_response
+{
+	my ($cache, $key) = @_;
+
+	$cache->remove($key) if($cache && defined($key));
+}
+
 # Everything the framework needs before the first request: the bootstrap
 # CGI::Info, the script's name and temporary directory, the configuration and the
 # logger.  Called once, from run().  The handlers for warnings and fatal errors
@@ -1074,8 +1104,7 @@ sub _init
 	# When running under a real HTTP server, redirect STDERR to a per-script log
 	# file in the temp directory so that die/warn messages are captured.
 	if($ENV{'HTTP_USER_AGENT'}) {
-		close STDERR;
-		open(STDERR, '>>', File::Spec->catfile($tmpdir, "$self->{script_name}.stderr"));
+		_redirect_stderr(File::Spec->catfile($tmpdir, "$self->{script_name}.stderr"));
 	}
 
 	# Register the log filter that suppresses known-harmless warnings.
@@ -1187,12 +1216,7 @@ sub run
 		} catch Error with {
 			my $msg = shift;
 			$logger->error("$msg: ", $msg->stacktrace());
-			# Invalidate the response cache on error so a stale error page is
-			# never served to subsequent clients.
-			if($buffercache) {
-				$buffercache->clear();
-				$buffercache = undef;
-			}
+			_forget_response($buffercache, $self->{cache_key});
 		};
 
 		$request->Finish();
@@ -1222,6 +1246,9 @@ sub _doit
 	# CGI::Info caches state between calls; reset it so this request gets a
 	# fresh view of the environment rather than stale values from the last one.
 	CGI::Info->reset();
+
+	# The key of this request's entry in the response cache, once there is one
+	delete $self->{cache_key};
 
 	my %params = (ref($_[0]) eq 'HASH') ? %{$_[0]} : @_;
 
@@ -1407,87 +1434,19 @@ sub _doit
 
 	# Rate limit by IP (unless bypassed)
 	unless($has_captcha_bypass || grep { $_ eq $client_ip } @rate_limit_trusted_ips) {
-		if ($request_count >= $max_requests_hard) {
-			# Hard limit exceeded - show CAPTCHA with warning
-			my $recaptcha_config = $config->recaptcha();
-
-			if ($recaptcha_config && $recaptcha_config->{enabled}) {
-				$logger->warn("Hard rate limit exceeded for $client_ip ($request_count requests)");
-				$info->status(429);
-
-				unless(Web::VWF::Display::captcha->can('new')) {
-					require Web::VWF::Display::captcha;
-					Web::VWF::Display::captcha->import();
-				}
-				my $display = Web::VWF::Display::captcha->new({
-					cachedir => $cachedir,
-					info => $info,
-					logger => $logger,
-					lingua => $lingua,
-					config => $config,
-				});
-
-				# new() returns undef when it refuses the client, for example
-				# when its own throttle has tripped
-				if($display) {
-					print 'Status: 429 ', HTTP::Status::status_message(429), "\n";
-					print $display->as_string({
-						'Retry-After' => $retry_after,
-						Retry_After => $retry_after,
-						hard_block => 1,
-						request_count => $request_count,
-					});
-
-					$self->_vwflog($vwflog, $info, $lingua, $syslog, 'Hard rate limit - CAPTCHA shown', $log, $request_start);
-					return;
-				}
-				$logger->info("Unable to show captcha page - request count = $request_count");
-			}
-
-			# No CAPTCHA to offer, so block until the window expires
-			$logger->warn("Hard rate limit exceeded for $client_ip ($request_count requests)") unless($recaptcha_config && $recaptcha_config->{enabled});
-			send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $retry_after\n");
-			$self->_vwflog($vwflog, $info, $lingua, $syslog, 'Hard rate limit', $log, $request_start);
-			return;
-		} elsif ($request_count >= $max_requests) {
-			# Soft limit exceeded - show CAPTCHA
-			my $recaptcha_config = $config->recaptcha();
-
-			if ($recaptcha_config && $recaptcha_config->{enabled}) {
-				$logger->info("Soft rate limit exceeded for $client_ip ($request_count requests) - CAPTCHA challenge issued");
-				$info->status(429);
-
-				unless(Web::VWF::Display::captcha->can('new')) {
-					require Web::VWF::Display::captcha;
-					Web::VWF::Display::captcha->import();
-				}
-				my $display = Web::VWF::Display::captcha->new({
-					cachedir => $cachedir,
-					info => $info,
-					logger => $logger,
-					lingua => $lingua,
-					config => $config,
-				});
-
-				if($display) {
-					print $display->as_string({
-						'Retry-After' => $retry_after,
-						Retry_After => $retry_after,
-						hard_block => 0,
-						request_count => $request_count,
-					});
-
-					$self->_vwflog($vwflog, $info, $lingua, $syslog, 'Soft rate limit - CAPTCHA shown', $log, $request_start);
-				} else {
-					# Not an error: new() refuses clients on purpose.  Something
-					# must still be sent, or the web server reports a 500.
-					$logger->info("Unable to show captcha page - request count = $request_count");
-					send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $retry_after\n");
-					$self->_vwflog($vwflog, $info, $lingua, $syslog, 'Soft rate limit - CAPTCHA not shown', $log, $request_start);
-				}
-				return;
-			}
-		}
+		return if($self->_enforce_rate_limit(
+			client_ip => $client_ip,
+			request_count => $request_count,
+			max_requests => $max_requests,
+			max_requests_hard => $max_requests_hard,
+			retry_after => $retry_after,
+			cachedir => $cachedir,
+			lingua => $lingua,
+			vwflog => $vwflog,
+			syslog => $syslog,
+			log => $log,
+			request_start => $request_start,
+		));
 	}
 
 	# A request with no page parameter cannot be dispatched; send a 300
@@ -1583,6 +1542,7 @@ sub _doit
 		$logger->debug("enabling cache key $cache_key");
 
 		$buffercache ||= create_disc_cache(config => $config, logger => $logger, namespace => $self->{script_name}, root_dir => $cachedir);
+		$self->{cache_key} = $cache_key;
 		$fb->init(
 			cache_key => $cache_key,
 			cache => $buffercache,
@@ -1599,16 +1559,13 @@ sub _doit
 	my $display;
 	my $invalidpage;
 
-	# Arguments forwarded to every Web::VWF::Display subclass constructor.  The
-	# server's directory is among them because a page reads its configuration for
-	# itself, and has to look where this script did.
+	# Arguments forwarded to every Web::VWF::Display subclass constructor
 	$args = {
 		cachedir => $cachedir,
 		info => $info,
 		logger => $logger,
 		lingua => $lingua,
 		config => $config,
-		server_directory => $SERVER_CONF_DIR,
 		# A page looks for a configuration directory of its own.  config_file and
 		# config reach it as part of $config
 		(exists($given{'config_directory'}) ? (config_directory => $given{'config_directory'}) : ()),
@@ -1741,7 +1698,7 @@ sub _doit
 	} elsif($invalidpage) {
 		if($info->status() == 429) {
 			# Throttled by Web::VWF::Display
-			my $interval = $config->{'throttle'}->{'interval'} // 90;
+			my $interval = $config->{'throttle'}->{'interval'} // $Web::VWF::Throttle::DEFAULT_INTERVAL;
 			send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $interval\n", buffered => 1);
 			$self->_vwflog($vwflog, $info, $lingua, $syslog, 'Throttled', $log, $request_start);
 		} else {
@@ -1773,6 +1730,73 @@ sub _doit
 		$self->_vwflog($vwflog, $info, $lingua, $syslog, $error ? $error : 'Access denied', $log, $request_start);
 		throw Error::Simple($error ? $error : $info->as_string());
 	}
+}
+
+# Purpose: answer a client that is over a rate limit.  Over the soft limit it is
+# shown the CAPTCHA, if reCAPTCHA is enabled.  Over the hard limit it is sent a
+# 429, with the CAPTCHA if that can be shown.
+# Entry: what _doit() knows of the request: client_ip, request_count (requests
+# before this one), max_requests, max_requests_hard, retry_after, cachedir,
+# lingua, vwflog, syslog, log and request_start.
+# Exit: 1 if a response has been sent, 0 if the request is to be served.
+# Side effects: prints the response and writes the access log.
+sub _enforce_rate_limit
+{
+	my ($self, %request) = @_;
+
+	my ($client_ip, $count) = @request{qw(client_ip request_count)};
+	my $hard = ($count >= $request{'max_requests_hard'}) ? 1 : 0;
+	return 0 unless($hard || ($count >= $request{'max_requests'}));
+
+	my $recaptcha_config = $config->recaptcha();
+	my $captcha_enabled = $recaptcha_config && $recaptcha_config->{enabled};
+	# Under the hard limit there is nothing to do but offer the CAPTCHA
+	return 0 unless($hard || $captcha_enabled);
+
+	if($hard) {
+		$logger->warn("Hard rate limit exceeded for $client_ip ($count requests)");
+	} else {
+		$logger->info("Soft rate limit exceeded for $client_ip ($count requests) - CAPTCHA challenge issued");
+	}
+
+	my $display;
+	if($captcha_enabled) {
+		$info->status(429);
+
+		unless(Web::VWF::Display::captcha->can('new')) {
+			require Web::VWF::Display::captcha;
+			Web::VWF::Display::captcha->import();
+		}
+		$display = Web::VWF::Display::captcha->new({
+			cachedir => $request{'cachedir'},
+			info => $info,
+			logger => $logger,
+			lingua => $request{'lingua'},
+			config => $config,
+		});
+		# Not an error: new() refuses clients on purpose, for example when its
+		# own throttle has tripped
+		$logger->info("Unable to show captcha page - request count = $count") unless($display);
+	}
+
+	my $reason;
+	if($display) {
+		print 'Status: 429 ', HTTP::Status::status_message(429), "\n" if($hard);
+		print $display->as_string({
+			'Retry-After' => $request{'retry_after'},
+			Retry_After => $request{'retry_after'},
+			hard_block => $hard,
+			request_count => $count,
+		});
+		$reason = ($hard ? 'Hard' : 'Soft') . ' rate limit - CAPTCHA shown';
+	} else {
+		# Something must still be sent, or the web server reports a 500
+		send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $request{retry_after}\n");
+		$reason = $hard ? 'Hard rate limit' : 'Soft rate limit - CAPTCHA not shown';
+	}
+
+	$self->_vwflog($request{'vwflog'}, $info, $request{'lingua'}, $request{'syslog'}, $reason, $request{'log'}, $request{'request_start'});
+	return 1;
 }
 
 # Send a 300 Multiple Choices response listing the pages this site serves.
@@ -2440,6 +2464,11 @@ sub _vwflog
 
 	my $country = $lingua->country() || 'unknown';
 
+	# The parameters, without the CSRF token: logs are read by more people than
+	# the client who was given it
+	my $args = $info->as_string(raw => 1) // '';
+	$args =~ s/\b(csrf_token=)[^;]*/$1\[REDACTED]/g;
+
 	# Append the record.  autodie makes a failed open fatal, even inside an if,
 	# so catch it: a full disc or wrong permissions must not crash a live request,
 	# nor lose the syslog copy below.
@@ -2462,7 +2491,7 @@ sub _vwflog
 			'"', _csv_escape($lingua->language() // ''), '",',
 			$info->status(), ',',
 			'"', _csv_escape($template), '",',
-			'"', _csv_escape($info->as_string(raw => 1)), '",',
+			'"', _csv_escape($args), '",',
 			'"', _csv_escape($warnings), '",',
 			'"', _csv_escape($message), '",',
 			$duration_ms,
@@ -2501,7 +2530,7 @@ sub _vwflog
 				$lingua->language() || '',
 				$info->status() || '',
 				$template || '',
-				$info->as_string(raw => 1) || '',
+				$args,
 				$duration_ms,
 				$warnings,
 				$message
@@ -2549,8 +2578,8 @@ sub DESTROY
 
 =over 4
 
-=item * Any error thrown while serving a request empties the whole response
-cache, and a refused page throws, so a client can empty it at will.
+=item * An error thrown while a page is being rendered gives the client an empty
+C<200> response, and no line in the access log.
 
 =item * The rate-limit and throttle counts are not updated atomically, and with
 the default C<Memory> cache each worker counts on its own.
@@ -2561,7 +2590,8 @@ then refuses that address for the life of the worker.
 =item * A response served from the L<FCGI::Buffer> cache is not written to the
 access log, so the C<meta_data> counts are too low.
 
-=item * Loading this module sets C<PATH> to Unix directories, and turns on
+=item * Loading this module sets C<PATH> to Unix directories (except on
+Windows), and turns on
 L<Carp::Always> and L<CGI::Carp>'s C<fatalsToBrowser>, which can show internal
 details to a client.
 

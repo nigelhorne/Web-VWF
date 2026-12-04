@@ -1,14 +1,7 @@
 package Web::VWF::Config;
 
-# VWF is licensed under GPL2.0 for personal use only
+# Usage is subject to the GPL2 licence terms.
 # njh@bandsman.co.uk
-
-# Usage is subject to licence terms.
-# The licence terms of this software are as follows:
-# Personal single user, single computer use: GPL2
-# All other users (including Commercial, Charity, Educational, Government)
-#	must apply in writing for a licence for use from Nigel Horne at the
-#	above e-mail.
 
 use warnings;
 use strict;
@@ -250,13 +243,7 @@ sub new
 		# Not sure this really does anything
 		# $Config::Auto::Debug = 1;
 
-		if($params->{logger}) {
-			while(my ($key,$value) = each %ENV) {
-				if($value) {
-					$params->{logger}->debug("$key=$value");
-				}
-			}
-		}
+		Web::VWF::Utils::log_environment($params->{logger}) if($params->{logger});
 	}
 
 	my $config;
@@ -282,16 +269,15 @@ sub new
 
 	# Allow variables to be overridden by the environment
 	foreach my $key(keys %{$config}) {
-		if(my $value = $ENV{$key}) {
-			# Validate environment variable names
-			# throw Error::Simple("Invalid environment variable name: $key")
-				# unless $key =~ /^[A-Z_][A-Z0-9_]*$/;
+		my $value = $ENV{$key};
 
-			# Sanitize values
-			# $value =~ s/[^\w\s=\.\-]//g;	# Remove potentially dangerous characters
-
+		# "0" is a value like any other; only an unset or empty variable is not
+		if(defined($value) && length($value)) {
 			if($params->{'logger'}) {
-				$params->{'logger'}->debug(__PACKAGE__, ': ', __LINE__, " overwriting $key, ", $config->{$key}, " with $value");
+				# These lines end up in bug reports, so hide the secrets
+				$params->{'logger'}->debug(__PACKAGE__, ': ', __LINE__, " overwriting $key, ",
+					Web::VWF::Utils::redact_config({ $key => $config->{$key} })->{$key},
+					' with ', Web::VWF::Utils::redact_config({ $key => $value })->{$key});
 			}
 			# If the value contains an equals make it into a hash value
 			if($value =~ /(.+)=(.+)/) {

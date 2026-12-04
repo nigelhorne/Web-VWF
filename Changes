@@ -2,6 +2,17 @@ Revision history for Web-VWF
 
 0.005.0
 	[ Incompatible changes ]
+	- The contact page sends mail only for a POST of a form with a CSRF token; a
+	link to ?person=NAME no longer sends anything.  Add the form in the example's
+	index.tmpl to your own, and set security.csrf.secret.
+	- Templates are given cart as a hash of the cookie's entries that have numeric
+	quantities, not as the cookie's text.
+	- A user agent that contains the name of a listed robot is refused, not only
+	one that equals it.
+	- Environment values of "0" now override the configuration.
+	- A page's server_directory argument, which nothing read, is no longer given.
+	- File::HomeDir and Sys::Uptime are no longer prerequisites.  A site whose own
+	modules use them must install them.
 	- The default allow_ips is now only 127.0.0.1; it also held a public address.
 	A site that relied on that must list it in allow_ips.
 	- The index page's placeholder login (action=login, with its session cookie
@@ -11,6 +22,8 @@ Revision history for Web-VWF
 	install on it.
 
 	[ Enhancements ]
+	- Web::VWF::Display has csrf_token and csrf_valid, and templates csrf_token.
+	- Web::VWF::Throttle::over_limit, used by both of the throttles.
 	- The example site has a planets page, which reads a flat file with
 	Web::VWF::Display::table.  That module takes the site's configuration as
 	config, rather than always reading it from disc.
@@ -32,6 +45,17 @@ Revision history for Web-VWF
 	- A corrupt DKIM key lost the message instead of sending it unsigned.
 	- A .stderr file that could not be written turned every warning into a fatal error.
 	- set_cookie accepted a cookie name ending in a newline.
+	- The two per-address throttles counted into one total, so a client had half of
+	throttle.max_items.  They now count separately, use the backend that works on
+	Windows, and no longer delete a store they cannot use.
+	- Secrets in the environment are no longer written to debug logs.
+	- An error in one request emptied the whole response cache.
+	- An unknown name on the contact page gave an empty page.
+	- PATH is no longer replaced on Windows, and an unwritable .stderr file no
+	longer stops the worker starting.
+	- A cart cookie with a quantity that is not a number caused warnings.
+	- A client address written with leading zeros was not matched with DShield's.
+	- The licence headers of Config and Utils now say GPL2, as the rest does.
 	- Web::VWF::Display::table's fetch(key => 0) returned every row.
 	- Declare LWP::Protocol::https, without which reCAPTCHA answers cannot be
 	checked and the DShield feed cannot be fetched.

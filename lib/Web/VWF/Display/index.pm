@@ -33,6 +33,7 @@ sub html {
 		'page' => 'index',
 		'lang' => qr/^[A-Z]{2}$/i,
 		'lint_content' => qr/^\d$/,
+		'csrf_token' => qr/\A[0-9a-f:]+\z/,
 	};
 
 	my $params = $info->params({ allow => $allow });
@@ -50,6 +51,8 @@ sub html {
 	delete local $params->{'lang'};
 	delete local $params->{'fbclid'};
 	delete local $params->{'gclid'};
+	my $csrf_token = $params->{'csrf_token'};
+	delete local $params->{'csrf_token'};
 
 	# Database handle.  A site without data files has none, and only the contact
 	# form needs it.
@@ -72,15 +75,24 @@ sub html {
 		return $self->SUPER::html({ error => 'Who do you want to contact?' });
 	}
 
+	# Mail is only sent for a form that this site gave this visitor, or any web
+	# page could make its readers' browsers send it.  Checked before the name is
+	# looked up, so that nothing is learnt about who exists.
+	if((($ENV{'REQUEST_METHOD'} // '') ne 'POST') || !$self->csrf_valid($csrf_token)) {
+		return $self->SUPER::html({ error => 'Please use the contact form to send your message' });
+	}
+
 	croak("Missing 'index' handle") unless($index);
 
 	# Look in the index.db for the name given as the CGI argument and
 	# find their e-mail address
 	my $to = ($index->email({ entry => $info->person() }))[0];
 
-	# Insert code here to error if $to isn't defined
+	# A mistyped name is the visitor's mistake, to be told to them: a page that
+	# dies is sent as an empty one
 	if(!defined($to)) {
-		croak('No email entry assigned to ', $info->person());
+		$self->{_logger}->notice('No email entry assigned to ', $info->person()) if($self->{_logger});
+		return $self->SUPER::html({ error => "I don't know who that is" });
 	}
 
 	# Rate limit for sending e-mails
@@ -138,19 +150,26 @@ Version 0.005.0
 
 =head1 DESCRIPTION
 
-With no parameters it shows the F<index.tmpl> template.  With C<?person=NAME>
-it looks the address of C<NAME> up in the C<index> database (see
-L<Web::VWF::Data::index>) and sends a message there with L<Web::VWF::Mail>,
-signed with DKIM if the site has a key.  Each client address may send two
-messages in the life of the worker.
+With no parameters it shows the F<index.tmpl> template.  When a form is
+C<POST>ed with a C<person> field it looks the address of that person up in the
+C<index> database (see L<Web::VWF::Data::index>) and sends a message there with
+L<Web::VWF::Mail>, signed with DKIM if the site has a key.  Each client address
+may send two messages in the life of the worker.
+
+The form must also send C<page=index> and the CSRF token, see
+L<Web::VWF::Display/csrf_valid>.  A C<GET>, such as a link to C<?person=NAME>,
+sends nothing and shows an error.  F<example/templates/web/Web/VWF/Display/index.tmpl>
+has such a form.  Set C<security.csrf.secret>, or a form made by one worker is
+refused by another.
 
 =head1 METHODS
 
 =head2 html
 
-Takes the C<index> data handle, which L<Web::VWF> passes to every page.  Croaks without C<_info>, when asked to
-contact someone without the C<index> handle, or when the person named has no
-address.  The page itself needs no data.  Returns the HTML.
+Takes the C<index> data handle, which L<Web::VWF> passes to every page.  Croaks without C<_info>, or when asked to
+contact someone without the C<index> handle.  The page itself needs no data.
+Returns the HTML, which has an C<error> when the person named has no address, the
+message was not sent from the form, or the limit has been reached.
 
 =head3 API SPECIFICATION
 
@@ -160,7 +179,7 @@ address.  The page itself needs no data.  Returns the HTML.
 		index => { type => 'object', optional => 1 },
 	}
 
-and the CGI parameters C<person>, C<page>, C<lang> and C<lint_content>.
+and the CGI parameters C<person>, C<csrf_token>, C<page>, C<lang> and C<lint_content>.
 
 =head4 OUTPUT
 
@@ -172,12 +191,6 @@ and the CGI parameters C<person>, C<page>, C<lang> and C<lint_content>.
 
 =item * The message limit is per FastCGI worker and is forgotten when the worker
 restarts.
-
-=item * A message is sent by a C<GET> with no CSRF check, so another site can
-make a visitor's browser send one.
-
-=item * Responses are cached by their CGI parameters, not by client, so a repeated
-request can be answered from the cache without sending anything.
 
 =back
 

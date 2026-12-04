@@ -1130,6 +1130,41 @@ subtest 'Web::VWF' => sub {
 
 };
 
+subtest 'Web::VWF::Throttle::over_limit' => sub {
+	fresh();
+	my $dir = tempdir(CLEANUP => 1);
+	my $info = Local::Info->new(tmpdir => $dir);
+	# The real backend and store: nothing is mocked
+	my $over = sub {
+		return Web::VWF::Throttle::over_limit(config => { throttle => { max_items => 2, interval => 60 } }, info => $info, key => $_[0]);
+	};
+	is_deeply([map { $over->('a') } 1 .. 3], [0, 0, 1], 'the limit is max_items');
+	is($over->('b'), 0, 'each key counts alone');
+	ok(-s File::Spec->catfile($dir, 'throttle'), 'kept in the temporary directory');
+};
+
+subtest 'Web::VWF - the CSRF token is not logged' => sub {
+	my $log = File::Spec->catfile(tempdir(CLEANUP => 1), 'vwf.log');
+	{
+		# The stand-in has no status, which would warn
+		local $SIG{__WARN__} = sub { };
+		Web::VWF::_vwflog(bless({}, 'Web::VWF'), $log,
+			Local::Info->new(as_string => 'csrf_token=1:ab:cd; page=index', browser_type => 'web'),
+			Local::Lingua->new(country => 'gb', language => 'en'));
+	}
+	open(my $fh, '<', $log) or die "$log: $!";
+	my $text = do { local $/; <$fh> };
+	close($fh);
+	like($text, qr/"csrf_token=\[REDACTED\]; page=index"/, 'masked, and the rest kept');
+};
+
+subtest 'Web::VWF - dropping a failed response' => sub {
+	my $cache = Local::Cache->new(bad => 1, good => 2);
+	Web::VWF::_forget_response($cache, 'bad');
+	is_deeply($cache->{'data'}, { good => 2 }, 'only that entry');
+	lives_ok { Web::VWF::_forget_response(undef, 'bad'); Web::VWF::_forget_response($cache, undef) } 'nothing to drop';
+};
+
 # In a process of its own: _init() takes over the signal handlers
 subtest 'Web::VWF - a .stderr file that cannot be written' => sub {
 	my $dir = tempdir(CLEANUP => 1);
@@ -1144,7 +1179,8 @@ use Web::VWF;
 no warnings 'redefine';
 *CGI::Info::tmpdir = sub { return $ARGV[0] };
 *CGI::Info::script_name = sub { return 'page.fcgi' };
-delete $ENV{'HTTP_USER_AGENT'};
+# With a user agent STDERR is redirected to that file too
+$ENV{'HTTP_USER_AGENT'} = 'test';
 Web::VWF->new()->_init();
 warn "only a warning\n";
 print "survived\n";
@@ -1279,6 +1315,19 @@ subtest 'Web::VWF - the access log' => sub {
 	$write->($log);
 	$write->($bad);
 	is($reports->($bad), 2, 'and again after a success');
+	restore_all();
+};
+
+subtest 'Web::VWF::Config - environment overrides' => sub {
+	fresh();
+	mock_config_abstraction({ twitter => 'handle', secret_thing => 'old-hush', kept => 'file' });
+	local $ENV{'CONFIG_DIR'} = tempdir(CLEANUP => 1);
+	local @ENV{qw(twitter secret_thing kept)} = ('0', 'new-hush', '');
+	my $logger = Local::Logger->new();
+	my $config = Web::VWF::Config->new(info => Local::Info->new(), logger => $logger);
+	is($config->{'twitter'}, '0', '"0" overrides');
+	is($config->{'kept'}, 'file', 'an empty variable does not');
+	is(scalar(grep { /hush/ } @{$logger->messages('debug')}), 0, 'secrets are not logged');
 	restore_all();
 };
 
@@ -1450,10 +1499,15 @@ subtest 'Web::VWF::Allow' => sub {
 			"$ip: Masscan is blacklisted", 'masscan refused');
 		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir)), 0, 'refusal remembered');
 
-		# Only an exact match counts: a substring must not block a browser
+		# Real robots put a version and a URL around their name
+		local $ENV{'REMOTE_ADDR'} = $ip = $next_ip->();
+		local $ENV{'HTTP_USER_AGENT'} = 'Mozilla/5.0 (compatible; MJ12bot/v1.4.8; http://mj12bot.com/)';
+		error_text_is(sub { Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $quiet_cache->()) },
+			"$ip: Majestic is blacklisted", 'a name inside a longer user agent');
+
 		local $ENV{'REMOTE_ADDR'} = $next_ip->();
-		local $ENV{'HTTP_USER_AGENT'} = 'Mozilla/5.0 (masscan-lookalike)';
-		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $quiet_cache->()), 1, 'lookalike allowed');
+		local $ENV{'HTTP_USER_AGENT'} = 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0';
+		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $quiet_cache->()), 1, 'a browser is allowed');
 		restore_all();
 	};
 
@@ -1501,8 +1555,16 @@ subtest 'Web::VWF::Allow' => sub {
 		local $ENV{'REMOTE_ADDR'} = $next_ip->();
 		my $logger = Local::Logger->new();
 		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $quiet_cache->(), logger => $logger), 1, 'served');
-		ok(!-e $store, 'corrupt store removed');
-		like($logger->messages('info')->[0], qr/\Aremoving corrupt throttle DB /, 'removal logged');
+		ok(-e $store, 'the store, which holds every client, is not removed');
+		like($logger->messages('error')->[0], qr/\ANot throttling: can't use \Q$store\E: YAML Error/, 'reported as an error');
+		restore_all();
+	};
+
+	subtest 'DShield and a padded client address' => sub {
+		$setup->();
+		local $ENV{'REMOTE_ADDR'} = '203.000.113.099';
+		error_text_is(sub { Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => Local::Cache->new($today => '203.0.113.99')) },
+			'Dshield blocked connexion from 203.000.113.099', 'the same address, written with zeros');
 		restore_all();
 	};
 
@@ -1786,15 +1848,15 @@ subtest 'Web::VWF::Display' => sub {
 		like($logger->messages('info')->[-1], qr/connexion throttled\z/, 'logged');
 		restore_all();
 
-		# An unparsable store is removed and the request served
+		# A store that cannot be used lets the request through
 		$mock_new_collaborators->();
 		mock 'Data::Throttler::new' => sub { die "YAML Error\n" };
 		my $store = File::Spec->catfile($dir, 'throttle');
 		open(my $fh, '>', $store) or die;
 		close($fh);
 		isa_ok(Web::VWF::Display->new(info => $info, logger => $logger), 'Web::VWF::Display', 'served');
-		ok(!-e $store, 'store removed');
-		like($logger->messages('notice')->[-1], qr/\ARemoving unparsable YAML file /, 'logged');
+		ok(-e $store, 'store left alone');
+		like($logger->messages('error')->[-1], qr/\ANot throttling: can't use /, 'logged');
 		restore_all();
 	};
 
@@ -2123,7 +2185,7 @@ subtest 'Web::VWF::Display' => sub {
 		my $token = $display->_generate_csrf_token();
 		like($token, qr/\A(\d+):([0-9a-f]{$CONFIG{hex_sha256_length}}):([0-9a-f]{$CONFIG{hex_sha256_length}})\z/, 'time:random:signature');
 		my ($time, $random, $signature) = split(/:/, $token);
-		is($signature, Digest::SHA::sha256_hex("$time:$random:$CONFIG{csrf_secret}"), 'signed with the configured secret');
+		is($signature, Digest::SHA::hmac_sha256_hex("$time:$random", $CONFIG{'csrf_secret'}), 'signed with the configured secret');
 		isnt($display->_generate_csrf_token(), $token, 'never the same twice');
 
 		# A forged signature with another secret must not match
@@ -2135,6 +2197,57 @@ subtest 'Web::VWF::Display' => sub {
 		warning_like { $first = $unconfigured->_generate_csrf_token() } qr/\AVWF: security\.csrf\.secret is not configured/, 'warns once';
 		warnings_are { $unconfigured->_generate_csrf_token() } [], 'only once';
 		like($first, qr/\A\d+:[0-9a-f]+:[0-9a-f]+\z/, 'still a valid token');
+	};
+
+	subtest 'csrf_token and csrf_valid' => sub {
+		my $token = make_display()->csrf_token();
+		my $with_cookie = sub { return make_display(info => Local::Info->new(cookies => { csrf_token => $_[0] })) };
+
+		is($with_cookie->($token)->csrf_token(), $token, 'a genuine cookie is kept');
+		isnt($with_cookie->('forged')->csrf_token(), 'forged', 'a forged one is replaced');
+
+		is($with_cookie->($token)->csrf_valid($token), 1, 'the form matches the cookie');
+		is($with_cookie->($token)->csrf_valid(undef), 0, 'nothing sent');
+		is($with_cookie->($token)->csrf_valid(), 0, 'no argument');
+		is(make_display()->csrf_valid($token), 0, 'no cookie');
+		is($with_cookie->($token)->csrf_valid(make_display()->csrf_token()), 0, 'another genuine token');
+
+		# A matching pair that this site did not make
+		my $forged = time() . ':ab:' . ('0' x $CONFIG{'hex_sha256_length'});
+		is($with_cookie->($forged)->csrf_valid($forged), 0, 'bad signature');
+
+		$FAKE_TIME = CORE::time() + 25 * 3600;
+		is($with_cookie->($token)->csrf_valid($token), 0, 'too old');
+		$FAKE_TIME = undef;
+
+		my $off = make_display(config => { security => { csrf => { enable => 0 } } });
+		is($off->csrf_token(), '', 'no token when turned off');
+		is($off->csrf_valid(undef), 1, 'and nothing to check');
+	};
+
+	subtest 'as_string - what must not be cached' => sub {
+		my $cache = Local::Cache->new();
+		my $display;
+		mock 'Web::VWF::Display::http' => sub { return "Content-Type: text/html\n\n" };
+		mock 'Web::VWF::Display::html' => sub { return '<form>' . $_[0]->csrf_token() . '</form>' };
+		mock 'Web::VWF::Display::create_memory_cache' => sub { return $cache };
+		capture_stdout(sub { make_display()->as_string({}) });
+		is_deeply($cache->{'sets'}, [], "a page with the visitor's token");
+
+		mock 'Web::VWF::Display::html' => sub { return 'sent' };
+		local $ENV{'REQUEST_METHOD'} = 'POST';
+		$cache = Local::Cache->new();
+		make_display()->as_string({});
+		is_deeply($cache->{'sets'}, [], 'the answer to a POST');
+		restore_all();
+	};
+
+	subtest 'html - the template sees the cleaned cart and a token' => sub {
+		mock_config_abstraction({ root_dir => $root });
+		my $template = $write->([qw(web Local Vals.tmpl)], '[% cart.keys.join(",") %]|[% csrf_token %]');
+		my $display = make_display(_filename => $template, info => Local::Info->new(cookies => { cart => 'ok:2:<b>:1:word:many' }));
+		like($display->html(), qr/\Aok\|\d+:[0-9a-f]{64}:[0-9a-f]{64}\z/, 'only entries with a numeric quantity');
+		restore_all();
 	};
 
 	subtest 'cache_key_from_hashref' => sub {
@@ -2332,12 +2445,15 @@ subtest 'Web::VWF::Display::index' => sub {
 
 	subtest 'refusals' => sub {
 		$setup->();
+		local $ENV{'REQUEST_METHOD'} = 'POST';
+		mock 'Web::VWF::Display::csrf_valid' => sub { return 1 };
 		my $display = $page->();
 		delete $display->{'_info'};
 		croaks_with(sub { $display->html() }, 'Missing _info in object', 'no info');
 		croaks_with(sub { $page->(params => { person => 'alice' }, person => 'alice')->html() }, "Missing 'index' handle", 'no database to find a person in');
-		croaks_with(sub { $page->(params => { person => 'alice' }, person => 'mallory')->html(index => $index_db) },
-			'No email entry assigned to mallory', 'unknown person');
+		@rendered = ();
+		$page->(params => { person => 'alice' }, person => 'mallory')->html(index => $index_db);
+		is_deeply(\@rendered, [[{ error => "I don't know who that is" }]], 'unknown person is told');
 		restore_all();
 	};
 
@@ -2357,6 +2473,8 @@ subtest 'Web::VWF::Display::index' => sub {
 		$setup->();
 		# An address of its own: the count lasts as long as the process
 		local $ENV{'REMOTE_ADDR'} = $CONFIG{'other_ip'};
+		local $ENV{'REQUEST_METHOD'} = 'POST';
+		mock 'Web::VWF::Display::csrf_valid' => sub { return 1 };
 		my $sent = 0;
 		mock 'Web::VWF::Mail::close' => sub { $sent++; return 1 };
 
@@ -2367,6 +2485,32 @@ subtest 'Web::VWF::Display::index' => sub {
 		}
 		is($sent, $CONFIG{'mail_limit'}, 'no more than the limit are sent');
 		is_deeply($rendered[-1], [{ error => 'You have reached your limit for sendmail e-mails' }], 'and the client is told');
+		restore_all();
+	};
+
+	subtest 'only the contact form sends mail' => sub {
+		$setup->();
+		local $ENV{'REMOTE_ADDR'} = '198.51.100.77';
+		my $sent = 0;
+		mock 'Web::VWF::Mail::close' => sub { $sent++; return 1 };
+		my $token = make_display()->csrf_token();
+		my $try = sub {
+			my ($method, $field, $cookie) = @_;
+			local $ENV{'REQUEST_METHOD'} = $method;
+			@rendered = ();
+			my $display = $page->(params => { person => 'alice', (defined($field) ? (csrf_token => $field) : ()) },
+				person => 'alice', cookies => { csrf_token => $cookie });
+			$display->html(index => $index_db);
+			return $rendered[-1][0]{'error'};
+		};
+		my $refused = 'Please use the contact form to send your message';
+
+		is($try->('GET', $token, $token), $refused, 'a link');
+		is($try->('POST', undef, $token), $refused, 'no token in the form');
+		is($try->('POST', $token, undef), $refused, 'no cookie');
+		is($sent, 0, 'nothing sent');
+		$try->('POST', $token, $token);
+		is($sent, 1, 'the form sends');
 		restore_all();
 	};
 

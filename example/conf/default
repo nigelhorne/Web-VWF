@@ -118,6 +118,10 @@
 		<csrf>
 			<!-- Generate CSRF token for forms -->
 			<enable>1</enable>
+			<!--
+				Change this: everyone who has the example knows it.  For
+				instance, the output of: openssl rand -hex 32
+			-->
 			<secret>default_secret</secret>
 		</csrf>
 	</security>
