@@ -115,6 +115,13 @@ A site that needs a hard limit even while the store is unusable needs a check
 that does not depend on the store: at the form or the page that has to be
 protected, rather than here.
 
+=head1 LIMITATIONS
+
+Nothing in the framework uses this backend yet.  L<Web::VWF::Allow> and
+L<Web::VWF::Display> still ask for C<Data::Throttler>'s C<YAML> backend and delete
+a store that fails, so on Windows the problem described above remains, and what
+is said above about the framework not deleting the store is not yet true.
+
 =head1 METHODS
 
 These are the methods of C<Data::Throttler::Backend::VWF>, not of

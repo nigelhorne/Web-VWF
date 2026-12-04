@@ -15,6 +15,10 @@ use Web::VWF::Mail;
 
 our @ISA = ('Web::VWF::Display');
 
+# How many messages each client address has sent.  A new page object is made for
+# every request, so the count must outlive the object or it never limits anyone.
+my %mailfrom;
+
 sub html {
 	my $self = shift;
 	my %args = (ref($_[0]) eq 'HASH') ? %{$_[0]} : @_;
@@ -81,11 +85,11 @@ sub html {
 
 	# Rate limit for sending e-mails
 	if(my $remote_addr = $ENV{'REMOTE_ADDR'}) {
-		if(($self->{'mailfrom'}->{$remote_addr} // 0) >= 2) {
+		if(($mailfrom{$remote_addr} // 0) >= 2) {
 			$self->{_logger}->info("E-mail blocked to $to") if($self->{_logger});
 			return $self->SUPER::html({ error => 'You have reached your limit for sendmail e-mails' });
 		}
-		$self->{'mailfrom'}->{$remote_addr}++;
+		$mailfrom{$remote_addr}++;
 	}
 
 	# Send the email.  The sender is in the site's own domain because that is
@@ -161,6 +165,21 @@ and the CGI parameters C<person>, C<page>, C<lang> and C<lint_content>.
 =head4 OUTPUT
 
 	{ type => 'string' }
+
+=head1 LIMITATIONS
+
+=over 4
+
+=item * The message limit is per FastCGI worker and is forgotten when the worker
+restarts.
+
+=item * A message is sent by a C<GET> with no CSRF check, so another site can
+make a visitor's browser send one.
+
+=item * Responses are cached by their CGI parameters, not by client, so a repeated
+request can be answered from the cache without sending anything.
+
+=back
 
 =head1 AUTHOR
 

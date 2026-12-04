@@ -382,6 +382,27 @@ a throttled address.
 
 and throws L<Error::Simple> when the client is refused.
 
+=head1 LIMITATIONS
+
+=over 4
+
+=item * The user agent must equal a listed string exactly, so short entries such
+as C<MJ12> do not match the real agents of those robots.
+
+=item * Search engines, which are recognised by what the client says about
+itself, skip the throttle, country, IDS and Referer checks.
+
+=item * The IDS threshold here is fixed at 30; C<security.ids_threshold> is only
+used by L<Web::VWF::Display>.
+
+=item * When the DShield list cannot be downloaded, every new address tries again
+and waits for it.
+
+=item * A remembered verdict is only forgotten when the same address returns, so
+a long-lived worker's memory grows with the number of addresses seen.
+
+=back
+
 =head1 AUTHOR
 
 Nigel Horne, C<< <njh at nigelhorne.com> >>

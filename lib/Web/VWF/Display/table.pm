@@ -95,7 +95,8 @@ sub fetch {
 	$self->load_data();
 
 	my $key = $args{key};
-	unless($key) {
+	# "0" is a key like any other
+	unless(defined($key) && length($key)) {
 		# Return all the data as an array of hashes
 		return $self->{_data_as_array};
 	}
@@ -229,6 +230,20 @@ Takes C<config> (the site's configuration, read from disc if not given), C<info>
 class name, with C</> for C<::>, if not given.  Dies when the configuration has
 to be read and cannot be.
 
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		config => { type => 'hashref', optional => 1 },
+		info => { type => 'object', optional => 1 },
+		table => { type => 'string', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object', isa => 'Web::VWF::Display::table' }
+
 =head2 get_file_path
 
 The path of the file, which must be readable and inside F<databases/>.  Dies
@@ -251,20 +266,6 @@ All the rows as a hash reference keyed on the C<key> column.
 =head2 load_data
 
 Reads the file once.  The other methods call it.
-
-=head3 API SPECIFICATION
-
-=head4 INPUT
-
-	{
-		config => { type => 'hashref', optional => 1 },
-		info => { type => 'object', optional => 1 },
-		table => { type => 'string', optional => 1 },
-	}
-
-=head4 OUTPUT
-
-	{ type => 'object', isa => 'Web::VWF::Display::table' }
 
 =head1 AUTHOR
 

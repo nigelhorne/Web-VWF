@@ -53,9 +53,10 @@ C<blacklist_countries> setting, or a default list.
 
 Purpose: build a blacklist.
 
-Args: C<countries> (optional) - an arrayref of two-letter country codes, or a
-comma/space separated string, as an XML configuration file gives.  Defaults to the
-built-in list.
+Args: C<countries> (optional) - an arrayref of two-letter country codes, a
+comma/space separated string, or a hashref whose values are codes or arrayrefs of
+codes, which is what XML child elements give.  An empty hashref blocks nobody.
+Defaults to the built-in list.
 
 Returns: a C<Web::VWF::Blacklist>.
 
@@ -76,7 +77,7 @@ Usage:
 =head4 INPUT
 
 	{
-		countries => { type => [ 'arrayref', 'string' ], optional => 1 },
+		countries => { type => [ 'arrayref', 'hashref', 'string' ], optional => 1 },
 	}
 
 =head4 OUTPUT
@@ -110,14 +111,19 @@ sub new
 	my $class = shift;
 
 	my $args = Params::Validate::Strict::validate_strict({
-		schema => { countries => { type => ['arrayref', 'string'], optional => 1 } },
+		schema => { countries => { type => ['arrayref', 'hashref', 'string'], optional => 1 } },
 		input => Params::Get::get_params(undef, \@_) || {},
 	});
 
-	# Depending on the file format, the configuration file gives either a
-	# list or a string such as "CN, RU", so accept both
+	# Depending on the file format, the configuration file gives a list, a string
+	# such as "CN, RU", or from XML a hash with one child element per value
+	# (empty for an empty element), so accept them all
 	my $countries = $args->{countries} // [@DEFAULT_COUNTRIES];
-	$countries = [split /[\s,]+/, $countries] unless(ref($countries));
+	if(ref($countries) eq 'HASH') {
+		$countries = [map { ref($_) eq 'ARRAY' ? @{$_} : $_ } values %{$countries}];
+	} elsif(!ref($countries)) {
+		$countries = [split /[\s,]+/, $countries];
+	}
 
 	my %blocked;
 	foreach my $code(grep { length } @{$countries}) {

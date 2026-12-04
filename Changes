@@ -22,6 +22,17 @@ Revision history for Web-VWF
 	SYNOPSIS, DESCRIPTION and VERSION sections.
 
 	[ Bug Fixes ]
+	- With a memory_cache that outlives a request, such as File, one client could be
+	served a page made for another language, kind of client or set of parameters.
+	- The limit of two contact messages for each client was never applied.
+	- blacklist_countries written as XML child elements, or as an empty element,
+	stopped every request.
+	- Settings given to new() or in config_file did not reach the templates.
+	- The warning that sendmail cannot be run did not say why.
+	- A corrupt DKIM key lost the message instead of sending it unsigned.
+	- A .stderr file that could not be written turned every warning into a fatal error.
+	- set_cookie accepted a cookie name ending in a newline.
+	- Web::VWF::Display::table's fetch(key => 0) returned every row.
 	- Declare LWP::Protocol::https, without which reCAPTCHA answers cannot be
 	checked and the DShield feed cannot be fetched.
 	- A syslog setting with a host or a path but no type never sent a record, and

@@ -204,8 +204,8 @@ database back end the site uses.
 
 This module is the distribution's front door: it holds the version number, this
 overview, and the one thing a site builds by hand - L</new>, the site's
-configuration and the directory the server keeps it in.  Working the framework
-does these modules:
+configuration and the directory the server keeps it in.  The work of the
+framework is done by these modules:
 
 =over 4
 
@@ -805,11 +805,12 @@ client's copy is current, the responses are:
 
 =item C<400> - the page said that it does not know what to display
 
-=item C<403> - access was refused, or the page failed
+=item C<403> - access was refused (including by the throttle in
+L<Web::VWF::Allow>), or the page failed
 
 =item C<404> - the page is unknown or could not be constructed
 
-=item C<429> - the client is over a rate limit or a throttle
+=item C<429> - the client is over a rate limit, or the throttle of the page
 
 =item C<500> - a module that the page needs is not installed
 
@@ -1006,6 +1007,26 @@ sub sig_handler {
 }
 
 
+# Purpose: copy a warning or fatal error to the script's .stderr file.
+# Entry: the message.  Nothing is written before _init() has found $tmpdir.
+# Exit: nothing useful; it never dies.
+# Side effects: appends to the file, which every site with a script of this name
+# shares, so it may well belong to another user.  autodie makes a failed open
+# fatal, even inside an if, and a warning must not become a fatal error.
+sub _append_stderr
+{
+	my $msg = shift;
+
+	return unless($tmpdir);
+
+	local $@;	# the caller may be in the middle of reporting an error
+	eval {
+		open(my $fout, '>>', File::Spec->catfile($tmpdir, "$script_name.stderr"));
+		print {$fout} (($info ? $info->domain_name() : undef) // '(unknown host)'), ": $msg";
+		close $fout;
+	};
+}
+
 # Everything the framework needs before the first request: the bootstrap
 # CGI::Info, the script's name and temporary directory, the configuration and the
 # logger.  Called once, from run().  The handlers for warnings and fatal errors
@@ -1028,10 +1049,7 @@ sub _init
 	# as well as to the structured logger.
 	$SIG{__WARN__} = sub {
 		my $msg = join '', @_;
-		if($tmpdir && open(my $fout, '>>', File::Spec->catfile($tmpdir, "$script_name.stderr"))) {
-			print {$fout} (($info ? $info->domain_name() : undef) // '(unknown host)'), ": $msg";
-			close $fout;
-		}
+		_append_stderr($msg);
 		$logger->warn($msg) if($logger);
 	};
 
@@ -1042,10 +1060,7 @@ sub _init
 		my $msg = join '', @_;
 		# Detach Log::WarnDie first so a logger error cannot cause infinite recursion.
 		Log::WarnDie->dispatcher(undef);
-		if($tmpdir && open(my $fout, '>>', File::Spec->catfile($tmpdir, "$script_name.stderr"))) {
-			print {$fout} (($info ? $info->domain_name() : undef) // '(unknown host)'), ": $msg";
-			close $fout;
-		}
+		_append_stderr($msg);
 		$logger->fatal($msg) if($logger);
 		CORE::die @_;	# re-throw so the original die location is preserved
 	};
@@ -1998,10 +2013,8 @@ sub _page_descriptions
 	return map { $_->{'name'} => $_->{'description'} } grep { length($_->{'description'}) } $self->_config_pages($config);
 }
 
-# The directory the site's data files (CSV, XML, SQLite) are in:
-#	<databases><directory>/path/to/files</directory></databases>
-# else the old <database_dir>, else ../databases beside the script.  Data drivers are
-# looked for here unless <data> says otherwise.
+# Whether the site named a database directory itself, rather than taking the
+# default, which decides how serious it is for the directory to be missing
 sub _database_directory_is_set
 {
 	my (undef, $config) = @_;
@@ -2011,6 +2024,10 @@ sub _database_directory_is_set
 	return $config->{'database_dir'} ? 1 : 0;
 }
 
+# The directory the site's data files (CSV, XML, SQLite) are in:
+#	<databases><directory>/path/to/files</directory></databases>
+# else the old <database_dir>, else ../databases beside the script.  Data drivers are
+# looked for here unless <data> says otherwise.
 sub _database_directory
 {
 	my (undef, $config) = @_;
@@ -2527,6 +2544,30 @@ sub DESTROY
 	CHI->stats->flush();
 	Log::WarnDie->dispatcher(undef);
 }
+
+=head1 LIMITATIONS
+
+=over 4
+
+=item * Any error thrown while serving a request empties the whole response
+cache, and a refused page throws, so a client can empty it at will.
+
+=item * The rate-limit and throttle counts are not updated atomically, and with
+the default C<Memory> cache each worker counts on its own.
+
+=item * The SQL-injection filter can match ordinary text such as "order by", and
+then refuses that address for the life of the worker.
+
+=item * A response served from the L<FCGI::Buffer> cache is not written to the
+access log, so the C<meta_data> counts are too low.
+
+=item * Loading this module sets C<PATH> to Unix directories, and turns on
+L<Carp::Always> and L<CGI::Carp>'s C<fatalsToBrowser>, which can show internal
+details to a client.
+
+=item * The C<lint_content> CGI parameter lets any client turn on HTML checking.
+
+=back
 
 =head1 SEE ALSO
 

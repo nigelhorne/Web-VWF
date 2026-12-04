@@ -473,8 +473,8 @@ Version 0.005.0
 =head1 DESCRIPTION
 
 A dashboard for the site's owner.  It reads the access log through the
-C<vwf_log> handle (see L<Web::VWF::Data::vwf_log>) and shows the server's load,
-memory, disk and uptime, the counts of requests, and five L<HTML::D3> charts: the
+C<vwf_log> handle (see L<Web::VWF::Data::vwf_log>) and shows the server's CPUs,
+memory and disk, the counts of requests, and five L<HTML::D3> charts: the
 browser types, the HTTP status codes, requests and errors per hour, latency per
 hour, and the slowest endpoints.  A chart with nothing to draw is replaced by a
 sentence saying so.  It needs L<HTML::D3> 0.30 or later.

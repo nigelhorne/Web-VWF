@@ -38,6 +38,7 @@ t/data-config.t
 t/example-data.t
 t/example-site.t
 t/function.t
+t/locales.t
 t/mail.t
 t/meta-data-charts.t
 t/pages-config.t

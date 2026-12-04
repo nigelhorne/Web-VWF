@@ -28,8 +28,8 @@ Version 0.005.0
 =head1 DESCRIPTION
 
 Every page, such as C<Web::VWF::Display::index>, inherits from this.  Its
-constructor checks the request, as C<Referer>, L<CGI::IDS>, the throttle and the
-country blacklist, and returns undef to refuse or croaks on an attack;
+constructor checks the request (the C<Referer>, L<CGI::IDS>, the throttle and the
+country blacklist), and returns undef to refuse or croaks on an attack;
 C<as_string> gives the headers and then the page, which a subclass makes by
 calling C<html>.  The template is chosen from the class name, the kind of client
 and the language: see L<Web::VWF/DESCRIPTION>.  The settings are in
@@ -300,6 +300,8 @@ sub new
 		%{$params},
 		config => $config,
 		_config => $config,
+		# get_template_path() reads the files again, and must not lose these
+		_given_config => $params->{'config'},
 	};
 
 	if(my $lingua = $params->{'lingua'}) {
@@ -446,7 +448,19 @@ sub as_string {
 
 	if(!$args->{itemsincart}) {
 		$cache = create_memory_cache(config => $self->{config}, logger => $self->{'logger'}, namespace => ref($self));
-		$key = cache_key_from_hashref($args);
+
+		# The arguments alone do not identify a page: the site, the kind of
+		# client, the language and the CGI parameters all change what is
+		# rendered, and a cache such as File is shared between requests
+		my $info = $self->{_info};
+		my $lingua = $self->{_lingua};
+		$key = cache_key_from_hashref({
+			args => $args,
+			domain => scalar($info->domain_name()),
+			client => scalar($info->browser_type()),
+			language => $lingua ? scalar($lingua->requested_language()) : undef,
+			query => scalar($info->as_string()),
+		});
 		if(my $rc = $cache->get($key)) {
 			$self->_send_csrf_token($rc);
 			return $rc;
@@ -492,7 +506,8 @@ sub get_template_path
 
 	# FIXME: reread the config file since something is cloberring it
 	if(my $config = Config::Abstraction->new(config_dirs => [$self->{config_dir}], config_files => ['default', $self->{info}->domain_name()], logger => $self->{logger})) {
-		$config = $config->all();
+		# What new() was given still wins over the files, as it did in new()
+		$config = { %{$config->all()}, %{$self->{_given_config} // {}} };
 		$self->{config} = $self->{_config} = $config;
 	}
 	my $dir = $ENV{'root_dir'} || $self->{_config}->{root_dir} || $self->{_info}->root_dir();
@@ -574,7 +589,8 @@ sub set_cookie
 	# Validate cookie parameters
 	for my $key (keys %params) {
 		# Sanitize cookie names and values
-		next unless $key =~ /^[a-zA-Z0-9_-]+$/;
+		# \z, not $: a name ending in a newline would split the header
+		next unless $key =~ /\A[a-zA-Z0-9_-]+\z/;
 
 		my $value = $params{$key};
 		next unless defined $value;
@@ -1143,9 +1159,12 @@ when the request is to be refused and croaks on an attack.
 =head2 as_string
 
 Takes a hash reference of the variables for the template and returns the
-headers, from C<http>, and the page, from C<html>.  The result is kept in memory
-for five minutes unless the client has a cart.  A page that returns a string
-starting C<Location:> from C<html> is sent as a redirect.
+headers, from C<http>, and the page, from C<html>.  The result is kept in the
+C<memory_cache> for five minutes unless the client has a cart.  It is found
+again only for the same arguments, domain, kind of client, requested language
+and CGI parameters.  With the default C<Memory> driver nothing is kept between
+calls.  When C<http> returns a C<Location:> header, that is returned as it is, as
+a redirect, and C<html> is not called.
 
 =head2 html
 
@@ -1170,6 +1189,30 @@ equal contents, to name the cached page.
 
 A function and not a method: a string written as HTML numeric entities, which
 a template uses to make an e-mail address harder for a robot to read.
+
+=head1 LIMITATIONS
+
+=over 4
+
+=item * A CSRF cookie is issued, but nothing in the framework checks it when a
+form comes back.  A page that changes anything must check it itself.
+
+=item * C<html> gives the template the C<cart> cookie as the raw string, not the
+cleaned hash that C<as_string> makes.  Templates must escape it.
+
+=item * C<set_cookie> and C<add_preload> headers are not part of the cached page,
+so a page served from the cache is sent without them.
+
+=item * The social media buttons are made once per worker, in the language of the
+first visitor.
+
+=item * Both this module and L<Web::VWF::Allow> count each request in the same
+throttle file, so a client has half of C<throttle.max_items>.
+
+=item * Template paths are joined with C<:>, so a Windows drive letter in
+C<root_dir> is not supported.
+
+=back
 
 =head1 AUTHOR
 

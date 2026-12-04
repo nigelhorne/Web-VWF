@@ -331,6 +331,14 @@ sub make_display
 subtest 'Web::VWF::Blacklist' => sub {
 	fresh();
 
+	subtest 'new - the hash that XML child elements give' => sub {
+		is_deeply(Web::VWF::Blacklist->new(countries => { country => ['ru', 'cn'] })->countries(), ['CN', 'RU'], 'several children');
+		is_deeply(Web::VWF::Blacklist->new(countries => { country => 'cn' })->countries(), ['CN'], 'one child');
+		is_deeply(Web::VWF::Blacklist->new(countries => {})->countries(), [], 'an empty element blocks nobody');
+		croaks_with(sub { Web::VWF::Blacklist->new(countries => { country => 'china' }) },
+			"Invalid country code 'china' in the blacklist", 'children are still validated');
+	};
+
 	subtest 'new - default list' => sub {
 		# Without configuration the built-in list applies, and every entry
 		# must come back normalised to upper case and sorted
@@ -363,7 +371,9 @@ subtest 'Web::VWF::Blacklist' => sub {
 		}
 		croaks_with(sub { Web::VWF::Blacklist->new(countries => 'CN, RUS') },
 			"Invalid country code 'RUS' in the blacklist", 'one bad entry in a string spoils it');
-		throws_ok { Web::VWF::Blacklist->new(countries => { CN => 1 }) } qr/countries/, 'hashref refused by the schema';
+		# In a hashref the values are the codes, as from XML: the keys are not
+		croaks_with(sub { Web::VWF::Blacklist->new(countries => { CN => 1 }) },
+			"Invalid country code '1' in the blacklist", 'codes used as hash keys are refused');
 		throws_ok { Web::VWF::Blacklist->new(countries => \'CN') } qr/countries/, 'scalar ref refused by the schema';
 		throws_ok { Web::VWF::Blacklist->new(bogus => 1) } qr/bogus/, 'unknown parameter refused';
 	};
@@ -1120,6 +1130,35 @@ subtest 'Web::VWF' => sub {
 
 };
 
+# In a process of its own: _init() takes over the signal handlers
+subtest 'Web::VWF - a .stderr file that cannot be written' => sub {
+	my $dir = tempdir(CLEANUP => 1);
+	# A directory in the file's place cannot be opened, whoever runs the test
+	mkdir(File::Spec->catdir($dir, 'page.stderr')) or die "mkdir: $!";
+	my $script = File::Spec->catfile($dir, 'warns.pl');
+	open(my $out, '>', $script) or die "$script: $!";
+	print $out <<'EOF';
+use strict;
+use warnings;
+use Web::VWF;
+no warnings 'redefine';
+*CGI::Info::tmpdir = sub { return $ARGV[0] };
+*CGI::Info::script_name = sub { return 'page.fcgi' };
+delete $ENV{'HTTP_USER_AGENT'};
+Web::VWF->new()->_init();
+warn "only a warning\n";
+print "survived\n";
+EOF
+	close($out);
+
+	my $lib = File::Spec->catdir($Bin, File::Spec->updir(), 'lib');
+	open(my $fh, '-|', $^X, "-I$lib", $script, $dir) or die "$script: $!";
+	my $output = do { local $/; <$fh> } // '';
+	close($fh);
+
+	like($output, qr/^survived$/m, 'a warning does not become a fatal error');
+};
+
 subtest 'Web::VWF - the access log' => sub {
 	my $dir = File::Temp::tempdir(CLEANUP => 1);
 	my $slurp = sub { open(my $fh, '<', $_[0]) or die "$_[0]: $!"; local $/; return <$fh> };
@@ -1837,6 +1876,47 @@ subtest 'Web::VWF::Display' => sub {
 		restore_all();
 	};
 
+	subtest 'get_template_path - what new() was given survives the re-read' => sub {
+		mock_config_abstraction({ root_dir => '/nowhere', greeting => 'file', kept => 'file' });
+		my $display = make_display(config_dir => $dir, _given_config => { root_dir => $root, greeting => 'caller' });
+		is($display->get_template_path(), $web_template, "the caller's root_dir is used");
+		is($display->{'_config'}{'greeting'}, 'caller', 'the caller beats the files');
+		is($display->{'config'}{'kept'}, 'file', 'other file settings remain');
+		restore_all();
+
+		$mock_new_collaborators->();
+		$display = Web::VWF::Display->new(info => Local::Info->new(script_dir => $dir), config => { greeting => 'caller' });
+		is_deeply($display->{'_given_config'}, { greeting => 'caller' }, 'new() remembers it');
+		restore_all();
+	};
+
+	subtest 'as_string - one request is not served the page of another' => sub {
+		my $cache = Local::Cache->new();
+		my $renders = 0;
+		mock 'Web::VWF::Display::http' => sub { return "Content-Type: text/html\n\n" };
+		mock 'Web::VWF::Display::html' => sub { return 'page ' . ++$renders };
+		mock 'Web::VWF::Display::create_memory_cache' => sub { return $cache };
+
+		my $get = sub {
+			my (%request) = @_;
+			my $requested = delete $request{'requested'} // 'en-gb';
+			return make_display(info => Local::Info->new(%request), _lingua => Local::Lingua->new(requested => $requested))->as_string({});
+		};
+		my $first = $get->();
+		is($get->(), $first, 'the same request is served from the cache');
+		isnt($get->(requested => 'fr'), $first, 'another language');
+		isnt($get->(browser_type => 'mobile'), $first, 'another kind of client');
+		isnt($get->(domain_name => 'example.org'), $first, 'another site');
+		isnt($get->(as_string => 'page=index; person=bob'), $first, 'other parameters');
+		restore_all();
+	};
+
+	subtest 'set_cookie - a name ending in a newline' => sub {
+		my $display = make_display();
+		$display->set_cookie("name\n" => 'value');
+		is($display->{'_cookies'}, undef, 'dropped');
+	};
+
 	subtest 'set_cookie' => sub {
 		my $display = make_display();
 		is($display->set_cookie(name => 'value'), $display, 'chains');
@@ -2275,12 +2355,18 @@ subtest 'Web::VWF::Display::index' => sub {
 
 	subtest 'mail rate limit' => sub {
 		$setup->();
-		local $ENV{'REMOTE_ADDR'} = $CONFIG{'client_ip'};
-		my $display = $page->(params => { person => 'alice' }, person => 'alice');
-		$display->{'mailfrom'}{$CONFIG{'client_ip'}} = $CONFIG{'mail_limit'};
-		warnings_are { $display->html(index => $index_db) } [], 'no logger, no crash';
-		is_deeply(\@rendered, [[{ error => 'You have reached your limit for sendmail e-mails' }]], 'limit enforced');
-		is($display->{'mailfrom'}{$CONFIG{'client_ip'}}, $CONFIG{'mail_limit'}, 'count not increased by a refusal');
+		# An address of its own: the count lasts as long as the process
+		local $ENV{'REMOTE_ADDR'} = $CONFIG{'other_ip'};
+		my $sent = 0;
+		mock 'Web::VWF::Mail::close' => sub { $sent++; return 1 };
+
+		# A new object each time, as there is for each request
+		for(0 .. $CONFIG{'mail_limit'}) {
+			my $display = $page->(params => { person => 'alice' }, person => 'alice');
+			warnings_are { $display->html(index => $index_db) } [], 'no logger, no crash';
+		}
+		is($sent, $CONFIG{'mail_limit'}, 'no more than the limit are sent');
+		is_deeply($rendered[-1], [{ error => 'You have reached your limit for sendmail e-mails' }], 'and the client is told');
 		restore_all();
 	};
 
@@ -2515,6 +2601,12 @@ subtest 'Web::VWF::Display::table' => sub {
 		foreach my $bad ('../../../etc/passwd', '..', 'My/../../people', '/etc/passwd', '..::..::etc::passwd') {
 			throws_ok { $table->(_table => $bad)->get_file_path() } qr/\AInvalid table name /, "'$bad' refused";
 		}
+	};
+
+	subtest 'fetch - a key of "0"' => sub {
+		my $t = bless({ _data_as_array => [{ key => '0' }], _data_as_hash => { 0 => { key => '0' } } }, 'Web::VWF::Display::table');
+		is_deeply($t->fetch(key => 0), { key => '0' }, 'one row, not all of them');
+		is_deeply($t->fetch(key => ''), [{ key => '0' }], 'an empty key still means every row');
 	};
 
 	subtest 'load_data / fetch / columns / fetch_as_hash' => sub {
