@@ -1803,7 +1803,8 @@ sub _enforce_rate_limit
 # Called when the ?page= parameter is absent or the requested page is unknown.
 sub choose
 {
-	$logger->info('Called with no page to display');
+	$logger->info('Called with no page to display') if($logger);
+	return unless($info);
 
 	my $status = $info->status();
 
@@ -2283,7 +2284,7 @@ sub duration_seconds
 
 	my $seconds = eval { Time::Duration::Parse::parse_duration($duration) };
 	if(!defined($seconds)) {
-		$logger->warn("Can't parse duration '$duration', using 60 seconds");
+		$logger->warn("Can't parse duration '$duration', using 60 seconds") if($logger);
 		return 60;
 	}
 	return int($seconds);

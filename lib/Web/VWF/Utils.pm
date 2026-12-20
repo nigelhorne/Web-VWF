@@ -117,6 +117,21 @@ first of $root_dir, the root_dir argument and the configured root_dir.
 
 Returns: CHI cache object
 
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		config => { type => 'hashref' },
+		logger => { type => 'object', can => 'debug', optional => 1 },
+		namespace => { type => 'string', optional => 1 },
+		root_dir => { type => 'string', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object' }
+
 =cut
 
 sub create_disc_cache {
@@ -136,6 +151,21 @@ Parameters:
 - root_dir: Root directory override (optional)
 
 Returns: CHI cache object
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		config => { type => 'hashref' },
+		logger => { type => 'object', can => 'debug', optional => 1 },
+		namespace => { type => 'string', optional => 1 },
+		root_dir => { type => 'string', optional => 1 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object' }
 
 =cut
 
