@@ -1,0 +1,9 @@
+# Paths that .github/workflows/codeql4perl.yml leaves out of the scan.
+#
+# One regular expression per line, matched against the absolute path of each
+# file; text after # is a comment, as is a blank line.  Every expression
+# becomes one --exclude argument.
+#
+# Test code is not shipped: its helper picks a browser from the test runner's
+# environment, so scanning it reports the test setup rather than the program.
+/t/
