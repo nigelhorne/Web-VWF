@@ -1,0 +1,699 @@
+{
+   "$schema" : "https://json.schemastore.org/sarif-2.1.0.json",
+   "runs" : [
+      {
+         "columnKind" : "unicodeCodePoints",
+         "invocations" : [
+            {
+               "executionSuccessful" : true,
+               "toolExecutionNotifications" : []
+            }
+         ],
+         "results" : [
+            {
+               "codeFlows" : [
+                  {
+                     "threadFlows" : [
+                        {
+                           "locations" : [
+                              {
+                                 "executionOrder" : 1,
+                                 "importance" : "essential",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "environment variable %ENV"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 54,
+                                          "endLine" : 97,
+                                          "startColumn" : 50,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 2,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "passed as argument 1 to grep()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 48,
+                                          "endLine" : 97,
+                                          "startColumn" : 19,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 3,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "grep() passes the value through"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 18,
+                                          "endLine" : 97,
+                                          "startColumn" : 14,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 4,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "assigned to $name"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 26,
+                                          "endLine" : 99,
+                                          "startColumn" : 20,
+                                          "startLine" : 99
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 5,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "returned from find_browser()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 46,
+                                          "endLine" : 100,
+                                          "startColumn" : 3,
+                                          "startLine" : 100
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 6,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "find_browser() returns the tainted value"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 28,
+                                          "endLine" : 353,
+                                          "startColumn" : 16,
+                                          "startLine" : 353
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 7,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "passed as argument 1 to browser_version()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 41,
+                                          "endLine" : 357,
+                                          "startColumn" : 33,
+                                          "startLine" : 357
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 8,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "bound to parameter $browser of browser_version()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 14,
+                                          "endLine" : 116,
+                                          "startColumn" : 6,
+                                          "startLine" : 116
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 9,
+                                 "importance" : "essential",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "file path opened from untrusted data"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 29,
+                                          "endLine" : 118,
+                                          "startColumn" : 21,
+                                          "startLine" : 118
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              }
+                           ]
+                        }
+                     ]
+                  }
+               ],
+               "level" : "error",
+               "locations" : [
+                  {
+                     "physicalLocation" : {
+                        "artifactLocation" : {
+                           "uri" : "t/meta-data-charts.t"
+                        },
+                        "region" : {
+                           "endColumn" : 6,
+                           "endLine" : 118,
+                           "startColumn" : 2,
+                           "startLine" : 118
+                        }
+                     }
+                  }
+               ],
+               "message" : {
+                  "text" : "Path traversal: user input '%ENV' controls the file path used by open()"
+               },
+               "partialFingerprints" : {
+                  "codeql4perl/v1" : "41345042ecd9f83e22eb31036cb4e37d",
+                  "primaryLocationLineHash" : "41345042ecd9f83e22eb31036cb4e37d:1"
+               },
+               "ruleId" : "perl/path-traversal",
+               "ruleIndex" : 5
+            },
+            {
+               "codeFlows" : [
+                  {
+                     "threadFlows" : [
+                        {
+                           "locations" : [
+                              {
+                                 "executionOrder" : 1,
+                                 "importance" : "essential",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "environment variable %ENV"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 54,
+                                          "endLine" : 97,
+                                          "startColumn" : 50,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 2,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "passed as argument 1 to grep()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 48,
+                                          "endLine" : 97,
+                                          "startColumn" : 19,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 3,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "grep() passes the value through"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 18,
+                                          "endLine" : 97,
+                                          "startColumn" : 14,
+                                          "startLine" : 97
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 4,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "assigned to $name"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 26,
+                                          "endLine" : 99,
+                                          "startColumn" : 20,
+                                          "startLine" : 99
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 5,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "returned from find_browser()"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 46,
+                                          "endLine" : 100,
+                                          "startColumn" : 3,
+                                          "startLine" : 100
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 6,
+                                 "importance" : "important",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "find_browser() returns the tainted value"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 28,
+                                          "endLine" : 353,
+                                          "startColumn" : 16,
+                                          "startLine" : 353
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              },
+                              {
+                                 "executionOrder" : 7,
+                                 "importance" : "essential",
+                                 "location" : {
+                                    "message" : {
+                                       "text" : "file path opened from untrusted data"
+                                    },
+                                    "physicalLocation" : {
+                                       "artifactLocation" : {
+                                          "uri" : "t/meta-data-charts.t"
+                                       },
+                                       "region" : {
+                                          "endColumn" : 29,
+                                          "endLine" : 383,
+                                          "startColumn" : 21,
+                                          "startLine" : 383
+                                       }
+                                    }
+                                 },
+                                 "nestingLevel" : 0
+                              }
+                           ]
+                        }
+                     ]
+                  }
+               ],
+               "level" : "error",
+               "locations" : [
+                  {
+                     "physicalLocation" : {
+                        "artifactLocation" : {
+                           "uri" : "t/meta-data-charts.t"
+                        },
+                        "region" : {
+                           "endColumn" : 6,
+                           "endLine" : 383,
+                           "startColumn" : 2,
+                           "startLine" : 383
+                        }
+                     }
+                  }
+               ],
+               "message" : {
+                  "text" : "Path traversal: user input '%ENV' controls the file path used by open()"
+               },
+               "partialFingerprints" : {
+                  "codeql4perl/v1" : "faef824d9ce3112297bf9144920f1f03",
+                  "primaryLocationLineHash" : "faef824d9ce3112297bf9144920f1f03:1"
+               },
+               "ruleId" : "perl/path-traversal",
+               "ruleIndex" : 5
+            }
+         ],
+         "tool" : {
+            "driver" : {
+               "informationUri" : "https://codeql.github.com/",
+               "name" : "CodeQL4Perl",
+               "rules" : [
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input is evaluated as Perl code (string eval, do or require of a variable)."
+                     },
+                     "help" : {
+                        "markdown" : "**Code injection**\n\nUntrusted input is evaluated as Perl code (string eval, do or require of a variable).\n",
+                        "text" : "Code injection\n\nUntrusted input is evaluated as Perl code (string eval, do or require of a variable).\n"
+                     },
+                     "id" : "perl/code-injection",
+                     "name" : "Code injection",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-95"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Code injection"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input reaches a shell command, letting an attacker run arbitrary commands."
+                     },
+                     "help" : {
+                        "markdown" : "**Shell command injection**\n\nUntrusted input reaches a shell command, letting an attacker run arbitrary commands.\n",
+                        "text" : "Shell command injection\n\nUntrusted input reaches a shell command, letting an attacker run arbitrary commands.\n"
+                     },
+                     "id" : "perl/command-injection",
+                     "name" : "Shell command injection",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-78"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Shell command injection"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input is used as a printf/sprintf format string."
+                     },
+                     "help" : {
+                        "markdown" : "**Format string**\n\nUntrusted input is used as a printf/sprintf format string.\n",
+                        "text" : "Format string\n\nUntrusted input is used as a printf/sprintf format string.\n"
+                     },
+                     "id" : "perl/format-string",
+                     "name" : "Format string",
+                     "properties" : {
+                        "precision" : "medium",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-134"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Format string"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "A password, secret, key or token is assigned a literal value."
+                     },
+                     "help" : {
+                        "markdown" : "**Hard-coded credentials**\n\nA password, secret, key or token is assigned a literal value.\n",
+                        "text" : "Hard-coded credentials\n\nA password, secret, key or token is assigned a literal value.\n"
+                     },
+                     "id" : "perl/hardcoded-credentials",
+                     "name" : "Hard coded credentials",
+                     "properties" : {
+                        "precision" : "medium",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-798"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Hard-coded credentials"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "warning"
+                     },
+                     "fullDescription" : {
+                        "text" : "A value that looks like a token, password, salt or key is generated with Perl's rand(), which is not cryptographically secure."
+                     },
+                     "help" : {
+                        "markdown" : "**Insecure randomness**\n\nA value that looks like a token, password, salt or key is generated with Perl's rand(), which is not cryptographically secure.\n",
+                        "text" : "Insecure randomness\n\nA value that looks like a token, password, salt or key is generated with Perl's rand(), which is not cryptographically secure.\n"
+                     },
+                     "id" : "perl/insecure-randomness",
+                     "name" : "Insecure randomness",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "5.5",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-338"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Insecure randomness"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input controls a filesystem path, allowing access to files outside the intended directory."
+                     },
+                     "help" : {
+                        "markdown" : "**Path traversal**\n\nUntrusted input controls a filesystem path, allowing access to files outside the intended directory.\n",
+                        "text" : "Path traversal\n\nUntrusted input controls a filesystem path, allowing access to files outside the intended directory.\n"
+                     },
+                     "id" : "perl/path-traversal",
+                     "name" : "Path traversal",
+                     "properties" : {
+                        "precision" : "medium",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-22"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Path traversal"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "warning"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input becomes part of a compiled regular expression, allowing pattern injection or catastrophic backtracking."
+                     },
+                     "help" : {
+                        "markdown" : "**Regular expression injection**\n\nUntrusted input becomes part of a compiled regular expression, allowing pattern injection or catastrophic backtracking.\n",
+                        "text" : "Regular expression injection\n\nUntrusted input becomes part of a compiled regular expression, allowing pattern injection or catastrophic backtracking.\n"
+                     },
+                     "id" : "perl/regex-injection",
+                     "name" : "Regular expression injection",
+                     "properties" : {
+                        "precision" : "medium",
+                        "security-severity" : "5.5",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-1333",
+                           "external/cwe/cwe-730"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Regular expression injection"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input is interpolated into a SQL statement."
+                     },
+                     "help" : {
+                        "markdown" : "**SQL injection**\n\nUntrusted input is interpolated into a SQL statement.\n",
+                        "text" : "SQL injection\n\nUntrusted input is interpolated into a SQL statement.\n"
+                     },
+                     "id" : "perl/sql-injection",
+                     "name" : "SQL injection",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-89"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "SQL injection"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "error"
+                     },
+                     "fullDescription" : {
+                        "text" : "Untrusted input is deserialized, which can instantiate arbitrary objects and run their destructors."
+                     },
+                     "help" : {
+                        "markdown" : "**Unsafe deserialization**\n\nUntrusted input is deserialized, which can instantiate arbitrary objects and run their destructors.\n",
+                        "text" : "Unsafe deserialization\n\nUntrusted input is deserialized, which can instantiate arbitrary objects and run their destructors.\n"
+                     },
+                     "id" : "perl/unsafe-deserialization",
+                     "name" : "Unsafe deserialization",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "8.0",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-502"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "Unsafe deserialization"
+                     }
+                  },
+                  {
+                     "defaultConfiguration" : {
+                        "level" : "warning"
+                     },
+                     "fullDescription" : {
+                        "text" : "chmod() gives a file world-writable or world-readable permissions."
+                     },
+                     "help" : {
+                        "markdown" : "**World-writable file**\n\nchmod() gives a file world-writable or world-readable permissions.\n",
+                        "text" : "World-writable file\n\nchmod() gives a file world-writable or world-readable permissions.\n"
+                     },
+                     "id" : "perl/world-writable-file",
+                     "name" : "World writable file",
+                     "properties" : {
+                        "precision" : "high",
+                        "security-severity" : "5.5",
+                        "tags" : [
+                           "security",
+                           "external/cwe/cwe-732"
+                        ]
+                     },
+                     "relationships" : [],
+                     "shortDescription" : {
+                        "text" : "World-writable file"
+                     }
+                  }
+               ],
+               "semanticVersion" : "1.0.0",
+               "version" : "1.0.0"
+            }
+         }
+      }
+   ],
+   "version" : "2.1.0"
+}
+

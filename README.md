@@ -836,7 +836,9 @@ rows.
 
     field day = substr(time, 0, 10)
     field hour_of_day = hour(time)
-    field page = rx(template, '([^/]+)\.tmpl$')
+    # A request refused before a page was chosen (a 403) has no template, so its
+    # page is "(none)" rather than the "(unparseable)" a missing value would show.
+    field page = coalesce(rx(template, '([^/]+)\.tmpl$'), "(none)")
     field outcome = if(http_code >= 400, "refused", "served")
 
     # Who is asking, for the map: a person (web or mobile, and let in), a search
@@ -875,7 +877,7 @@ rows.
             top 10
             horizontal
             where domain_name is "$SITE"
-            where page is not empty
+            where page is not "(none)"
             width half
         bar "Slowest pages (average milliseconds)"
             category page
@@ -883,7 +885,7 @@ rows.
             top 10
             horizontal
             where domain_name is "$SITE"
-            where page is not empty
+            where page is not "(none)"
             width half
         map "Where the visitors are"
             latitude latitude
