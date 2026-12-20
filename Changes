@@ -1,5 +1,10 @@
 Revision history for Web-VWF
 
+0.005.1
+	[ Other ]
+	- The documentation has a new section, How to view data on the web traffic, with
+	a Database::BI recipe that charts and maps vwf.log.
+
 0.005.0	Fri Dec  4 11:28:16 AM EST 2026
 	[ Incompatible changes ]
 	- The contact page sends mail only for a POST of a form with a CSRF token; a

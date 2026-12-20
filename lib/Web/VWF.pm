@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.005.0');
+use version; our $VERSION = version->declare('0.005.1');
 
 # TODO: Try Log::Any::Adapter::Abstraction instead of Log::Any
 
@@ -178,7 +178,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.005.0
+Version 0.005.1
 
 =head1 SYNOPSIS
 
@@ -2664,9 +2664,10 @@ place.
 
     field day = substr(time, 0, 10)
     field hour_of_day = hour(time)
-    # A request refused before a page was chosen (a 403) has no template, so its
-    # page is "(none)" rather than the "(unparseable)" a missing value would show.
-    field page = coalesce(rx(template, '([^/]+)\.tmpl$'), "(none)")
+    # A request refused before a page was drawn (a 403) has no template, so its
+    # page is read from the request's arguments (page=people) instead; "(none)"
+    # is left for a request that named no page.
+    field page = coalesce(rx(template, '([^/]+)\.tmpl$'), rx(args, 'page=([^;]+)'), "(none)")
     field outcome = if(http_code >= 400, "refused", "served")
 
     # Who is asking, for the map: a person (web or mobile, and let in), a search
