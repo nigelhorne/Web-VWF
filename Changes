@@ -4,6 +4,9 @@ Revision history for Web-VWF
 	[ Other ]
 	- The documentation has a new section, How to view data on the web traffic, with
 	a Database::BI recipe that charts and maps vwf.log.
+	- create_disc_cache documents that root_dir must name an existing writable
+	directory when used, and marks root_dir as a directory so that generated
+	tests supply one.
 
 0.005.0	Fri Dec  4 11:28:16 AM EST 2026
 	[ Incompatible changes ]
