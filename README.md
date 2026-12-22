@@ -646,47 +646,6 @@ as for an unknown page, where the status line is sent elsewhere.
     { type => 'undef' }
 ```
 
-### Send\_Error
-
-Internal: a plain function.  Sends a short plain-text error response, and
-records the status in the request's [CGI::Info](https://metacpan.org/pod/CGI%3A%3AInfo).  Takes a hash or a hashref:
-
-- `status`
-
-    The HTTP status code.  Required.
-
-- `body`
-
-    The text to send.  It is not sent for `HEAD`.
-
-- `headers`
-
-    Extra header lines, each ending in a newline, such as `Retry-After`.
-
-- `buffered`
-
-    True once [FCGI::Buffer](https://metacpan.org/pod/FCGI%3A%3ABuffer) is capturing the output: it sends the `Status` line
-    itself, so this does not.
-
-#### Api Specification
-
-##### Input
-
-```perl
-    {
-            status => { type => 'integer', min => 100, max => 599 },
-            body => { type => 'string', optional => 1 },
-            headers => { type => 'string', optional => 1 },
-            buffered => { type => 'boolean', optional => 1 },
-    }
-```
-
-##### Output
-
-```perl
-    { type => 'integer', value => 1 }
-```
-
 ### Duration\_Seconds
 
 Internal: a plain function.  Converts a duration such as `60s`, `2 minutes` or
@@ -751,6 +710,47 @@ warning, returns false for the few harmless ones that are not worth logging
 
 ```perl
     { type => 'boolean' }
+```
+
+## Send\_Error
+
+Internal: a plain function.  Sends a short plain-text error response, and
+records the status in the request's [CGI::Info](https://metacpan.org/pod/CGI%3A%3AInfo).  Takes a hash or a hashref:
+
+- `status`
+
+    The HTTP status code.  Required.
+
+- `body`
+
+    The text to send.  It is not sent for `HEAD`.
+
+- `headers`
+
+    Extra header lines, each ending in a newline, such as `Retry-After`.
+
+- `buffered`
+
+    True once [FCGI::Buffer](https://metacpan.org/pod/FCGI%3A%3ABuffer) is capturing the output: it sends the `Status` line
+    itself, so this does not.
+
+### Api Specification
+
+#### Input
+
+```perl
+    {
+            status => { type => 'integer', min => 100, max => 599 },
+            body => { type => 'string', optional => 1 },
+            headers => { type => 'string', optional => 1 },
+            buffered => { type => 'boolean', optional => 1 },
+    }
+```
+
+#### Output
+
+```perl
+    { type => 'integer', value => 1 }
 ```
 
 ## How to View Data on the Web Traffic

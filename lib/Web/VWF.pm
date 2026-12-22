@@ -902,47 +902,6 @@ as for an unknown page, where the status line is sent elsewhere.
 
 	{ type => 'undef' }
 
-=head2 send_error
-
-Internal: a plain function.  Sends a short plain-text error response, and
-records the status in the request's L<CGI::Info>.  Takes a hash or a hashref:
-
-=over 4
-
-=item C<status>
-
-The HTTP status code.  Required.
-
-=item C<body>
-
-The text to send.  It is not sent for C<HEAD>.
-
-=item C<headers>
-
-Extra header lines, each ending in a newline, such as C<Retry-After>.
-
-=item C<buffered>
-
-True once L<FCGI::Buffer> is capturing the output: it sends the C<Status> line
-itself, so this does not.
-
-=back
-
-=head3 API SPECIFICATION
-
-=head4 INPUT
-
-	{
-		status => { type => 'integer', min => 100, max => 599 },
-		body => { type => 'string', optional => 1 },
-		headers => { type => 'string', optional => 1 },
-		buffered => { type => 'boolean', optional => 1 },
-	}
-
-=head4 OUTPUT
-
-	{ type => 'integer', value => 1 }
-
 =head2 duration_seconds
 
 Internal: a plain function.  Converts a duration such as C<60s>, C<2 minutes> or
@@ -1005,6 +964,7 @@ C<S_IFFIFO> message from Fcntl) and true for all the rest.
 sub sig_handler {
 	$exit_requested = 1;
 	$logger->trace('In sig_handler') if($logger);
+
 	if(!$handling_request) {
 		local $SIG{TERM} = local $SIG{USR1} = 'IGNORE';
 		$logger->info('Shutting down') if($logger);
@@ -1019,7 +979,6 @@ sub sig_handler {
 		exit(0);
 	}
 }
-
 
 # Purpose: copy a warning or fatal error to the script's .stderr file.
 # Entry: the message.  Nothing is written before _init() has found $tmpdir.
@@ -1854,27 +1813,64 @@ sub choose
 	}
 }
 
-# Send a short plain-text error response, and record its status in $info.
-#	status - the HTTP status code
-#	body - the text to send (not sent for HEAD)
-#	headers - optional extra header lines, each ending in "\n", e.g. Retry-After
-#	buffered - true once FCGI::Buffer is capturing the output.  It sends the
-#		Status line from $info->status(), so it mustn't be printed here too.
+=head1 send_error
+
+Internal: a plain function.  Sends a short plain-text error response, and
+records the status in the request's L<CGI::Info>.  Takes a hash or a hashref:
+
+=over 4
+
+=item C<status>
+
+The HTTP status code.  Required.
+
+=item C<body>
+
+The text to send.  It is not sent for C<HEAD>.
+
+=item C<headers>
+
+Extra header lines, each ending in a newline, such as C<Retry-After>.
+
+=item C<buffered>
+
+True once L<FCGI::Buffer> is capturing the output: it sends the C<Status> line
+itself, so this does not.
+
+=back
+
+=head2 API SPECIFICATION
+
+=head3 INPUT
+
+	{
+		status => { type => 'integer', min => 100, max => 599 },
+		body => { type => 'string', optional => 1 },
+		headers => { type => 'string', optional => 1 },
+		buffered => { type => 'boolean', optional => 1 },
+	}
+
+=head3 OUTPUT
+
+	{ type => 'integer', value => 1 }
+
+=cut
+
 sub send_error
 {
-	my %args = (ref($_[0]) eq 'HASH') ? %{$_[0]} : @_;
-	my $status = $args{'status'};
+	my $args = Params::Get::get_params('status', @_);
+	my $status = $args->{'status'};
 
 	$info->status($status);
 
-	print 'Status: ', $status, ' ', HTTP::Status::status_message($status), "\n" unless($args{'buffered'});
-	print $args{'headers'} // '',
+	print 'Status: ', $status, ' ', HTTP::Status::status_message($status), "\n" unless($args->{'buffered'});
+	print $args->{'headers'} // '',
 		"Content-type: text/plain\n",
 		"Pragma: no-cache\n\n";
 
 	# RFC 9110 section 9.3.2: a HEAD response must not include a body.
 	my $is_head = $ENV{'REQUEST_METHOD'} && ($ENV{'REQUEST_METHOD'} eq 'HEAD');
-	print $args{'body'} if(defined($args{'body'}) && !$is_head);
+	print $args->{'body'} if(defined($args->{'body'}) && !$is_head);
 
 	return 1;
 }
