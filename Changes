@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.005.1
+0.005.1	Tue Dec 22 11:26:06 AM EST 2026
 	[ Incompatible changes ]
 	- CGI::Alert is no longer a prerequisite, because it cannot be installed on
 	Windows (its Build.PL and Makefile.PL die with "OS unsupported"), which made
