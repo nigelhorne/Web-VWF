@@ -975,6 +975,9 @@ Windows), and turns on
 [Carp::Always](https://metacpan.org/pod/Carp%3A%3AAlways) and [CGI::Carp](https://metacpan.org/pod/CGI%3A%3ACarp)'s `fatalsToBrowser`, which can show internal
 details to a client.
 - The `lint_content` CGI parameter lets any client turn on HTML checking.
+- [CGI::Alert](https://metacpan.org/pod/CGI%3A%3AAlert), which mails the administrator when a request dies or warns,
+is recommended and not required, because it cannot be installed on Windows.  It
+is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
 
 ## See Also
 

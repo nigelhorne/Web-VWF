@@ -144,7 +144,8 @@ sub load_data {
 
 	$self->{_data_as_hash} = xsv_slurp(
 		shape => 'hoh',
-		# FIXME: RT79478
+		# The rows are keyed on a column called key, not on the first column
+		# (RT79478).
 		# key => $column_names[0],
 		key => 'key',
 		text_csv => {

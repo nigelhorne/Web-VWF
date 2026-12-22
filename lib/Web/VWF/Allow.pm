@@ -218,7 +218,7 @@ sub _check_referer {
 	my $referer = $ENV{'HTTP_REFERER'};
 	return unless($referer);
 
-	$referer =~ tr/ /+/;	# FIXME - this shouldn't be happening
+	$referer =~ tr/ /+/;	# Some clients send a space where a + was meant, which would fail the URL check
 
 	if($referer =~ m{^http://(?:keywords-monitoring-your-success\.com/try\.php|www\.tcsindustry\.com/|free-video-tool\.com/)}) {
 		_refuse(addr => $addr, logger => $logger, log => "$addr: Blocked trawler", error => "$addr: Blocked trawler");

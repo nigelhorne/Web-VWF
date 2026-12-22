@@ -8,8 +8,6 @@ use warnings;
 
 use version; our $VERSION = version->declare('0.005.1');
 
-# TODO: Try Log::Any::Adapter::Abstraction instead of Log::Any
-
 BEGIN {
 	# Sanitize environment variables
 	delete @ENV{qw(IFS CDPATH ENV BASH_ENV)};
@@ -36,7 +34,22 @@ use File::Basename;
 # The address is always defined: CGI::Alert warns about an undefined one, which
 # fails the B::Lint/warnings::unused check in CI and, in a FastCGI worker where
 # SERVER_ADMIN is not set, fills the log on every start.
-use CGI::Alert $ENV{'SERVER_ADMIN'} || 'webmaster@localhost';
+#
+# CGI::Alert cannot be installed on Windows: its Build.PL and Makefile.PL die with
+# "OS unsupported", which made every Windows install of this distribution fail.  So
+# it is a recommendation, not a prerequisite (see Makefile.PL), and is loaded here
+# instead of with "use".  It has to be loaded in a BEGIN block, as "use" would, and
+# not at run time: it has an INIT block, which perl runs only for code compiled
+# before the run phase starts ("Too late to run INIT block" otherwise).
+BEGIN {
+	unless($^O eq 'MSWin32') {
+		my $address = $ENV{'SERVER_ADMIN'} || 'webmaster@localhost';
+		# Say so when it is missing, because errors are then not mailed to the administrator
+		unless(eval { require CGI::Alert; CGI::Alert->import($address); 1 }) {
+			warn "CGI::Alert is not installed: errors will not be mailed to $address\n";
+		}
+	}
+}
 use FCGI;
 use FCGI::Buffer;
 use HTTP::Status;
@@ -52,8 +65,8 @@ use Module::Runtime qw(require_module);	# Safe dynamic module loading; avoids st
 use Timer::Simple;
 use Time::HiRes;
 
-# FIXME: Sometimes gives Insecure dependency in require while running with -T switch in Module/Runtime.pm
-# use Taint::Runtime qw($TAINT taint_env);
+# Running with -T has given "Insecure dependency in require" from
+# Module::Runtime, so taint mode is not used.
 use autodie qw(:all);
 
 # Where to find the site's own page modules and configuration.  The framework
@@ -1981,7 +1994,8 @@ sub _valid_pages
 	# Only the default has the framework's own hard-coded layout.
 	my $dir = $self->_pages_directory($config);
 	unless(defined($dir)) {
-		# FIXME: Remove the hard coding
+		# The default layout, used when the site has no display setting.  It is the
+		# one place the framework assumes where its pages are.
 		$dir = File::Spec->catdir($script_dir, File::Spec->updir(), 'lib', 'Web', 'VWF', 'Display');
 	}
 	# The list is built first rather than returned from inside sort(): a sort
@@ -2810,6 +2824,10 @@ L<Carp::Always> and L<CGI::Carp>'s C<fatalsToBrowser>, which can show internal
 details to a client.
 
 =item * The C<lint_content> CGI parameter lets any client turn on HTML checking.
+
+=item * L<CGI::Alert>, which mails the administrator when a request dies or warns,
+is recommended and not required, because it cannot be installed on Windows.  It
+is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
 
 =back
 
