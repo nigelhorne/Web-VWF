@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.005.2');
+use version; our $VERSION = version->declare('0.006.0');
 
 BEGIN {
 	# Sanitize environment variables
@@ -191,7 +191,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.005.2
+Version 0.006.0
 
 =head1 SYNOPSIS
 
@@ -580,6 +580,11 @@ separated by commas or spaces, or as an element with one child for each value.
 Google reCAPTCHA, from L<https://www.google.com/recaptcha/admin>.  When it is
 enabled a client past the soft rate limit is shown a challenge instead of
 being refused.  When it is not, the hard limit refuses with a plain-text C<429>.
+
+It also guards the forms: L<Web::VWF::Display::index> (and any page that calls
+L<Web::VWF::Display/captcha_valid>) refuses a request without a solved challenge,
+so the form's template must show the widget when C<recaptcha_site_key> is set.
+Pair it with C<csrf_valid>, which checks that the form came from this site.
 
 =head2 C<security>
 
@@ -1325,7 +1330,9 @@ sub _doit
 	my $retry_after = $window->{'expires'} - time();
 
 	# Check if this is a CAPTCHA verification attempt
-	if ($info->param('g-recaptcha-response')) {
+	# A form that has a csrf_token is a page's own, and that page checks the answer:
+	# a reCAPTCHA answer can be checked only once
+	if ($info->param('g-recaptcha-response') && !$info->param('csrf_token')) {
 		unless(Web::VWF::CAPTCHA->can('new')) {
 			require Web::VWF::CAPTCHA;
 			Web::VWF::CAPTCHA->import();

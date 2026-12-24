@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.005.2
+0.006.0
 	[ Incompatible changes ]
 	- security.ids_threshold is now 8 by default, was 50 for Web::VWF::Display and
 	a fixed 30 for Web::VWF::Allow, and it is one setting that both use: Allow
@@ -13,7 +13,16 @@ Revision history for Web-VWF
 	Retry-After, as one that Web::VWF::Display throttles always was.  It was a
 	403, and was remembered as refused for five minutes; it is now remembered for the
 	throttle's interval, so it is served again once it has waited.
+	- Web::VWF::Display::index refuses a contact request with no solved reCAPTCHA
+	when the site has recaptcha enabled; it already refused one with no CSRF
+	token.  The form must show the widget: the template gets recaptcha_site_key
+	(empty when reCAPTCHA is off, so a site that has not set it up is not
+	affected).  A form that sends csrf_token is no longer taken by the framework
+	for an answer to its rate-limit CAPTCHA, so the answer reaches the page.
 	[ Other ]
+	- Web::VWF::Display::captcha_valid, for a page that changes something or
+	sends mail, as csrf_valid is.  It is true when reCAPTCHA is off, and false if
+	the answer is missing, wrong, or cannot be checked (that is logged).
 	- XH is no longer in the default blacklist_countries: it is not an ISO 3166 code, and
 	nothing returns it.
 	- The example configuration sets throttle.max_items to 15 in 60 seconds and writes

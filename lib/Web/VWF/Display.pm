@@ -11,7 +11,7 @@ Web::VWF::Display - The base class of the pages
 
 =head1 VERSION
 
-Version 0.005.2
+Version 0.006.0
 
 =head1 SYNOPSIS
 
@@ -49,8 +49,9 @@ L</csrf_valid>:
 
     <input type="hidden" name="csrf_token" value="[% csrf_token %]">
 
-The framework's own contact page does this.  Other page classes must call
-C<csrf_valid> themselves.  The token is signed with an HMAC secret.  B<You must supply that secret in your site's
+The framework's own contact page does this, and also asks for a solved
+reCAPTCHA (L</captcha_valid>) when the site has turned it on.  Other page classes
+must call C<csrf_valid> and C<captcha_valid> themselves.  The token is signed with an HMAC secret.  B<You must supply that secret in your site's
 XML configuration file.>
 
 =head3 Recommended setup - configure a persistent secret
@@ -125,7 +126,7 @@ server-side form handling and do not need CSRF tokens at all:
 
 # -----------------------------------------------------------------------
 
-use version; our $VERSION = version->declare('0.005.2');
+use version; our $VERSION = version->declare('0.006.0');
 
 use v5.20;
 use strict;
@@ -942,6 +943,9 @@ sub html {
 		$vals->{cart} = $params{'cart'} // $self->_cart_from_cookie();
 		# A code reference, so that a token is only made if the template asks
 		$vals->{csrf_token} = sub { return $self->csrf_token() };
+		# The public key, when reCAPTCHA is on, so that a form can show the
+		# widget; a template with no key in it shows none
+		$vals->{recaptcha_site_key} = $self->_recaptcha_site_key();
 		$vals->{lingua} = $self->{_lingua};
 		$vals->{social_media} = $self->{_social_media};
 		$vals->{info} = $info;
@@ -1082,6 +1086,56 @@ sub csrf_valid($self, $submitted = undef)
 	# the same value in the form
 	my $cookie = $self->{_info}->get_cookie(cookie_name => 'csrf_token');
 	return (defined($submitted) && defined($cookie) && ($submitted eq $cookie) && $self->_csrf_token_is_genuine($cookie)) ? 1 : 0;
+}
+
+# Purpose: the reCAPTCHA keys, if the site has turned reCAPTCHA on.
+# Entry: nothing.
+# Exit: the recaptcha settings as a hash reference, or undef.
+# Side effects: none.  This is a hash lookup, not a method call, because
+# Display->new flattens the configuration it is given into a plain hash.
+sub _recaptcha_config($self)
+{
+	my $recaptcha = $self->{'config'} && $self->{'config'}->{'recaptcha'};
+	return (ref($recaptcha) eq 'HASH' && $recaptcha->{'enabled'}) ? $recaptcha : undef;
+}
+
+# Purpose: the key that the reCAPTCHA widget is given.
+# Entry: nothing.
+# Exit: the site key, or undef when reCAPTCHA is off.
+# Side effects: none.
+sub _recaptcha_site_key($self)
+{
+	my $recaptcha = $self->_recaptcha_config();
+	return $recaptcha ? $recaptcha->{'site_key'} : undef;
+}
+
+# Purpose: did a person fill in this form?
+# Entry: the g-recaptcha-response field that the form sent.
+# Exit: 1 if reCAPTCHA is off (there is nothing to ask), or Google says it is a
+# solved challenge; else 0.
+# Side effects: asks Google, over the network, which is why the page checks the
+# token first and this second.  A failure to reach Google, or keys that are
+# missing, refuse the form: a form that anyone can send is what this is for.
+sub captcha_valid($self, $response = undef)
+{
+	my $recaptcha = $self->_recaptcha_config();
+	return 1 unless($recaptcha);
+
+	return 0 unless(defined($response) && length($response));
+
+	require Web::VWF::CAPTCHA;
+	my $verified = eval {
+		Web::VWF::CAPTCHA->new(
+			site_key => $recaptcha->{'site_key'},
+			secret_key => $recaptcha->{'secret_key'},
+			logger => $self->{'logger'},
+		)->verify($response, $ENV{'REMOTE_ADDR'});
+	};
+	if($@) {
+		$self->{'logger'}->error("Cannot check the CAPTCHA: $@") if($self->{'logger'});
+		return 0;
+	}
+	return $verified ? 1 : 0;
 }
 
 # Purpose: was this token made by this site, and recently?
@@ -1234,6 +1288,46 @@ Side Effects: warns once if there is no C<security.csrf.secret>.
 =head4 OUTPUT
 
 	{ type => 'string' }
+
+=head2 captcha_valid
+
+Purpose: did a person fill in this form?  Call it, after L</csrf_valid>, before
+doing anything that a public C<POST> asks for.  The form shows the widget when it
+is given C<recaptcha_site_key>, which every template has:
+
+	[% IF recaptcha_site_key %]
+	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+	<div class="g-recaptcha" data-sitekey="[% recaptcha_site_key | html %]"></div>
+	[% END %]
+
+The widget sends C<g-recaptcha-response>, which the page must allow.  A form that
+also sends C<csrf_token> is not taken for the answer to the rate-limit CAPTCHA
+page, which the framework deals with before the page is built.
+
+Args: the C<g-recaptcha-response> field that the form sent.
+
+Returns: 1 if C<recaptcha.enabled> is off, since there is then nothing to ask, or
+if Google says that the answer is a solved challenge; else 0, including when the
+answer is missing, Google cannot be reached, or the keys are missing.
+
+Side Effects: a request to Google's C<siteverify>, through L<Web::VWF::CAPTCHA>.
+
+=head3 EXAMPLE
+
+	my $params = $info->params({ allow => { page => 'order', csrf_token => undef, 'g-recaptcha-response' => undef } });
+	unless($self->csrf_valid($params->{'csrf_token'}) && $self->captcha_valid($params->{'g-recaptcha-response'})) {
+		return $self->SUPER::html(error => 'Please send the form again');
+	}
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{ response => { type => 'string', optional => 1 } }
+
+=head4 OUTPUT
+
+	{ type => 'integer', min => 0, max => 1 }
 
 =head2 csrf_valid
 

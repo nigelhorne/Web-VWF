@@ -4,7 +4,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 ## Version
 
-Version 0.005.2
+Version 0.006.0
 
 ## Synopsis
 
@@ -375,6 +375,11 @@ separated by commas or spaces, or as an element with one child for each value.
 Google reCAPTCHA, from [https://www.google.com/recaptcha/admin](https://www.google.com/recaptcha/admin).  When it is
 enabled a client past the soft rate limit is shown a challenge instead of
 being refused.  When it is not, the hard limit refuses with a plain-text `429`.
+
+It also guards the forms: `Web::VWF::Display::index` (and any page that calls
+`captcha_valid`) refuses a request without a solved challenge, so the form's
+template must show the widget when `recaptcha_site_key` is set.  Pair it with
+`csrf_valid`, which checks the form came from this site.
 
 ### `Security`
 

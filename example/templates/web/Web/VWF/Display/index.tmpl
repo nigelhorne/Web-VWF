@@ -21,6 +21,10 @@
 		<input type="hidden" name="page" value="index">
 		<input type="hidden" name="csrf_token" value="[% csrf_token | html %]">
 		<label>Send a message to <input type="text" name="person" required></label>
+[% IF recaptcha_site_key %]
+		<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+		<div class="g-recaptcha" data-sitekey="[% recaptcha_site_key | html %]"></div>
+[% END %]
 		<button type="submit">Send</button>
 	</form>
 </body>

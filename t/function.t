@@ -2256,6 +2256,36 @@ subtest 'Web::VWF::Display' => sub {
 		is($off->csrf_valid(undef), 1, 'and nothing to check');
 	};
 
+	subtest 'captcha_valid' => sub {
+		my $on = { recaptcha => { enabled => 1, site_key => 'site-key', secret_key => 'secret-key' } };
+		my %seen;
+		mock 'Web::VWF::CAPTCHA::verify' => sub { my ($self, $response, $ip) = @_; %seen = (key => $self->get_site_key(), response => $response, ip => $ip); return $Local::CAPTCHA_ANSWER };
+		local $ENV{'REMOTE_ADDR'} = $CONFIG{'client_ip'};
+		local $Local::CAPTCHA_ANSWER = 1;
+
+		is(make_display()->captcha_valid(undef), 1, 'reCAPTCHA off: nothing to ask');
+		is(make_display(config => { recaptcha => { enabled => 0, site_key => 'k', secret_key => 's' } })->captcha_valid(undef), 1, 'turned off');
+		is_deeply(\%seen, {}, 'and Google is not asked');
+
+		is(make_display(config => $on)->captcha_valid('answer'), 1, 'a solved challenge');
+		is_deeply(\%seen, { key => 'site-key', response => 'answer', ip => $CONFIG{'client_ip'} }, 'checked with the keys, the answer and the address');
+
+		%seen = ();
+		is(make_display(config => $on)->captcha_valid(undef), 0, 'no answer');
+		is(make_display(config => $on)->captcha_valid(''), 0, 'an empty answer');
+		is(make_display(config => $on)->captcha_valid(), 0, 'no argument');
+		is_deeply(\%seen, {}, 'Google is not asked about nothing');
+
+		$Local::CAPTCHA_ANSWER = 0;
+		is(make_display(config => $on)->captcha_valid('answer'), 0, 'a failed challenge');
+
+		# Keys that are missing refuse the form, and say why
+		my $logger = Local::Logger->new();
+		is(make_display(config => { recaptcha => { enabled => 1 } }, logger => $logger)->captcha_valid('answer'), 0, 'enabled with no keys');
+		like($logger->messages('error')->[0], qr/\ACannot check the CAPTCHA: site_key required/, 'logged');
+		restore_all();
+	};
+
 	subtest 'as_string - what must not be cached' => sub {
 		my $cache = Local::Cache->new();
 		my $display;
@@ -2454,7 +2484,7 @@ subtest 'Web::VWF::Display::index' => sub {
 	{
 		no strict 'refs';
 		*{'Local::IndexDB::updated'} = sub { return $_[0]->{'updated'} };
-		*{'Local::IndexDB::email'} = sub { my ($self, $args) = @_; my $e = $self->{'emails'}{$args->{'entry'}}; return defined($e) ? ($e) : () };
+		*{'Local::IndexDB::email'} = sub { my ($self, $args) = @_; $self->{'lookups'}++; my $e = $self->{'emails'}{$args->{'entry'}}; return defined($e) ? ($e) : () };
 	}
 	my $page = sub {
 		my (%info) = @_;
@@ -2485,6 +2515,20 @@ subtest 'Web::VWF::Display::index' => sub {
 		@rendered = ();
 		$page->(params => { person => 'alice' }, person => 'mallory')->html(index => $index_db);
 		is_deeply(\@rendered, [[{ error => "I don't know who that is" }]], 'unknown person is told');
+		restore_all();
+
+		# A good token is not enough: a person must have filled the form in, and
+		# that is asked before the name is looked up
+		$setup->();
+		mock 'Web::VWF::Display::csrf_valid' => sub { return 1 };
+		my @asked;
+		mock 'Web::VWF::Display::captcha_valid' => sub { push @asked, $_[1]; return 0 };
+		@rendered = ();
+		my $before = $index_db->{'lookups'} // 0;
+		$page->(params => { person => 'alice', 'g-recaptcha-response' => 'abc' }, person => 'alice')->html(index => $index_db);
+		is_deeply(\@asked, ['abc'], 'the answer is what is checked');
+		is_deeply(\@rendered, [[{ error => 'Please show that you are not a robot, and send your message again' }]], 'a failed CAPTCHA is told');
+		is($index_db->{'lookups'} // 0, $before, 'and nothing is learnt about who exists');
 		restore_all();
 	};
 

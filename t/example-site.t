@@ -408,6 +408,32 @@ SKIP: {
 	};
 
 	like($post->('203.0.113.31', $token, 'other'), qr/Please use the contact form/, 'a token without its cookie is refused');
+
+	# reCAPTCHA is on, and a form with a good token but no answer to it is
+	# refused, before Google is asked anything
+	my $no_answer = $post->('203.0.113.33', $token, $token);
+	like($no_answer, qr/Please show that you are not a robot/, 'a form without a solved CAPTCHA is refused');
+	unlike($no_answer, qr/I don&#39;t know who that is/, 'before the name is looked up');
+	like($home, qr/class="g-recaptcha" data-sitekey="site"/, 'the form shows the widget');
+
+	# A form that has an answer, and a token, is the page's to check: it is not
+	# taken for the answer to the rate-limit CAPTCHA, which would redirect it
+	my $with_answer = $request->(REMOTE_ADDR => '203.0.113.34', REQUEST_METHOD => 'POST', QUERY_STRING => '',
+		CONTENT_TYPE => 'application/x-www-form-urlencoded', CONTENT_LENGTH => length("page=index&person=nobody&csrf_token=$token&g-recaptcha-response=abc"),
+		HTTP_COOKIE => "csrf_token=$token", body => "page=index&person=nobody&csrf_token=$token&g-recaptcha-response=abc");
+	unlike($with_answer, qr/^Status: 302/m, 'not redirected as a rate-limit CAPTCHA');
+
+	# Without reCAPTCHA there is nothing to ask, and the form works as it did
+	{
+		open(my $in_conf, '<', $conf) or die "$conf: $!";
+		my $text = do { local $/; <$in_conf> };
+		close($in_conf);
+		(my $off = $text) =~ s{<recaptcha><enabled>1</enabled>}{<recaptcha><enabled>0</enabled>};
+		open(my $out_conf, '>', $conf) or die "$conf: $!";
+		print $out_conf $off;
+		close($out_conf);
+	}
+
 	# Accepted: the next thing is to look the name up, and there is no such person
 	my $accepted = $post->('203.0.113.32', $token, $token);
 	unlike($accepted, qr/Please use the contact form/, 'the form with its cookie is accepted');

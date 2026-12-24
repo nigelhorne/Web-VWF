@@ -7,7 +7,7 @@ package Web::VWF::Display::index;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.005.2');
+use version; our $VERSION = version->declare('0.006.0');
 
 use Carp;
 use Web::VWF::Display;
@@ -34,6 +34,7 @@ sub html {
 		'lang' => qr/^[A-Z]{2}$/i,
 		'lint_content' => qr/^\d$/,
 		'csrf_token' => qr/\A[0-9a-f:]+\z/,
+		'g-recaptcha-response' => qr/\A[\w-]+\z/,
 	};
 
 	my $params = $info->params({ allow => $allow });
@@ -53,6 +54,8 @@ sub html {
 	delete local $params->{'gclid'};
 	my $csrf_token = $params->{'csrf_token'};
 	delete local $params->{'csrf_token'};
+	my $captcha_response = $params->{'g-recaptcha-response'};
+	delete local $params->{'g-recaptcha-response'};
 
 	# Database handle.  A site without data files has none, and only the contact
 	# form needs it.
@@ -80,6 +83,13 @@ sub html {
 	# looked up, so that nothing is learnt about who exists.
 	if((($ENV{'REQUEST_METHOD'} // '') ne 'POST') || !$self->csrf_valid($csrf_token)) {
 		return $self->SUPER::html({ error => 'Please use the contact form to send your message' });
+	}
+
+	# And by a person: anyone can post a form that has a valid token, so a
+	# script could send mail to everyone in the index.  Checked before the name
+	# is looked up, for the same reason.
+	if(!$self->captcha_valid($captcha_response)) {
+		return $self->SUPER::html({ error => 'Please show that you are not a robot, and send your message again' });
 	}
 
 	croak("Missing 'index' handle") unless($index);
@@ -140,7 +150,7 @@ Web::VWF::Display::index - The home page, with its contact form
 
 =head1 VERSION
 
-Version 0.005.2
+Version 0.006.0
 
 =head1 SYNOPSIS
 
@@ -155,6 +165,11 @@ C<POST>ed with a C<person> field it looks the address of that person up in the
 C<index> database (see L<Web::VWF::Data::index>) and sends a message there with
 L<Web::VWF::Mail>, signed with DKIM if the site has a key.  Each client address
 may send two messages in the life of the worker.
+
+When the site has C<recaptcha> enabled the form must also show the reCAPTCHA
+widget (the template gets C<recaptcha_site_key>), and a request without a solved
+one is refused with an error, before the person is looked up, see
+L<Web::VWF::Display/captcha_valid>.
 
 The form must also send C<page=index> and the CSRF token, see
 L<Web::VWF::Display/csrf_valid>.  A C<GET>, such as a link to C<?person=NAME>,
