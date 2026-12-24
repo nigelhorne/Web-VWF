@@ -192,7 +192,10 @@ jobs:
       - name: Show cpanm build log on failure (Windows)
         if: runner.os == 'Windows' && failure()
         shell: pwsh
-        run: Get-Content "$env:USERPROFILE\.cpanm\work\*\build.log" -Tail 100
+        run: |
+          # The newest build log is the one that failed: the glob alone lists the
+          # oldest first, which is cpanm's own installation
+          Get-ChildItem "$env:USERPROFILE\.cpanm\work\*\build.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | Get-Content -Tail 150
 
       - name: Show cpanm build log on failure (non-Windows)
         if: runner.os != 'Windows' && failure()

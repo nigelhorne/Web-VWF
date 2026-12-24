@@ -19,7 +19,7 @@ requires 'DBI';
 requires 'Data::Dumper';
 requires 'Data::Throttler';
 requires 'Data::Validate::URI';   # Allow.pm and Display.pm, to check Referer URLs
-requires 'Database::Abstraction';
+requires 'Database::Abstraction', '0.58';   # 0.57 and earlier: the meta_data page dies on its second request (t/example-site.t)
 requires 'DateTime';   # Allow.pm, for the DShield feed date
 requires 'Digest::MD5';
 requires 'Digest::SHA';

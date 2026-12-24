@@ -19,6 +19,11 @@ Revision history for Web-VWF
 	(empty when reCAPTCHA is off, so a site that has not set it up is not
 	affected).  A form that sends csrf_token is no longer taken by the framework
 	for an answer to its rate-limit CAPTCHA, so the answer reaches the page.
+	- Database::Abstraction 0.58 or later is required, was any version.  With 0.57
+	and earlier the meta_data page dies as soon as the access log has a request in
+	it, which an exception turns into an empty 200 and no access log line.  CI
+	restored 0.52 from its cache, which satisfied the old requirement, so
+	t/example-site.t failed on every Linux and macOS job.
 	[ Other ]
 	- Web::VWF::Display::captcha_valid, for a page that changes something or
 	sends mail, as csrf_valid is.  It is true when reCAPTCHA is off, and false if

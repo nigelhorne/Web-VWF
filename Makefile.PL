@@ -41,7 +41,7 @@ WriteMakefile(
 		'Data::Dumper' => 0,
 		'Data::Throttler' => 0,
 		'Data::Validate::URI' => 0,	# Allow.pm and Display.pm, to check Referer URLs
-		'Database::Abstraction' => 0,
+		'Database::Abstraction' => 0.58,	# 0.57 and earlier: the meta_data page dies on its second request (t/example-site.t)
 		'DateTime' => 0,		# Allow.pm, for the DShield feed date
 		'DBD::CSV' => 0,
 		'DBI' => 0,
