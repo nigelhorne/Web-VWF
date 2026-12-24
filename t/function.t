@@ -2859,4 +2859,33 @@ subtest 'Web::VWF::Display::table' => sub {
 	};
 };
 
+subtest 'Web::VWF::Plugin::JSON' => sub {
+	require Template;
+	require Web::VWF::Plugin::JSON;
+
+	my $render = sub {
+		my ($text, $vars) = @_;
+
+		my $out;
+		my $tt = Template->new({ PLUGINS => { JSON => 'Web::VWF::Plugin::JSON' } });
+		$tt->process(\$text, $vars // {}, \$out) or die $tt->error();
+		return $out;
+	};
+
+	is($render->('[% USE JSON %][% JSON.json(data) %]', { data => { a => 1 } }), '{"a":1}', 'a hash');
+	is($render->('[% USE JSON %][% JSON.json(data) %]', { data => [1, 'two'] }), '[1,"two"]', 'a list');
+	is($render->('[% USE JSON %][% JSON.json(data) %]', { data => 'x"y' }), '"x\"y"', 'a plain string is encoded too');
+	is($render->('[% USE JSON %][% data.json %]', { data => { a => [1] } }), '{"a":[1]}', 'the .json virtual method on a hash');
+	is($render->('[% USE JSON %][% data.json %]', { data => [2] }), '[2]', 'and on a list');
+	is($render->('[% USE JSON %][% data.json %]', { data => 'v' }), '"v"', 'and on a scalar');
+	is($render->('[% USE JSON %][% d = JSON.json_decode(text) %][% d.a.0 %]', { text => '{"a":[7]}' }), '7', 'json_decode');
+	like($render->('[% USE JSON(pretty => 1, canonical => 1) %][% JSON.json(data) %]', { data => { b => 1, a => 2 } }),
+		qr/\{\s+"a" : 2,\s+"b" : 1\s+\}/, 'options are the encoder methods to call');
+	is($render->('[% USE JSON(nosuchmethod => 1) %][% JSON.json(data) %]', { data => [1] }), '[1]', 'an unknown option is ignored');
+
+	throws_ok { Web::VWF::Plugin::JSON->new(Template::Context->new())->json_decode('{not json') } qr/./, 'bad JSON dies';
+	ok(Web::VWF::Plugin::JSON->isa('Template::Plugin'), 'it is a Template::Plugin');
+	ok(!Web::VWF::Plugin::JSON->isa('Moose::Object'), 'and not a Moose class, which is why it exists');
+};
+
 done_testing();

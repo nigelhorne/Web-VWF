@@ -24,6 +24,10 @@ Revision history for Web-VWF
 	it, which an exception turns into an empty 200 and no access log line.  CI
 	restored 0.52 from its cache, which satisfied the old requirement, so
 	t/example-site.t failed on every Linux and macOS job.
+	- Template::Plugin::JSON is no longer required: Web::VWF::Plugin::JSON, in this
+	distribution, does the same without Moose, and a template's [% USE JSON %] is
+	unchanged.  Moose failed to configure on Windows, which stopped every Windows
+	job in CI in the dependency step, before any test ran.
 	[ Other ]
 	- Web::VWF::Display::captcha_valid, for a page that changes something or
 	sends mail, as csrf_valid is.  It is true when reCAPTCHA is off, and false if

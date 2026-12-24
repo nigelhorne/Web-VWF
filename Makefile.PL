@@ -85,7 +85,6 @@ WriteMakefile(
 		'Template' => 0,		# The rendering engine behind the .tmpl files
 		'Template::Filters' => 0,
 		'Template::Plugin::EnvHash' => 0,	# For templates that USE it
-		'Template::Plugin::JSON' => 0,
 		'Template::Plugin::Math' => 0,
 		'Text::xSV::Slurp' => 0,
 		'Time::HiRes' => 0,

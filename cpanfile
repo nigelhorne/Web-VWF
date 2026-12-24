@@ -59,7 +59,6 @@ requires 'System::Info';
 requires 'Template';   # The rendering engine behind the .tmpl files
 requires 'Template::Filters';
 requires 'Template::Plugin::EnvHash';   # For templates that USE it
-requires 'Template::Plugin::JSON';
 requires 'Template::Plugin::Math';
 requires 'Text::xSV::Slurp';
 requires 'Time::Duration::Parse';   # VWF.pm, rate-limit durations such as '5 minutes'

@@ -150,7 +150,7 @@ use Object::Configure;
 use Params::Get;
 use Readonly;
 use Template::Filters;
-use Template::Plugin::JSON;
+use Web::VWF::Plugin::JSON;
 use HTML::SocialMedia;
 use Web::VWF::Blacklist;
 use Web::VWF::Throttle ();
@@ -955,7 +955,7 @@ sub html {
 			INTERPOLATE => 1,
 			POST_CHOMP => 1,
 			ABSOLUTE => 1,
-			PLUGINS => { JSON => 'Template::Plugin::JSON' },
+			PLUGINS => { JSON => 'Web::VWF::Plugin::JSON' },
 		});
 
 		$self->_debug({ message => __PACKAGE__ . ': ' . __LINE__ . ': Passing these to the template: ' . join(', ', keys %{$vals}) });
