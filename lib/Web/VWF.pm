@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.005.1');
+use version; our $VERSION = version->declare('0.005.2');
 
 BEGIN {
 	# Sanitize environment variables
@@ -191,7 +191,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.005.1
+Version 0.005.2
 
 =head1 SYNOPSIS
 
@@ -604,8 +604,10 @@ How long a solved CAPTCHA exempts the client from the limit.  Default: C<300s>.
 
 =item C<security.ids_threshold>
 
-The L<CGI::IDS> impact above which a request is treated as an attack.
-Default: 50.
+The L<CGI::IDS> impact above which a request is treated as an attack, by both
+L<Web::VWF::Allow> and L<Web::VWF::Display>.  Default: 8, which blocks the
+malformed and hostile parameters that fuzzers send while leaving ordinary queries,
+which score 0, alone.  A value that is not a number of zero or more is ignored.
 
 =item C<security.csrf.enable>
 

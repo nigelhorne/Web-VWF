@@ -3,7 +3,7 @@ package Web::VWF::Display::table;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.005.1');
+use version; our $VERSION = version->declare('0.005.2');
 
 use CGI::Info;
 use Config::Auto;
@@ -196,7 +196,7 @@ Web::VWF::Display::table - Read a small flat file for a page or its template
 
 =head1 VERSION
 
-Version 0.005.1
+Version 0.005.2
 
 =head1 SYNOPSIS
 

@@ -23,11 +23,11 @@ Provides cross-driver cache initialization and Haversine formula implementation.
 
 =head1 VERSION
 
-Version 0.005.1
+Version 0.005.2
 
 =cut
 
-use version; our $VERSION = version->declare('0.005.1');
+use version; our $VERSION = version->declare('0.005.2');
 
 use v5.20;
 use strict;
@@ -37,7 +37,7 @@ no warnings qw(experimental::signatures);
 
 use Exporter qw(import);
 our @EXPORT = qw(create_disc_cache create_memory_cache distance);
-our @EXPORT_OK = qw(redact_config env_cache_dir log_environment);
+our @EXPORT_OK = qw(redact_config env_cache_dir log_environment ids_threshold);
 
 use CHI;
 use DBI;
@@ -486,6 +486,51 @@ sub _parse_server_config($config, $logger) {
 	}
 
 	return @servers;
+}
+
+=head2 ids_threshold
+
+The L<CGI::IDS> impact above which a request is refused: the C<security.ids_threshold>
+setting, or 8 when it is missing or is not a number of zero or more.  Both
+L<Web::VWF::Allow> and L<Web::VWF::Display> use it, so that the setting means one
+thing.
+
+The default is low on purpose.  Ordinary queries, even those with URLs,
+apostrophes, punctuation and prose in them, score 0.  A single SQL keyword, a
+script tag, a traversal or a command injection scores 15 or more, and a quote or
+a line break on its own scores less than 10.  A tool that fuzzes a site with
+malformed or hostile parameters scores in the range between them, so a high
+threshold lets it through.  Raise the setting for a site whose visitors
+legitimately submit code, and lower it to 0 to refuse everything that
+L<CGI::IDS> notices.
+
+An invalid value falls back to the default and is not an error, so a typing
+mistake in a configuration file makes the check stricter, not off.
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{ config => { type => [ 'hashref', 'undef' ], optional => 1 } }
+
+=head4 OUTPUT
+
+	{ type => 'number', min => 0 }
+
+=cut
+
+Readonly::Scalar my $DEFAULT_IDS_THRESHOLD => 8;
+
+sub ids_threshold($config = undef) {
+	my $security = (ref($config) && (reftype($config) // '') eq 'HASH') ? $config->{'security'} : undef;
+	my $threshold = (ref($security) && (reftype($security) // '') eq 'HASH') ? $security->{'ids_threshold'} : undef;
+
+	# looks_like_number accepts 'Inf' and 'NaN', which are not thresholds
+	if(defined($threshold) && !ref($threshold) && looks_like_number($threshold) &&
+	   ($threshold == $threshold) && ($threshold != 9**9**9) && ($threshold >= 0)) {
+		return $threshold + 0;
+	}
+	return $DEFAULT_IDS_THRESHOLD;
 }
 
 =head2 redact_config

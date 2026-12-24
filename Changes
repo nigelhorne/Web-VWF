@@ -1,5 +1,17 @@
 Revision history for Web-VWF
 
+0.005.2
+	[ Incompatible changes ]
+	- security.ids_threshold is now 8 by default, was 50 for Web::VWF::Display and
+	a fixed 30 for Web::VWF::Allow, and it is one setting that both use: Allow
+	ignored it before.  Ordinary queries score 0 with CGI::IDS, while a SQL keyword,
+	a script tag, a traversal or a shell command scores 15 or more, so the old values
+	let through much that a fuzzer sends.  A site whose visitors legitimately submit
+	code can raise the setting.  A value that is not a number of zero or more is
+	ignored, so a mistake makes the check stricter.
+	[ Other ]
+	- Web::VWF::Utils::ids_threshold, which the two modules share.
+
 0.005.1	Tue Dec 22 11:26:06 AM EST 2026
 	[ Incompatible changes ]
 	- CGI::Alert is no longer a prerequisite, because it cannot be installed on

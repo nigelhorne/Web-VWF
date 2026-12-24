@@ -11,7 +11,7 @@ use Web::VWF::Utils;
 use strict;
 use warnings;
 
-use version; our $VERSION = version->declare('0.005.1');
+use version; our $VERSION = version->declare('0.005.2');
 use Carp;
 use Error;
 use List::Util qw(first);
@@ -21,7 +21,6 @@ Readonly::Scalar my $DSHIELD_BASE => 'https://secure.dshield.org/api/sources/att
 Readonly::Scalar my $DSHIELD_CACHE_TIME => '1 day';
 Readonly::Scalar my $STATUS_TTL => 300;	# seconds; lets throttle windows expire
 # A request that CGI::IDS scores above this is refused
-Readonly::Scalar my $IDS_BLOCK_IMPACT => 30;
 
 # Robots that are not wanted: a part of the user agent, and what to call it
 my %blacklist_agents = (
@@ -101,7 +100,7 @@ sub allow {
 	unless($info->is_search_engine()) {
 		_check_throttle($addr, $info, $logger, $args{'config'});
 		_check_country($addr, $info, $logger, $args{'lingua'}, $args{'config'});
-		return 0 unless(_check_parameters($addr, $info, $logger));
+		return 0 unless(_check_parameters($addr, $info, $logger, $args{'config'}));
 		_check_referer($addr, $logger);
 		_check_script_uri($addr, $logger);
 	}
@@ -169,11 +168,11 @@ sub _check_country {
 }
 
 # Purpose: run CGI::IDS over the parameters of a GET.
-# Entry: the address, CGI::Info and the optional logger.
+# Entry: the address, CGI::Info and the optional logger and configuration.
 # Exit: 0 for a request for /etc/passwd, 1 if acceptable; throws for an attack.
 # Side effects: removes fbclid from the parameters; sets status 403 when refusing.
 sub _check_parameters {
-	my ($addr, $info, $logger) = @_;
+	my ($addr, $info, $logger, $config) = @_;
 
 	return 1 unless(($ENV{'REQUEST_METHOD'} // '') eq 'GET');
 
@@ -194,7 +193,7 @@ sub _check_parameters {
 		require Data::Dumper;
 		$logger->warn(Data::Dumper->new([$ids->get_attacks()])->Dump());
 	}
-	if($impact > $IDS_BLOCK_IMPACT) {
+	if($impact > Web::VWF::Utils::ids_threshold($config)) {
 		_refuse(addr => $addr, info => $info, status => 403, error => "$addr: IDS blocked connexion for " . $info->as_string());
 	}
 
@@ -342,7 +341,7 @@ Web::VWF::Allow - The last access check a request must pass
 
 =head1 VERSION
 
-Version 0.005.1
+Version 0.005.2
 
 =head1 SYNOPSIS
 
@@ -402,8 +401,10 @@ and throws L<Error::Simple> when the client is refused.
 =item * Search engines, which are recognised by what the client says about
 itself, skip the throttle, country, IDS and Referer checks.
 
-=item * The IDS threshold here is fixed at 30; C<security.ids_threshold> is only
-used by L<Web::VWF::Display>.
+=item * The IDS threshold is C<security.ids_threshold>, the same setting that
+L<Web::VWF::Display> uses (see C<ids_threshold> in L<Web::VWF::Utils>).  Without
+it, requests are refused above 8.  Only a C<GET> is scanned here; Display
+scans the parameters of any request.
 
 =item * When the DShield list cannot be downloaded, every new address tries again
 and waits for it.

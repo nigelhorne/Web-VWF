@@ -11,7 +11,7 @@ Web::VWF::Display - The base class of the pages
 
 =head1 VERSION
 
-Version 0.005.1
+Version 0.005.2
 
 =head1 SYNOPSIS
 
@@ -125,7 +125,7 @@ server-side form handling and do not need CSRF tokens at all:
 
 # -----------------------------------------------------------------------
 
-use version; our $VERSION = version->declare('0.005.1');
+use version; our $VERSION = version->declare('0.005.2');
 
 use v5.20;
 use strict;
@@ -239,7 +239,7 @@ sub new
 			$ids->set_scan_keys(scan_keys => 1);
 
 			my $impact = $ids->detect_attacks(request => $params);
-			my $threshold = $config->{security}->{ids_threshold} // 50;
+			my $threshold = Web::VWF::Utils::ids_threshold($config);
 			if($impact > $threshold) {
 				croak($ENV{'REMOTE_ADDR'}, ": IDS impact is $impact");	# Block detected attacks
 			}

@@ -85,9 +85,9 @@ Readonly my %CONFIG => (
 	throttle_max_items => 30,
 	throttle_interval => 90,
 	status_ttl => 300,
-	ids_block_impact => 31,		# Allow blocks above 30
-	ids_warn_impact => 10,
-	display_ids_threshold => 50,	# Display blocks above 50
+	ids_block_impact => 9,		# Allow blocks above 8
+	ids_warn_impact => 5,
+	display_ids_threshold => 8,	# Display blocks above 8
 	hex_md5_length => 32,
 	hex_sha256_length => 64,
 	london => [51.5074, -0.1278],
@@ -595,6 +595,20 @@ subtest 'Web::VWF::Throttle (Data::Throttler::Backend::VWF)' => sub {
 
 # ===========================================================================
 subtest 'Web::VWF::Utils' => sub {
+	subtest 'ids_threshold' => sub {
+		is(Web::VWF::Utils::ids_threshold(), 8, 'default is 8');
+		is(Web::VWF::Utils::ids_threshold({}), 8, 'no security section');
+		is(Web::VWF::Utils::ids_threshold({ security => 'x' }), 8, 'security is not a hash');
+		is(Web::VWF::Utils::ids_threshold({ security => { ids_threshold => 20 } }), 20, 'configured');
+		is(Web::VWF::Utils::ids_threshold({ security => { ids_threshold => '12.5' } }), 12.5, 'a string number');
+		is(Web::VWF::Utils::ids_threshold({ security => { ids_threshold => 0 } }), 0, 'zero is valid');
+		foreach my $bad ('', 'abc', -1, 'Inf', 'NaN', [], {}, undef) {
+			is(Web::VWF::Utils::ids_threshold({ security => { ids_threshold => $bad } }), 8,
+				'invalid value falls back: ' . (defined($bad) ? (ref($bad) || "'$bad'") : 'undef'));
+		}
+		is(Web::VWF::Utils::ids_threshold(bless({ security => { ids_threshold => 3 } }, 'Web::VWF::Config')), 3, 'a blessed configuration');
+	};
+
 	fresh();
 
 	subtest 'create_disc_cache / create_memory_cache' => sub {
@@ -1602,6 +1616,17 @@ subtest 'Web::VWF::Allow' => sub {
 		my $logger = Local::Logger->new();
 		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir, params => { q => 'x', fbclid => 'f' }), cache => $quiet_cache->(), logger => $logger), 1, 'low impact served');
 		like($logger->messages('warn')->[0], qr/impact = $CONFIG{ids_warn_impact}\z/, 'and logged');
+
+		# The threshold is security.ids_threshold, as it is for Display
+		local $ENV{'REMOTE_ADDR'} = $next_ip->();
+		$Local::IDS::IMPACT = $CONFIG{'ids_block_impact'};
+		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir, params => { q => 'x' }), cache => $quiet_cache->(),
+			config => { security => { ids_threshold => $CONFIG{'ids_block_impact'} } }), 1, 'at the configured threshold is served');
+		local $ENV{'REMOTE_ADDR'} = my $strict_ip = $next_ip->();
+		$Local::IDS::IMPACT = 1;
+		error_text_is(sub { Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir, params => { q => 'x' }), cache => $quiet_cache->(),
+			config => { security => { ids_threshold => 0 } }) },
+			"$strict_ip: IDS blocked connexion for page=index", 'a threshold of 0 refuses anything noticed');
 
 		# /etc/passwd is refused whatever the IDS thinks of it
 		$Local::IDS::IMPACT = 0;

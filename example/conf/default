@@ -113,8 +113,9 @@
 			<!-- 5 minutes after successful CAPTCHA -->
 			<captcha_bypass_duration>300s</captcha_bypass_duration>
 		</rate_limiting>
-		<!-- CGI::IDS threshold -->
-		<ids_threshold>50</ids_threshold>
+		<!-- CGI::IDS threshold: requests scoring above this are refused.  Ordinary
+		queries score 0; 8 is the default and catches fuzzed parameters -->
+		<ids_threshold>8</ids_threshold>
 		<csrf>
 			<!-- Generate CSRF token for forms -->
 			<enable>1</enable>

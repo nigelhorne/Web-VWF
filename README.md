@@ -4,7 +4,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 ## Version
 
-Version 0.005.1
+Version 0.005.2
 
 ## Synopsis
 
@@ -397,8 +397,10 @@ being refused.  When it is not, the hard limit refuses with a plain-text `429`.
 
 - `security.ids_threshold`
 
-    The [CGI::IDS](https://metacpan.org/pod/CGI%3A%3AIDS) impact above which a request is treated as an attack.
-    Default: 50.
+    The [CGI::IDS](https://metacpan.org/pod/CGI%3A%3AIDS) impact above which a request is treated as an attack, by both
+    [Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow) and [Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).  Default: 8, which blocks the
+    malformed and hostile parameters that fuzzers send while leaving ordinary queries,
+    which score 0, alone.  A value that is not a number of zero or more is ignored.
 
 - `security.csrf.enable`
 
