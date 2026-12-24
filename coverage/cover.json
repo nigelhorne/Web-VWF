@@ -4,564 +4,564 @@
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113317.85249,
+         "finish" : 1798117948.75445,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "-e",
-         "start" : 1798113209.30463,
-         "version" : "0.005.1"
+         "start" : 1798117836.81458,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113209.47098,
+         "finish" : 1798117836.98003,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "-e",
-         "start" : 1798113209.47087,
-         "version" : "0.005.1"
+         "start" : 1798117836.97988,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113209.82648,
+         "finish" : 1798117837.33323,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/all-fuzz.t",
-         "start" : 1798113209.82618,
-         "version" : "0.005.1"
+         "start" : 1798117837.3329,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113210.60925,
+         "finish" : 1798117838.11091,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/data-config.t",
-         "start" : 1798113210.59752,
-         "version" : "0.005.1"
+         "start" : 1798117838.09893,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113211.78117,
+         "finish" : 1798117839.22557,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/example-data.t",
-         "start" : 1798113211.69256,
-         "version" : "0.005.1"
+         "start" : 1798117839.13662,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113304.70137,
+         "finish" : 1798117927.43759,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/example-site.t",
-         "start" : 1798113212.16193,
-         "version" : "0.005.1"
+         "start" : 1798117839.5984,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113214.33527,
+         "finish" : 1798117841.44905,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113212.8998,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117840.31194,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113217.40822,
+         "finish" : 1798117844.05659,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113216.00187,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117842.94239,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113220.35231,
+         "finish" : 1798117846.64585,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113219.02622,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117845.58723,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113223.28741,
+         "finish" : 1798117849.18518,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113221.90314,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117848.11962,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113226.15417,
+         "finish" : 1798117851.73306,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113224.84686,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117850.6621,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113228.3775,
+         "finish" : 1798117853.74857,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113227.72137,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117853.19959,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113230.42281,
+         "finish" : 1798117855.59389,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113229.76906,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117855.04179,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113232.46226,
+         "finish" : 1798117857.50876,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113231.79331,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117856.89009,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113235.16915,
+         "finish" : 1798117859.87663,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113233.82682,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117858.81175,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113237.43091,
+         "finish" : 1798117861.9254,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113236.75322,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117861.36562,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113239.46561,
+         "finish" : 1798117863.78909,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113238.79947,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117863.22601,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113242.10268,
+         "finish" : 1798117866.15522,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi",
-         "start" : 1798113240.82896,
-         "version" : "0.005.1"
+         "run" : "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi",
+         "start" : 1798117865.09555,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113244.84716,
+         "finish" : 1798117868.72082,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/N1I9rYZaEs/example/cgi-bin/page.fcgi",
-         "start" : 1798113243.66989,
-         "version" : "0.005.1"
+         "run" : "/tmp/e4xqudKQOj/example/cgi-bin/page.fcgi",
+         "start" : 1798117867.63395,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113247.6924,
+         "finish" : 1798117871.31175,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/N1I9rYZaEs/example/cgi-bin/page.fcgi",
-         "start" : 1798113246.40004,
-         "version" : "0.005.1"
+         "run" : "/tmp/e4xqudKQOj/example/cgi-bin/page.fcgi",
+         "start" : 1798117870.18017,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113250.55094,
+         "finish" : 1798117873.92828,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/R53hHZxjsS/example/cgi-bin/page.fcgi",
-         "start" : 1798113249.2572,
-         "version" : "0.005.1"
+         "run" : "/tmp/6YDHSUkRT1/example/cgi-bin/page.fcgi",
+         "start" : 1798117872.79694,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113253.40949,
+         "finish" : 1798117876.56568,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/R53hHZxjsS/example/cgi-bin/page.fcgi",
-         "start" : 1798113252.14547,
-         "version" : "0.005.1"
+         "run" : "/tmp/6YDHSUkRT1/example/cgi-bin/page.fcgi",
+         "start" : 1798117875.4267,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113255.97568,
+         "finish" : 1798117879.0062,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/qcv_kcNWHI/example/cgi-bin/page.fcgi",
-         "start" : 1798113254.92035,
-         "version" : "0.005.1"
+         "run" : "/tmp/q2pVin3il3/example/cgi-bin/page.fcgi",
+         "start" : 1798117878.02395,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113258.59138,
+         "finish" : 1798117881.4826,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/qcv_kcNWHI/example/cgi-bin/page.fcgi",
-         "start" : 1798113257.52701,
-         "version" : "0.005.1"
+         "run" : "/tmp/q2pVin3il3/example/cgi-bin/page.fcgi",
+         "start" : 1798117880.483,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113261.13302,
+         "finish" : 1798117883.95881,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/qcv_kcNWHI/example/cgi-bin/page.fcgi",
-         "start" : 1798113260.13379,
-         "version" : "0.005.1"
+         "run" : "/tmp/q2pVin3il3/example/cgi-bin/page.fcgi",
+         "start" : 1798117882.95944,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113263.64195,
+         "finish" : 1798117886.35702,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/qcv_kcNWHI/example/cgi-bin/page.fcgi",
-         "start" : 1798113262.64207,
-         "version" : "0.005.1"
+         "run" : "/tmp/q2pVin3il3/example/cgi-bin/page.fcgi",
+         "start" : 1798117885.40181,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113265.54279,
+         "finish" : 1798117888.17738,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/KN7XAShj9q/example/cgi-bin/page.fcgi",
-         "start" : 1798113265.1325,
-         "version" : "0.005.1"
+         "run" : "/tmp/USCMhgh9id/example/cgi-bin/page.fcgi",
+         "start" : 1798117887.77598,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113267.75914,
+         "finish" : 1798117890.33081,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/KN7XAShj9q/example/cgi-bin/page.fcgi",
-         "start" : 1798113266.79889,
-         "version" : "0.005.1"
+         "run" : "/tmp/USCMhgh9id/example/cgi-bin/page.fcgi",
+         "start" : 1798117889.38356,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113270.0093,
+         "finish" : 1798117892.3747,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/f5SzPUBesR/example/cgi-bin/page.fcgi",
-         "start" : 1798113269.33702,
-         "version" : "0.005.1"
+         "run" : "/tmp/boVvaccMiC/example/cgi-bin/page.fcgi",
+         "start" : 1798117891.82378,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113272.02327,
+         "finish" : 1798117894.21365,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/f5SzPUBesR/example/cgi-bin/page.fcgi",
-         "start" : 1798113271.3683,
-         "version" : "0.005.1"
+         "run" : "/tmp/boVvaccMiC/example/cgi-bin/page.fcgi",
+         "start" : 1798117893.66096,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113280.7129,
+         "finish" : 1798117904.04648,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/lI7Agrg56D/example/cgi-bin/page.fcgi",
-         "start" : 1798113273.41916,
-         "version" : "0.005.1"
+         "run" : "/tmp/WlVfuDQzst/example/cgi-bin/page.fcgi",
+         "start" : 1798117895.55998,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113289.70716,
+         "finish" : 1798117912.96832,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/lI7Agrg56D/example/cgi-bin/page.fcgi",
-         "start" : 1798113282.38663,
-         "version" : "0.005.1"
+         "run" : "/tmp/WlVfuDQzst/example/cgi-bin/page.fcgi",
+         "start" : 1798117905.65499,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113292.52201,
+         "finish" : 1798117915.57778,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/7Eq38WXHJS/example/cgi-bin/page.fcgi",
-         "start" : 1798113291.39993,
-         "version" : "0.005.1"
+         "run" : "/tmp/1orbTUordD/example/cgi-bin/page.fcgi",
+         "start" : 1798117914.58205,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113295.00392,
+         "finish" : 1798117917.95884,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/7Eq38WXHJS/example/cgi-bin/page.fcgi",
-         "start" : 1798113294.21037,
-         "version" : "0.005.1"
+         "run" : "/tmp/1orbTUordD/example/cgi-bin/page.fcgi",
+         "start" : 1798117917.20066,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113298.07753,
+         "finish" : 1798117921.05697,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/7Eq38WXHJS/example/cgi-bin/page.fcgi",
-         "start" : 1798113296.64812,
-         "version" : "0.005.1"
+         "run" : "/tmp/1orbTUordD/example/cgi-bin/page.fcgi",
+         "start" : 1798117919.52666,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113300.98326,
+         "finish" : 1798117923.86146,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/7Eq38WXHJS/example/cgi-bin/page.fcgi",
-         "start" : 1798113299.80364,
-         "version" : "0.005.1"
+         "run" : "/tmp/1orbTUordD/example/cgi-bin/page.fcgi",
+         "start" : 1798117922.71645,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113303.66414,
+         "finish" : 1798117926.50115,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/7Eq38WXHJS/example/cgi-bin/page.fcgi",
-         "start" : 1798113302.69645,
-         "version" : "0.005.1"
+         "run" : "/tmp/1orbTUordD/example/cgi-bin/page.fcgi",
+         "start" : 1798117925.47512,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113308.5073,
+         "finish" : 1798117931.10018,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/function.t",
-         "start" : 1798113306.17983,
-         "version" : "0.005.1"
+         "start" : 1798117928.88932,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113307.45546,
+         "finish" : 1798117930.14683,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
-         "run" : "/tmp/baGgOYN87G/warns.pl",
-         "start" : 1798113307.44308,
-         "version" : "0.005.1"
+         "run" : "/tmp/cO97egjxIJ/warns.pl",
+         "start" : 1798117930.13468,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113310.6008,
+         "finish" : 1798117933.07299,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/locales.t",
-         "start" : 1798113310.58845,
-         "version" : "0.005.1"
+         "start" : 1798117933.06124,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113310.9961,
+         "finish" : 1798117933.46176,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/mail.t",
-         "start" : 1798113310.96651,
-         "version" : "0.005.1"
+         "start" : 1798117933.43165,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113313.46492,
+         "finish" : 1798117944.56814,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/meta-data-charts.t",
-         "start" : 1798113311.93362,
-         "version" : "0.005.1"
+         "start" : 1798117934.3827,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113314.77763,
+         "finish" : 1798117945.82547,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/pages-config.t",
-         "start" : 1798113314.77017,
-         "version" : "0.005.1"
+         "start" : 1798117945.81716,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113315.65115,
+         "finish" : 1798117946.65174,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/pod-coverage.t",
-         "start" : 1798113315.65086,
-         "version" : "0.005.1"
+         "start" : 1798117946.65143,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113315.91297,
+         "finish" : 1798117946.91462,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/pod.t",
-         "start" : 1798113315.91266,
-         "version" : "0.005.1"
+         "start" : 1798117946.91431,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113316.28333,
+         "finish" : 1798117947.28121,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/redact.t",
-         "start" : 1798113316.27767,
-         "version" : "0.005.1"
+         "start" : 1798117947.27646,
+         "version" : "0.005.2"
       },
       {
          "OS" : "linux",
          "abstract" : "Versatile Web Framework - easily build a website to support different languages and client platforms",
          "dir" : "/home/runner/work/Web-VWF/Web-VWF",
-         "finish" : 1798113317.17447,
+         "finish" : 1798117948.14696,
          "name" : "Web-VWF",
          "perl" : "5.40.5",
          "run" : "t/version.t",
-         "start" : 1798113317.16231,
-         "version" : "0.005.1"
+         "start" : 1798117948.13621,
+         "version" : "0.005.2"
       }
    ],
    "summary" : {
-      "/tmp/HlaTtgzXHH/example/cgi-bin/page.fcgi" : {},
-      "/tmp/HlaTtgzXHH/example/lib/Web/VWF/Display/planets.pm" : {},
-      "/tmp/HlaTtgzXHH/example/lib/Web/VWF/Display/states.pm" : {},
-      "/tmp/baGgOYN87G/warns.pl" : {},
-      "/tmp/f5SzPUBesR/example/cgi-bin/page.fcgi" : {},
+      "/tmp/boVvaccMiC/example/cgi-bin/page.fcgi" : {},
+      "/tmp/cO97egjxIJ/warns.pl" : {},
+      "/tmp/tVLXEn15hJ/example/cgi-bin/page.fcgi" : {},
+      "/tmp/tVLXEn15hJ/example/lib/Web/VWF/Display/planets.pm" : {},
+      "/tmp/tVLXEn15hJ/example/lib/Web/VWF/Display/states.pm" : {},
       "Total" : {
          "branch" : {
-            "covered" : 872,
+            "covered" : 878,
             "error" : 180,
-            "percentage" : 82.8897338403042,
-            "total" : 1052,
+            "percentage" : 82.9867674858223,
+            "total" : 1058,
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 421,
-            "error" : 176,
-            "percentage" : 70.5192629815745,
-            "total" : 597,
+            "covered" : 438,
+            "error" : 178,
+            "percentage" : 71.1038961038961,
+            "total" : 616,
             "uncoverable" : 0
          },
          "pod" : {
-            "covered" : 44,
+            "covered" : 45,
             "error" : 1,
-            "percentage" : 97.7777777777778,
-            "total" : 45
+            "percentage" : 97.8260869565217,
+            "total" : 46
          },
          "statement" : {
-            "covered" : 2260,
+            "covered" : 2268,
             "error" : 138,
-            "percentage" : 94.2452043369475,
-            "total" : 2398
+            "percentage" : 94.2643391521197,
+            "total" : 2406
          },
          "subroutine" : {
-            "covered" : 326,
+            "covered" : 327,
             "error" : 3,
-            "percentage" : 99.0881458966565,
-            "total" : 329
+            "percentage" : 99.0909090909091,
+            "total" : 330
          },
          "total" : {
-            "covered" : 3923,
-            "error" : 498,
-            "percentage" : 88.7355801854784,
-            "total" : 4421,
+            "covered" : 3956,
+            "error" : 500,
+            "percentage" : 88.7791741472172,
+            "total" : 4456,
             "uncoverable" : 0
          }
       },
@@ -842,10 +842,10 @@
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 76,
+            "covered" : 74,
             "error" : 18,
-            "percentage" : 80.8510638297872,
-            "total" : 94,
+            "percentage" : 80.4347826086957,
+            "total" : 92,
             "uncoverable" : 0
          },
          "pod" : {
@@ -866,10 +866,10 @@
             "total" : 49
          },
          "total" : {
-            "covered" : 781,
+            "covered" : 779,
             "error" : 45,
-            "percentage" : 94.5520581113801,
-            "total" : 826,
+            "percentage" : 94.5388349514563,
+            "total" : 824,
             "uncoverable" : 0
          }
       },
@@ -1113,40 +1113,40 @@
       },
       "lib/Web/VWF/Utils.pm" : {
          "branch" : {
-            "covered" : 111,
+            "covered" : 117,
             "error" : 7,
-            "percentage" : 94.0677966101695,
-            "total" : 118,
+            "percentage" : 94.3548387096774,
+            "total" : 124,
             "uncoverable" : 0
          },
          "condition" : {
-            "covered" : 61,
-            "error" : 12,
-            "percentage" : 83.5616438356164,
-            "total" : 73,
+            "covered" : 80,
+            "error" : 14,
+            "percentage" : 85.1063829787234,
+            "total" : 94,
             "uncoverable" : 0
          },
          "pod" : {
-            "covered" : 6,
+            "covered" : 7,
             "error" : 0,
             "percentage" : 100,
-            "total" : 6
+            "total" : 7
          },
          "statement" : {
-            "covered" : 295,
+            "covered" : 303,
             "percentage" : 100,
-            "total" : 295
+            "total" : 303
          },
          "subroutine" : {
-            "covered" : 44,
+            "covered" : 45,
             "percentage" : 100,
-            "total" : 44
+            "total" : 45
          },
          "total" : {
-            "covered" : 517,
-            "error" : 19,
-            "percentage" : 96.455223880597,
-            "total" : 536,
+            "covered" : 552,
+            "error" : 21,
+            "percentage" : 96.3350785340314,
+            "total" : 573,
             "uncoverable" : 0
          }
       }

@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">lib/Web/VWF/Utils.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">94.1%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">94.4%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -71,19 +71,22 @@ https://pjcj.net
 <tr><td class="h"><a id="L478">478</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($server_entry =~ /\A([a-zA-Z0-9.-]+):(\d+)\z/u) { }</td></tr>
 <tr><td class="h"><a id="L480">480</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $port &gt; 0 and $port &lt;= 65535</td></tr>
 <tr><td class="h"><a id="L482">482</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L515">515</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $depth &gt; $MAX_REDACT_DEPTH</td></tr>
-<tr><td class="h"><a id="L517">517</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $config eq &quot;ARRAY&quot;)</td></tr>
-<tr><td class="h"><a id="L520">520</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ((&amp;reftype($config) // &quot;&quot;) eq &quot;HASH&quot;)</td></tr>
-<tr><td class="h"><a id="L525">525</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/iu ? :</td></tr>
-<tr><td class="h"><a id="L584">584</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $$coord</td></tr>
-<tr><td class="h"><a id="L586">586</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless &amp;looks_like_number($$coord) and $$coord == $$coord</td></tr>
-<tr><td class="h"><a id="L590">590</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lat1 &gt; 90 or abs $lat2 &gt; 90</td></tr>
-<tr><td class="h"><a id="L592">592</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lon1 &gt; 180 or abs $lon2 &gt; 180</td></tr>
-<tr><td class="h"><a id="L597">597</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $unit =~ /\A[KNM]\z/u</td></tr>
-<tr><td class="h"><a id="L601">601</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $lat1 == $lat2 and $lon1 == $lon2</td></tr>
-<tr><td class="h"><a id="L604">604</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;N&#39; ? :</td></tr>
+<tr><td class="h"><a id="L525">525</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $config &amp;&amp; (&amp;reftype($config) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L526">526</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $security &amp;&amp; (&amp;reftype($security) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L529">529</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $threshold and not ref $threshold and &amp;looks_like_number($threshold) and $threshold == $threshold and $threshold != &quot;Inf&quot; and $threshold &gt;= 0)</td></tr>
+<tr><td class="h"><a id="L560">560</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $depth &gt; $MAX_REDACT_DEPTH</td></tr>
+<tr><td class="h"><a id="L562">562</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $config eq &quot;ARRAY&quot;)</td></tr>
+<tr><td class="h"><a id="L565">565</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ((&amp;reftype($config) // &quot;&quot;) eq &quot;HASH&quot;)</td></tr>
+<tr><td class="h"><a id="L570">570</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/iu ? :</td></tr>
+<tr><td class="h"><a id="L629">629</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $$coord</td></tr>
+<tr><td class="h"><a id="L631">631</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless &amp;looks_like_number($$coord) and $$coord == $$coord</td></tr>
+<tr><td class="h"><a id="L635">635</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lat1 &gt; 90 or abs $lat2 &gt; 90</td></tr>
+<tr><td class="h"><a id="L637">637</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lon1 &gt; 180 or abs $lon2 &gt; 180</td></tr>
+<tr><td class="h"><a id="L642">642</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $unit =~ /\A[KNM]\z/u</td></tr>
+<tr><td class="h"><a id="L646">646</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $lat1 == $lat2 and $lon1 == $lon2</td></tr>
+<tr><td class="h"><a id="L649">649</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;N&#39; ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;K&#39; ? :</td></tr>
-<tr><td class="h"><a id="L614">614</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $a &gt; 1</td></tr>
+<tr><td class="h"><a id="L659">659</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $a &gt; 1</td></tr>
 </table>
 </body>
 </html>
