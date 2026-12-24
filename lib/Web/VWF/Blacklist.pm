@@ -4,7 +4,7 @@ package Web::VWF::Blacklist;
 #
 # This list used to be written out three times, in page.fcgi for CGI::ACL, in
 # Web::VWF::Allow and in Web::VWF::Display, and the copies had drifted apart (Display
-# was missing BY, UA and XH).  All three now ask this module.  Sites can set
+# was missing BY and UA).  All three now ask this module.  Sites can set
 # their own list with blacklist_countries in the configuration file.
 
 use strict;
@@ -19,7 +19,7 @@ use version; our $VERSION = version->declare('0.005.2');
 
 # Used when the configuration file has no blacklist_countries entry
 Readonly my @DEFAULT_COUNTRIES => qw(
-	BY MD RU CN BR UY TR MA VE SA CY CO MX IN RS PK UA XH
+	BY MD RU CN BR UY TR MA VE SA CY CO MX IN RS PK UA
 );
 
 # ISO 3166-1 alpha-2 (plus the user-assigned XA-XZ range), any case

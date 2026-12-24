@@ -315,7 +315,9 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
 - `blacklist_countries`
 
     Two-letter country codes to refuse.  Default: `BY MD RU CN BR UY TR MA VE SA
-    CY CO MX IN RS PK UA XH`.  Setting it replaces the list.
+    CY CO MX IN RS PK UA`.  Setting it replaces the list.  Check it against the
+    countries that the site has visitors and data for: the author's two band
+    portals list at most one band in any of these (Brazil, Cyprus, Uruguay, China).
 
 - `vwflog`
 
@@ -428,7 +430,10 @@ The per-address throttle used by [Web::VWF::Allow](https://metacpan.org/pod/Web%
 
 - `throttle.max_items`
 
-    Requests allowed in the interval.  Default: 30.
+    Requests allowed in the interval.  Default: 30.  A client over it is answered
+    with a `429` and a `Retry-After` of `throttle.interval`, and is served again
+    once that window has passed.  Set it low to stop a scanner: the sites and the
+    example use 15 in 60 seconds, which is plenty for a person.
 
 - `throttle.interval`
 

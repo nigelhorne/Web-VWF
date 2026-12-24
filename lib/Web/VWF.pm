@@ -520,7 +520,9 @@ Addresses never rate limited.  Default: C<127.0.0.1> and C<192.168.1.1>.
 =item C<blacklist_countries>
 
 Two-letter country codes to refuse.  Default: C<BY MD RU CN BR UY TR MA VE SA
-CY CO MX IN RS PK UA XH>.  Setting it replaces the list.
+CY CO MX IN RS PK UA>.  Setting it replaces the list.  Check it against the
+countries that the site has visitors and data for: the author's two band
+portals list at most one band in any of these (Brazil, Cyprus, Uruguay, China).
 
 =item C<vwflog>
 
@@ -639,7 +641,10 @@ C<max_items>.  See L<Web::VWF::Throttle>.
 
 =item C<throttle.max_items>
 
-Requests allowed in the interval.  Default: 30.
+Requests allowed in the interval.  Default: 30.  A client over it is answered
+with a C<429> and a C<Retry-After> of C<throttle.interval>, and is served again
+once that window has passed.  Set it low to stop a scanner: the sites and the
+example use 15 in 60 seconds, which is plenty for a person.
 
 =item C<throttle.interval>
 
@@ -821,12 +826,12 @@ client's copy is current, the responses are:
 
 =item C<400> - the page said that it does not know what to display
 
-=item C<403> - access was refused (including by the throttle in
-L<Web::VWF::Allow>), or the page failed
+=item C<403> - access was refused by L<Web::VWF::Allow>, or the page failed
 
 =item C<404> - the page is unknown or could not be constructed
 
-=item C<429> - the client is over a rate limit, or the throttle of the page
+=item C<429> - the client is over a rate limit, or a throttle (that of
+L<Web::VWF::Allow>, or that of the page), with a C<Retry-After>
 
 =item C<500> - a module that the page needs is not installed
 
@@ -1460,11 +1465,19 @@ sub _doit
 			};
 		}
 		if($reason) {
-			# Return a minimal plain-text 403 - no template rendering so that
-			# a blocked attacker receives no information about site structure.
-			send_error(status => 403, body => "Access Denied\n");
+			# Return a minimal plain-text response - no template rendering so
+			# that a blocked attacker receives no information about site
+			# structure.  A client that is going too fast is told to wait, with
+			# a 429; anything else is a 403.
+			my $too_fast = (($info->status() // 0) == 429);
+			if($too_fast) {
+				my $interval = $config->{'throttle'}->{'interval'} // $Web::VWF::Throttle::DEFAULT_INTERVAL;
+				send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $interval\n");
+			} else {
+				send_error(status => 403, body => "Access Denied\n");
+			}
 			$logger->info("$remote_addr: access denied: $reason");
-			$info->status(403);
+			$info->status($too_fast ? 429 : 403);
 			$self->_vwflog($vwflog, $info, $lingua, $syslog, $reason, $log, $request_start);
 			return;
 		}

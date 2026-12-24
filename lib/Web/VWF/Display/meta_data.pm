@@ -213,7 +213,7 @@ sub get_traffic_metrics {
 	my @recent = map { $_->[1] } @{_rows_since($vwf_log, $domain_name, ONE_HOUR)};
 
 	# Active users are counted by address
-	my %ips = map { ($_->{ip} // 'unknown') => 1 } @recent;
+	my %ips = map { ($_->{IP} // 'unknown') => 1 } @recent;
 	my $errors = grep { ($_->{http_code} // 0) >= 400 } @recent;
 
 	return {

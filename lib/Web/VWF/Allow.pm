@@ -36,28 +36,32 @@ my %blacklist_agents = (
 	'ZoominfoBot (zoominfobot at zoominfo dot com)' => 'zoominfobot',
 );
 
-# Verdict and expiry time for each address already judged by this worker
+# Verdict, expiry time and the HTTP status to answer with, for each address
+# already judged by this worker
 my %status;
 
 # Purpose: remember the verdict on an address.
-# Entry: the address and 1 (allowed) or 0 (refused).
+# Entry: the address and 1 (allowed) or 0 (refused), and optionally how long to
+# remember it, in seconds, and the HTTP status that a refusal is answered with.
 # Exit: nothing useful.
 # Side effects: updates %status.
 sub _set_status {
-	my ($addr, $val) = @_;
-	$status{$addr} = [$val, time() + $STATUS_TTL];
+	my ($addr, $val, $ttl, $http_status) = @_;
+	$status{$addr} = [$val, time() + ($ttl // $STATUS_TTL), $http_status];
 }
 
 # Purpose: refuse a client.
 # Entry: the address, the message to throw, and optionally what to log, the
-# logger, and an HTTP status to record in CGI::Info.
+# logger, an HTTP status to record in CGI::Info, and how long to remember the
+# refusal (default five minutes).
 # Exit: never returns; throws Error::Simple.
-# Side effects: remembers the refusal, so later requests are answered quickly.
+# Side effects: remembers the refusal, so later requests are answered quickly,
+# with the same status.
 sub _refuse {
 	my %args = @_;
 
 	$args{'logger'}->warn($args{'log'}) if($args{'logger'} && defined($args{'log'}));
-	_set_status($args{'addr'}, 0);
+	_set_status($args{'addr'}, 0, $args{'ttl'}, $args{'status'});
 	$args{'info'}->status($args{'status'}) if($args{'status'});
 	throw Error::Simple($args{'error'});
 }
@@ -73,9 +77,11 @@ sub allow {
 
 	# An address judged recently is not judged again
 	if(defined($status{$addr})) {
-		my ($val, $expires) = @{$status{$addr}};
+		my ($val, $expires, $http_status) = @{$status{$addr}};
 		if(time() < $expires) {
 			$logger->debug("$addr: cached value $val") if($logger);
+			# A throttled client is still told to wait, not that it is forbidden
+			$args{'info'}->status($http_status) if($http_status && $args{'info'});
 			return $val;
 		}
 		delete $status{$addr};
@@ -144,8 +150,12 @@ sub _check_throttle {
 	my ($addr, $info, $logger, $config) = @_;
 
 	if(Web::VWF::Throttle::over_limit(config => $config, info => $info, logger => $logger, key => $addr)) {
+		# Remembered only for as long as the window that the client overran, so
+		# that it is served again once it has waited, rather than for the
+		# five minutes that other refusals are remembered
+		my $interval = ($config && $config->{'throttle'} && $config->{'throttle'}->{'interval'}) // $Web::VWF::Throttle::DEFAULT_INTERVAL;
 		_refuse(addr => $addr, logger => $logger, log => "$addr has been throttled",
-			info => $info, status => 429, error => "$addr has been throttled");
+			info => $info, status => 429, ttl => $interval, error => "$addr has been throttled");
 	}
 }
 
@@ -359,7 +369,9 @@ signatures in the Referer and URL, the DShield list of attacking addresses, and 
 cookie set by one kind of scanner.
 
 Search engines are not throttled.  The verdict for an address is remembered for
-five minutes.
+five minutes, except that a throttled address is remembered for the length of the
+throttle's interval, with its C<429>, so that it is served again once it has
+waited.
 
 =head1 FUNCTIONS
 

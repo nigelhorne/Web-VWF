@@ -346,7 +346,7 @@ subtest 'Web::VWF::Blacklist' => sub {
 		isa_ok($bl, 'Web::VWF::Blacklist');
 		my $countries = $bl->countries();
 		returns_ok($countries, { type => 'arrayref' }, 'countries() returns an arrayref');
-		is_deeply($countries, [sort qw(BY MD RU CN BR UY TR MA VE SA CY CO MX IN RS PK UA XH)], 'built-in list');
+		is_deeply($countries, [sort qw(BY MD RU CN BR UY TR MA VE SA CY CO MX IN RS PK UA)], 'built-in list');
 		memory_cycle_ok($bl, 'no cycles in a default blacklist');
 		explain_state('default blacklist', $bl);
 	};
@@ -1542,6 +1542,12 @@ subtest 'Web::VWF::Allow' => sub {
 		my $info = Local::Info->new(tmpdir => $dir);
 		error_text_is(sub { Web::VWF::Allow::allow(info => $info, cache => $quiet_cache->()) }, "$ip has been throttled", 'throttled');
 		is_deeply($info->{'status_calls'}, [429], '429 Too Many Requests');
+
+		# The next request from the same address, answered from what is remembered,
+		# is still a 429 and not a bare refusal that the caller would make a 403
+		my $again = Local::Info->new(tmpdir => $dir);
+		is(Web::VWF::Allow::allow(info => $again, cache => $quiet_cache->()), 0, 'refused again');
+		is_deeply($again->{'status_calls'}, [429], 'with the same status');
 		restore_all();
 
 		# Configuration controls the limits
@@ -2620,12 +2626,12 @@ subtest 'Web::VWF::Display::meta_data' => sub {
 
 	subtest 'get_traffic_metrics' => sub {
 		my $rows = $log->(
-			{ time => $stamp->($minute), ip => 'a', http_code => 200 },
-			{ time => $stamp->(2 * $minute), ip => 'a', http_code => 500 },
-			{ time => $stamp->(3 * $minute), ip => 'b', http_code => 404 },
-			{ time => $stamp->(2 * 3600), ip => 'c', http_code => 500 },		# too old
-			{ time => 'yesterday', ip => 'd' },					# unparsable
-			{ ip => 'e' },								# no time
+			{ time => $stamp->($minute), IP => 'a', http_code => 200 },
+			{ time => $stamp->(2 * $minute), IP => 'a', http_code => 500 },
+			{ time => $stamp->(3 * $minute), IP => 'b', http_code => 404 },
+			{ time => $stamp->(2 * 3600), IP => 'c', http_code => 500 },		# too old
+			{ time => 'yesterday', IP => 'd' },					# unparsable
+			{ IP => 'e' },								# no time
 			'not a hash',
 			undef,
 		);
@@ -2633,6 +2639,19 @@ subtest 'Web::VWF::Display::meta_data' => sub {
 		warnings_are { $m = $display->get_traffic_metrics($rows, $CONFIG{'domain'}) } [], 'junk rows skipped quietly';
 		is_deeply($m, { requests_per_hour => 3, active_users => 2, errors_last_hour => 2 }, 'last hour only');
 		is_deeply($display->get_traffic_metrics($log->(), $CONFIG{'domain'}), { requests_per_hour => 0, active_users => 0, errors_last_hour => 0 }, 'empty log');
+
+		# The vwf_log driver's rows are restricted hashes that have the log's own
+		# columns, and reading a key they lack, such as a lower-case ip, dies
+		require Hash::Util;
+		my @rows = map {
+			my %row;
+			@row{qw(domain_name time IP country type language http_code template args messages error duration_ms)} = ();
+			@row{qw(time IP http_code)} = ($stamp->($minute), $_, 200);
+			Hash::Util::lock_ref_keys(\%row);
+			\%row;
+		} qw(a a b);
+		lives_ok { $m = $display->get_traffic_metrics($log->(@rows), $CONFIG{'domain'}) } 'rows with the real columns';
+		is($m->{'active_users'}, 2, 'counted by the IP column');
 	};
 
 	subtest 'get_request_rate_24h' => sub {

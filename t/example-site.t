@@ -385,6 +385,16 @@ SKIP: {
 	my $ip = '203.0.113.30';
 	my $home = $request->(REMOTE_ADDR => $ip, REQUEST_METHOD => 'GET', QUERY_STRING => 'page=index');
 	like($home, qr/^Status: 200 OK/m, 'the first request is not throttled');
+
+	# Past max_items, a client is told to wait (429, with when it may come back)
+	# and not that it is forbidden (403)
+	my $fast = '203.0.113.40';
+	my @answers = map { $request->(REMOTE_ADDR => $fast, REQUEST_METHOD => 'GET', QUERY_STRING => 'page=index') } 1 .. 5;
+	is_deeply([map { /^Status: (\d+)/m ? $1 : 'none' } @answers], [200, 200, 200, 429, 429], 'the fourth request in the window is a 429');
+	like($answers[3], qr/^Retry-After: 90\r?$/m, 'with the length of the window');
+	like($answers[3], qr/Too many requests/, 'and a body');
+	unlike($answers[3], qr/Access Denied/, 'not a 403');
+
 	my ($token) = $home =~ /name="csrf_token" value="([^"]+)"/;
 	ok($token, 'the contact form has a token');
 	like($home, qr/^Set-Cookie: csrf_token=\Q$token\E;/m, 'which matches the cookie');

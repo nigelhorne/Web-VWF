@@ -149,11 +149,11 @@ my $when = $stamp->(60);
 # Enough traffic for all five charts: every browser type, several status
 # codes, two templates with enough samples to rank, and plausible durations
 my @rows = (
-	(map { { time => $when, ip => "10.0.0.$_", type => 'web', http_code => 200, duration_ms => 120, template => '/srv/templates/web/index.tmpl' } } 1 .. 6),
-	(map { { time => $when, ip => "10.0.1.$_", type => 'mobile', http_code => 404, duration_ms => 400, template => '/srv/templates/web/meta_data.tmpl' } } 1 .. 6),
-	{ time => $when, ip => '10.0.2.1', type => 'search', http_code => 500, duration_ms => 50 },
-	{ time => $when, ip => '10.0.2.2', type => 'robot', http_code => 200, duration_ms => 50 },
-	{ time => $when, ip => '10.0.2.3', type => 'ai', http_code => 200, duration_ms => 50 },
+	(map { { time => $when, IP => "10.0.0.$_", type => 'web', http_code => 200, duration_ms => 120, template => '/srv/templates/web/index.tmpl' } } 1 .. 6),
+	(map { { time => $when, IP => "10.0.1.$_", type => 'mobile', http_code => 404, duration_ms => 400, template => '/srv/templates/web/meta_data.tmpl' } } 1 .. 6),
+	{ time => $when, IP => '10.0.2.1', type => 'search', http_code => 500, duration_ms => 50 },
+	{ time => $when, IP => '10.0.2.2', type => 'robot', http_code => 200, duration_ms => 50 },
+	{ time => $when, IP => '10.0.2.3', type => 'ai', http_code => 200, duration_ms => 50 },
 );
 
 my $display = bless {
@@ -268,8 +268,8 @@ subtest 'the example template shows the Info and Lingua panels when it has them'
 # the slow panel alone must still explain itself, and the other four must not.
 subtest 'a two-request log draws four charts and one placeholder' => sub {
 	my @sparse = (
-		{ time => $when, ip => '10.0.3.1', type => 'web', http_code => 200, duration_ms => 120, template => '/srv/templates/web/index.tmpl' },
-		{ time => $when, ip => '10.0.3.2', type => 'web', http_code => 200, duration_ms => 340, template => '/srv/templates/web/index.tmpl' },
+		{ time => $when, IP => '10.0.3.1', type => 'web', http_code => 200, duration_ms => 120, template => '/srv/templates/web/index.tmpl' },
+		{ time => $when, IP => '10.0.3.2', type => 'web', http_code => 200, duration_ms => 340, template => '/srv/templates/web/index.tmpl' },
 	);
 
 	%chart = ();
@@ -290,7 +290,7 @@ subtest 'a two-request log draws four charts and one placeholder' => sub {
 subtest 'a five-request log from one endpoint fills every panel' => sub {
 	my @same = map {
 		{
-			time => $when, ip => "10.0.4.$_", type => 'web', http_code => 200,
+			time => $when, IP => "10.0.4.$_", type => 'web', http_code => 200,
 			duration_ms => 100 + ($_ * 50), template => '/srv/templates/web/index.tmpl',
 		}
 	} 1 .. 5;

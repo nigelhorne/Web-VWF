@@ -9,8 +9,20 @@ Revision history for Web-VWF
 	let through much that a fuzzer sends.  A site whose visitors legitimately submit
 	code can raise the setting.  A value that is not a number of zero or more is
 	ignored, so a mistake makes the check stricter.
+	- A client that Web::VWF::Allow throttles is now answered with a 429 and a
+	Retry-After, as one that Web::VWF::Display throttles always was.  It was a
+	403, and was remembered as refused for five minutes; it is now remembered for the
+	throttle's interval, so it is served again once it has waited.
 	[ Other ]
+	- XH is no longer in the default blacklist_countries: it is not an ISO 3166 code, and
+	nothing returns it.
+	- The example configuration sets throttle.max_items to 15 in 60 seconds and writes
+	out blacklist_countries.
 	- Web::VWF::Utils::ids_threshold, which the two modules share.
+	- Display::meta_data read the IP of a log row as {ip}, but the vwf_log driver
+	has the column IP and its rows are restricted hashes, so the page died with
+	"Attempt to access disallowed key 'ip'" as soon as the log had a request from the
+	last hour.  The tests used rows with a lower-case ip, which hid it.
 
 0.005.1	Tue Dec 22 11:26:06 AM EST 2026
 	[ Incompatible changes ]
