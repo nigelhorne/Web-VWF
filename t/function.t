@@ -1620,7 +1620,8 @@ subtest 'Web::VWF::Allow' => sub {
 		$Local::IDS::IMPACT = $CONFIG{'ids_warn_impact'};
 		my $logger = Local::Logger->new();
 		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir, params => { q => 'x', fbclid => 'f' }), cache => $quiet_cache->(), logger => $logger), 1, 'low impact served');
-		like($logger->messages('warn')->[0], qr/impact = $CONFIG{ids_warn_impact}\z/, 'and logged');
+		like($logger->messages('info')->[0], qr/IDS noticed but allowed connexion for .* impact = $CONFIG{ids_warn_impact}\z/, 'and logged as information');
+		unlike(join('', @{$logger->messages('warn')}), qr/IDS/, 'not as a warning, so no e-mail, and not as blocked');
 
 		# The threshold is security.ids_threshold, as it is for Display
 		local $ENV{'REMOTE_ADDR'} = $next_ip->();

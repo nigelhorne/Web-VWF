@@ -37,6 +37,9 @@ Revision history for Web-VWF
 	unchanged.  Moose failed to configure on Windows, which stopped every Windows
 	job in CI in the dependency step, before any test ran.
 	[ Other ]
+	- Web::VWF::Allow logs a request that CGI::IDS scored but did not refuse as
+	information, "IDS noticed but allowed", and no longer as a warning saying it was
+	blocked, which e-mailed the administrator for requests that were served.
 	- Every module now has use autodie qw(:all) (Mail.pm only open, because it has
 	a method called close); the two opens that report failure themselves opt out.
 	- Web::VWF::Display::captcha_valid, for a page that changes something or

@@ -198,13 +198,18 @@ sub _check_parameters {
 	delete($params->{'fbclid'});	# Facebook key is OK
 	my $impact = $ids->detect_attacks(request => $params);
 
-	# Anything suspicious is logged, but only a high score is refused
+	# Anything suspicious is logged, but only a high score is refused.  A refusal
+	# is a warning, which the site's logging may e-mail to the administrator; a
+	# request that scored but is allowed (a subject with [brackets] scores 7) is
+	# only information, and must not say "blocked", which it was not.
+	my $refuse = ($impact > Web::VWF::Utils::ids_threshold($config));
 	if(($impact > 0) && $logger) {
-		$logger->warn("$addr: IDS blocked connexion for ", $info->as_string(), " impact = $impact");
+		my $level = $refuse ? 'warn' : 'info';
+		$logger->$level("$addr: IDS ", ($refuse ? 'blocked' : 'noticed but allowed'), ' connexion for ', $info->as_string(), " impact = $impact");
 		require Data::Dumper;
-		$logger->warn(Data::Dumper->new([$ids->get_attacks()])->Dump());
+		$logger->$level(Data::Dumper->new([$ids->get_attacks()])->Dump());
 	}
-	if($impact > Web::VWF::Utils::ids_threshold($config)) {
+	if($refuse) {
 		_refuse(addr => $addr, info => $info, status => 403, error => "$addr: IDS blocked connexion for " . $info->as_string());
 	}
 
