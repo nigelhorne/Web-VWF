@@ -301,8 +301,7 @@ sub _dshield_list {
 
 	require LWP::Simple::WithCache;
 	LWP::Simple::WithCache->import();
-	require XML::LibXML;
-	XML::LibXML->import();
+	require XML::PP;
 
 	$logger->trace('Downloading DShield signatures') if($logger);
 
@@ -311,10 +310,7 @@ sub _dshield_list {
 	eval {
 		my $url = $DSHIELD_BASE . $today;
 		if(my $string = LWP::Simple::WithCache::get($url)) {
-			my $xml = XML::LibXML->load_xml(string => $string);
-			foreach my $source ($xml->findnodes('/sources/data')) {
-				push @ips, _normalise_ip($source->findnodes('./ip')->to_literal());
-			}
+			push @ips, map { _normalise_ip($_) } _dshield_addresses(XML::PP->new()->parse($string));
 		} elsif($logger) {
 			$logger->warn("Couldn't download $url");
 		} else {
@@ -330,13 +326,35 @@ sub _dshield_list {
 	return \@ips;
 }
 
+# Purpose: the addresses in a parsed DShield feed, <sources><data><ip>...</ip></data>...
+# This is XML::PP and not XML::LibXML because XML::LibXML needs libxml2, and it
+# failed to link on Windows, which stopped the Windows CI job before any test.  The
+# feed is small and flat, so a pure-Perl parser is enough.
+# Entry: the tree that XML::PP->parse returns.
+# Exit: the text of each <ip> inside each <data> of the root, in order; an empty
+# list for any other shape.
+# Side effects: none.
+sub _dshield_addresses {
+	my $root = shift;
+
+	return unless(ref($root) eq 'HASH');
+
+	my @ips;
+	foreach my $source (grep { ($_->{'name'} // '') eq 'data' } @{$root->{'children'} // []}) {
+		foreach my $field (grep { ($_->{'name'} // '') eq 'ip' } @{$source->{'children'} // []}) {
+			push @ips, join('', map { $_->{'text'} // '' } @{$field->{'children'} // []});
+		}
+	}
+	return @ips;
+}
+
 # Purpose: write an IPv4 address without leading zeros, which Perl and others
 # would read as octal.  DShield pads them: 010.000.000.001.
 # Entry: an address.
 # Exit: the normalised address; anything that is not dotted digits is unchanged.
 # Side effects: none.
 sub _normalise_ip {
-	my $ip = q{} . shift;	# may be an XML::LibXML object
+	my $ip = q{} . shift;
 
 	$ip =~ s/0*(\d+)/$1/g if($ip =~ /\A[\d.]+\z/);
 	return $ip;

@@ -67,7 +67,7 @@ requires 'Time::Piece';
 requires 'Time::Seconds';
 requires 'Timer::Simple';
 requires 'Try::Tiny';
-requires 'XML::LibXML';   # Allow.pm, parses the DShield feed
+requires 'XML::PP';   # Allow.pm, parses the DShield feed; pure Perl, unlike XML::LibXML, which does not build on Windows
 requires 'YAML';   # Throttle.pm, Allow.pm and Display.pm
 requires 'autodie';
 requires 'base';

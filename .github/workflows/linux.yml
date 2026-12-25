@@ -38,7 +38,7 @@ jobs:
           apt install libdbd-csv-perl -y
       - name: Install Dependencies
         run: |
-          cpanm -iqn File::Spec ExtUtils::MakeMaker XML::LibXML
+          cpanm -iqn File::Spec ExtUtils::MakeMaker XML::PP
           cpanm -iqfn CGI::IDS Data::Throttler CGI::ACL
           # A failed install fails the step: the build log explains it, and the
           # cat's own success must not swallow it.

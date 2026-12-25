@@ -94,7 +94,7 @@ WriteMakefile(
 		'Timer::Simple' => 0,
 		'Try::Tiny' => 0,
 		'version'       => '0.77',
-		'XML::LibXML' => 0,		# Allow.pm, parses the DShield feed
+		'XML::PP' => 0,		# Allow.pm, parses the DShield feed; pure Perl, unlike XML::LibXML, which does not build on Windows
 		'YAML' => 0,			# Throttle.pm, Allow.pm and Display.pm
 	}, TEST_REQUIRES => {
 		'Cwd' => 0,

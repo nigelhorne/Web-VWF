@@ -2,6 +2,10 @@ Revision history for Web-VWF
 
 0.006.0
 	[ Incompatible changes ]
+	- XML::LibXML is no longer required: Web::VWF::Allow reads the DShield feed with
+	XML::PP, which is pure Perl.  XML::LibXML 2.0213 would not link on Windows
+	(Alien::Libxml2: undefined reference to __imp_xml...), which stopped the
+	Windows jobs in CI during the dependency step.
 	- restricted_pages (default meta_data): only the addresses in allow_ips may
 	request those pages, and the 300 listing leaves them out for anyone else.
 	A site that shows its dashboard to other addresses must add them to allow_ips,

@@ -51,7 +51,6 @@ use HTTP::Response ();
 use JSON::MaybeXS qw(encode_json);
 use LWP::Simple::WithCache ();
 use LWP::UserAgent ();
-use XML::LibXML ();
 use YAML ();
 
 use Web::VWF;
@@ -1699,6 +1698,16 @@ subtest 'Web::VWF::Allow' => sub {
 		is_deeply($cache->{'removed'}, [$today], 'empty list removed');
 		like($logger->messages('warn')->[-1], qr/\ACouldn't download /, 'failed download logged');
 		restore_all();
+	};
+
+	subtest 'DShield feed shapes' => sub {
+		require XML::PP;
+		my $parse = sub { return [Web::VWF::Allow::_dshield_addresses(XML::PP->new()->parse(shift))] };
+		is_deeply($parse->('<sources><data><ip>192.0.2.1</ip><x>1</x></data><data><ip>192.0.2.2</ip></data><other><ip>192.0.2.3</ip></other></sources>'),
+			['192.0.2.1', '192.0.2.2'], 'the ip of each data, and no other element');
+		is_deeply($parse->('<sources/>'), [], 'an empty feed');
+		is_deeply($parse->('<html><body>Service unavailable</body></html>'), [], 'an error page');
+		is_deeply([Web::VWF::Allow::_dshield_addresses(undef)], [], 'nothing parsed');
 	};
 
 	subtest 'DShield download' => sub {
