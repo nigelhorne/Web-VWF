@@ -2375,7 +2375,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1816: 	}
 </span><span class=""> 1817: 
 </span><span class=""> 1818: 	$self-&gt;_vwflog($request{&#39;vwflog&#39;}, $info, $request{&#39;lingua&#39;}, $request{&#39;syslog&#39;}, $reason, $request{&#39;log&#39;}, $request{&#39;request_start&#39;});
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1819: 	return 1;
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1819: 	return 1;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2562,7 +2562,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1955: 	my $is_head = $ENV{&#39;REQUEST_METHOD&#39;} &amp;&amp; ($ENV{&#39;REQUEST_METHOD&#39;} eq &#39;HEAD&#39;);
 </span><span class=""> 1956: 	print $args-&gt;{&#39;body&#39;} if(defined($args-&gt;{&#39;body&#39;}) &amp;&amp; !$is_head);
 </span><span class=""> 1957: 
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1958: 	return 1;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1958: 	return 1;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2984,7 +2984,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2335: 	my $handle = shift;
 </span><span class=""> 2336: 
 </span><span class=""> 2337: 	delete $handle-&gt;{&#39;data&#39;} if(Scalar::Util::blessed($handle) &amp;&amp; exists($handle-&gt;{&#39;data&#39;}));
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2338: 	return $handle;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2338: 	return $handle;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3242,7 +3242,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2425: 			   || ($string =~ /\bAND\s+CASE\s+WHEN\b/i)) {
 </span><span class=""> 2426: 				$blacklisted_ip{$remote} = 1;
 </span><span class=""> 2427: 				$info-&gt;status(403);
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2428: 				return 1;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2428: 				return 1;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3277,7 +3277,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2439: 	# return 0 if($_[0] =~ /Can&#39;t locate auto\/NetAddr\/IP\/InetBase\/AF_INET6.al in /);
 </span><span class=""> 2440: 	# return 0 if($_[0] =~ /S_IFFIFO is not a valid Fcntl macro at /);
 </span><span class=""> 2441: 
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2442: 	return 0 if $_[0] =~ /Can&#39;t locate (Net\/OAuth\/V1_0A\/ProtectedResourceRequest\.pm|auto\/NetAddr\/IP\/InetBase\/AF_INET6\.al) in |S_IFFIFO is not a valid Fcntl macro at /;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2442: 	return 0 if $_[0] =~ /Can&#39;t locate (Net\/OAuth\/V1_0A\/ProtectedResourceRequest\.pm|auto\/NetAddr\/IP\/InetBase\/AF_INET6\.al) in |S_IFFIFO is not a valid Fcntl macro at /;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
