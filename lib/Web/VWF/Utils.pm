@@ -32,6 +32,7 @@ use version; our $VERSION = version->declare('0.006.0');
 use v5.20;
 use strict;
 use warnings;
+use autodie qw(:all);
 use feature qw(signatures);
 no warnings qw(experimental::signatures);
 
@@ -614,7 +615,7 @@ More accurate than the original implementation, especially for short distances.
 Parameters:
 - lat1, lon1: Latitude and longitude of first point (decimal degrees)
 - lat2, lon2: Latitude and longitude of second point (decimal degrees)
-- unit: 'K' for kilometers, 'N' for nautical miles, 'M' or undef for statute miles
+- unit: 'K' for kilometres, 'N' for nautical miles, 'M' or undef for statute miles
 
 Returns: Distance in specified units
 

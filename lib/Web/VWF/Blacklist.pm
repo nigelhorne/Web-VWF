@@ -9,6 +9,7 @@ package Web::VWF::Blacklist;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use Carp qw(croak);
 use Params::Get;

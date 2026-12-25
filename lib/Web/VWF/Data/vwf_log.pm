@@ -5,6 +5,7 @@ package Web::VWF::Data::vwf_log;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use version; our $VERSION = version->declare('0.006.0');
 

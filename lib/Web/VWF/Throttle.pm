@@ -21,6 +21,7 @@ package Web::VWF::Throttle;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use Data::Throttler ();	# For Data::Throttler::Backend::YAML, which this extends
 use File::Spec;

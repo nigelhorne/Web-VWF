@@ -16,6 +16,9 @@ package Web::VWF::Mail;
 
 use strict;
 use warnings;
+# Not qw(:all): this class has a method called close, which autodie's wrapper of
+# the same name would replace.  The built-in is spelt CORE::close and checked.
+use autodie qw(open);
 
 use Carp;
 use Readonly;
@@ -195,12 +198,18 @@ sub close {
 
 	my $message = $self->_sign($self->{'buffer'});
 
-	open(my $fh, '|-', $self->{'sendmail'}, '-t', '-f', $self->{'from'}) or do {
-		# "$!" copies the reason now: passed bare, it is an alias that carp's own
-		# work clears before the message is put together
-		Carp::carp('Cannot run ', $self->{'sendmail'}, ': ', "$!");
-		return $self->{'status'} = 0;
-	};
+	# A missing sendmail is reported through the status, not thrown, so the caller
+	# can say the message was not delivered: autodie would bypass the handler below
+	my $fh;
+	{
+		no autodie qw(open);
+		open($fh, '|-', $self->{'sendmail'}, '-t', '-f', $self->{'from'}) or do {
+			# "$!" copies the reason now: passed bare, it is an alias that carp's own
+			# work clears before the message is put together
+			Carp::carp('Cannot run ', $self->{'sendmail'}, ': ', "$!");
+			return $self->{'status'} = 0;
+		};
+	}
 
 	# A failed write is not enough to report on its own, because sendmail may
 	# have exited before reading; close() on a pipe reports the exit status

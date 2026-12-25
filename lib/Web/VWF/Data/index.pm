@@ -4,6 +4,7 @@ package Web::VWF::Data::index;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use Database::Abstraction;
 

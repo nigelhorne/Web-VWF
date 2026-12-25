@@ -4,6 +4,7 @@ package Web::VWF::Config;
 # njh@bandsman.co.uk
 
 use warnings;
+use autodie qw(:all);
 use strict;
 
 use Carp;

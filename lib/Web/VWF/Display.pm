@@ -131,6 +131,7 @@ use version; our $VERSION = version->declare('0.006.0');
 use v5.20;
 use strict;
 use warnings;
+use autodie qw(:all);
 use feature qw(signatures);
 no warnings qw(experimental::signatures);
 
@@ -969,7 +970,12 @@ sub html {
 		}
 	} elsif($filename =~ /\.(html?|txt)$/) {
 		# Handle static HTML or text files
-		open(my $fin, '<', $filename) || throw Error::Simple("$filename: $!");
+		# Error::Simple, not an autodie exception, because callers catch with Error.pm
+		my $fin;
+		{
+			no autodie qw(open);
+			open($fin, '<', $filename) || throw Error::Simple("$filename: $!");
+		}
 
 		my @lines = <$fin>;
 

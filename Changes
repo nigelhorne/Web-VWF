@@ -29,6 +29,8 @@ Revision history for Web-VWF
 	unchanged.  Moose failed to configure on Windows, which stopped every Windows
 	job in CI in the dependency step, before any test ran.
 	[ Other ]
+	- Every module now has use autodie qw(:all) (Mail.pm only open, because it has
+	a method called close); the two opens that report failure themselves opt out.
 	- Web::VWF::Display::captcha_valid, for a page that changes something or
 	sends mail, as csrf_valid is.  It is true when reCAPTCHA is off, and false if
 	the answer is missing, wrong, or cannot be checked (that is logged).

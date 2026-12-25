@@ -12,6 +12,7 @@ package Web::VWF::Plugin::JSON;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use JSON::MaybeXS ();
 use Scalar::Util qw(weaken);
@@ -120,6 +121,26 @@ sub json_decode
 }
 
 1;
+
+=head1 LIMITATIONS
+
+=over 4
+
+=item *
+
+An option name is accepted when the encoder has a method of that name, and that
+method is called with the value, so C<USE JSON(decode =E<gt> 1)> runs C<decode>
+and throws the result away instead of being ignored.  Template Toolkit authors
+are trusted, and the CPAN plugin behaves the same, so there is no list of allowed
+names to keep in step with L<JSON::PP>.
+
+=item *
+
+The options are applied once, by C<USE>.  There is no per-call override, so a
+template that wants both compact and pretty output needs two C<USE> lines with
+different names: C<USE compact = JSON; USE pretty = JSON(pretty =E<gt> 1)>.
+
+=back
 
 =head1 SEE ALSO
 

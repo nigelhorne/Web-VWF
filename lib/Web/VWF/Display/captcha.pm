@@ -2,6 +2,7 @@ package Web::VWF::Display::captcha;
 
 use strict;
 use warnings;
+use autodie qw(:all);
 
 use version; our $VERSION = version->declare('0.006.0');
 use parent 'Web::VWF::Display';
