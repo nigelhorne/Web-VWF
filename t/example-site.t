@@ -331,7 +331,8 @@ SKIP: {
 	open(my $out, '>', $conf) or die "$conf: $!";
 	print $out '<?xml version="1.0"?><config>',
 		'<vwflog>', File::Spec->catfile($dir, 'vwf.log'), '</vwflog>',
-		'<display><page><name>index</name></page></display>',
+		'<display><page><name>index</name></page><page><name>meta_data</name></page></display>',
+		'<allow_ips>127.0.0.1</allow_ips>',
 		"<memory_cache><driver>File</driver><root_dir>$cachedir</root_dir></memory_cache>",
 		'<disc_cache><driver>Null</driver></disc_cache>',
 		'<throttle><file>', File::Spec->catfile($dir, 'throttle'), '</file><max_items>3</max_items></throttle>',
@@ -394,6 +395,25 @@ SKIP: {
 	like($answers[3], qr/^Retry-After: 90\r?$/m, 'with the length of the window');
 	like($answers[3], qr/Too many requests/, 'and a body');
 	unlike($answers[3], qr/Access Denied/, 'not a 403');
+
+	# The access-log dashboard is for allow_ips alone.  Other spellings of the
+	# page name must not get past the check either
+	my $stranger = sub { return $request->(REMOTE_ADDR => '203.0.113.50', REQUEST_METHOD => 'GET', QUERY_STRING => shift) };
+	foreach my $query ('page=meta_data', 'page=META_DATA', 'page=meta_data%23x', 'page=meta-data') {
+		my $refused = $stranger->($query);
+		unlike($refused, qr/<svg|Where did the data come from/, "$query: no charts for an address outside allow_ips");
+		unlike($refused, qr/^Status: 200/m, "$query: not a 200");
+	}
+	like($stranger->('page=meta_data'), qr/^Status: 403.*Access Denied/ms, 'a plain 403');
+	like($stranger->('page=index'), qr/^Status: 200 OK/m, 'an ordinary page is open to the same address');
+
+	my $listing = $stranger->('');
+	unlike($listing, qr/meta_data/, 'the listing of pages leaves the dashboard out for that address');
+	like($listing, qr/page=index/, 'but still lists the others');
+
+	my $owner = $request->(REMOTE_ADDR => '127.0.0.1', REQUEST_METHOD => 'GET', QUERY_STRING => 'page=meta_data');
+	like($owner, qr/^Status: 200 OK/m, 'an address in allow_ips gets the dashboard');
+	like($request->(REMOTE_ADDR => '127.0.0.1', REQUEST_METHOD => 'GET', QUERY_STRING => ''), qr/meta_data/, 'and sees it listed');
 
 	my ($token) = $home =~ /name="csrf_token" value="([^"]+)"/;
 	ok($token, 'the contact form has a token');

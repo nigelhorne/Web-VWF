@@ -133,6 +133,10 @@ Readonly my @DEFAULT_SUPPORTED_LANGUAGES => qw(en-gb);
 # Object::Configure::configure(), which hands a key of that name straight to it
 # as a string where a hash is expected, breaking the ACL outright.
 Readonly my @DEFAULT_ALLOW_IPS => qw(127.0.0.1);
+# Pages that show the server's own metrics or traffic log.  A scanner that can
+# read them learns every URL, client address and user agent the site has seen, so
+# they are for the addresses in allow_ips alone, unless the site says otherwise.
+Readonly my @DEFAULT_RESTRICTED_PAGES => qw(meta_data);
 # Loopback and private addresses are exempt from rate limiting.
 Readonly my @DEFAULT_RATE_LIMIT_TRUSTED_IPS => qw(127.0.0.1 192.168.1.1);
 
@@ -184,6 +188,11 @@ my $rate_limit_cache;
 # The CGI::ACL object is built on the first request, once $config is loaded,
 # because the country blacklist (Web::VWF::Blacklist) can come from the config file.
 my $acl;
+# Who may request a restricted page: allow_ips and nobody else.  It is separate
+# from $acl because that one allows everyone else too, when they are not denied
+# for another reason
+my $admin_acl;
+my @restricted_pages;
 
 =head1 NAME
 
@@ -513,6 +522,15 @@ Addresses always allowed through the access control.  Default: C<127.0.0.1>;
 a site should add its own.  It is not called C<allowed_ips>,
 which would be taken as a constructor argument by L<CGI::ACL>.
 
+=item C<restricted_pages>
+
+Pages that only the addresses in C<allow_ips> may request, such as the
+C<meta_data> dashboard that charts the access log.  Anyone else gets the same
+plain-text 403 as any other refused request, and does not see the page listed in
+the 300 response.  Default: C<meta_data>.  An empty setting restricts nothing.
+A page that is restricted but not served is a 404 as before.  Command-line runs
+(no C<REMOTE_ADDR>) are not restricted.
+
 =item C<rate_limit_trusted_ips>
 
 Addresses never rate limited.  Default: C<127.0.0.1> and C<192.168.1.1>.
@@ -566,7 +584,7 @@ sends is signed.  Without both it is sent unsigned.  See L<Web::VWF::Mail>.
 =back
 
 List-valued settings (C<supported_languages>, C<allow_ips>,
-C<rate_limit_trusted_ips>, C<blacklist_countries>) may be written as one string
+C<restricted_pages>, C<rate_limit_trusted_ips>, C<blacklist_countries>) may be written as one string
 separated by commas or spaces, or as an element with one child for each value.
 
 =head2 C<recaptcha>
@@ -1270,9 +1288,15 @@ sub _doit
 		->deny_cloud()
 		->deny_country(country => Web::VWF::Blacklist->new(countries => $config->{'blacklist_countries'})->countries());
 
+	# The same addresses, on their own, decide who sees a restricted page.  The
+	# list is never empty (it defaults to the machine itself), which matters:
+	# CGI::ACL allows everyone when it has been told nobody in particular
+	$admin_acl = CGI::ACL->new();
 	foreach my $ip ($self->_config_list($config, 'allow_ips', @DEFAULT_ALLOW_IPS)) {
 		$acl->allow_ip($ip);
+		$admin_acl->allow_ip($ip);
 	}
+	@restricted_pages = map { lc } $self->_config_list($config, 'restricted_pages', @DEFAULT_RESTRICTED_PAGES);
 
 	unless(@valid_pages) {
 		@valid_pages = $self->_valid_pages($config);
@@ -1454,6 +1478,8 @@ sub _doit
 			$reason = 'Denied by CGI::ACL';
 		} elsif(blacklisted($info)) {
 			$reason = 'Blacklisted for attempting to break in';
+		} elsif(_is_restricted_page($info->param('page')) && $admin_acl->all_denied()) {
+			$reason = 'Restricted page, address not in allow_ips';
 		} else {
 			# Web::VWF::Allow may throw an Error object when it blocks a request.
 			# Catch it here so the 403 response is sent rather than propagating.
@@ -1829,10 +1855,45 @@ sub choose
 	# RFC 7231 section 4.3.2: a HEAD response must not include a body.
 	unless($ENV{'REQUEST_METHOD'} && ($ENV{'REQUEST_METHOD'} eq 'HEAD')) {
 		# The same list that doit() allows, so the two cannot differ
+		# A restricted page is left off for a client that may not use it, so the
+		# listing does not tell a scanner where to look
+		my $may_see_all = !$ENV{'REMOTE_ADDR'} || !$admin_acl || !$admin_acl->all_denied();
 		print map {
 			"/cgi-bin/page.fcgi?page=$_" . (length($page_description{$_} // '') ? " - $page_description{$_}" : '') . "\n"
-		} @valid_pages;
+		} grep { $may_see_all || !_is_restricted_page($_) } @valid_pages;
 	}
+}
+
+=head1 _is_restricted_page
+
+Internal: a plain function.  True if the page name is one of the site's
+C<restricted_pages>.  The name is cleaned as the dispatcher cleans it
+(fragment, backslashes and non-word characters removed) and compared without
+regard to case, so that C<META_DATA> or C<meta-data#x> cannot get past a check
+that the page loader would accept.
+
+=head2 API SPECIFICATION
+
+=head3 INPUT
+
+	{ type => 'string', optional => 1 }
+
+=head3 OUTPUT
+
+	{ type => 'boolean' }
+
+=cut
+
+sub _is_restricted_page
+{
+	my $page = shift;
+
+	return 0 unless(defined($page) && @restricted_pages);
+
+	$page =~ s/#.*$//;
+	$page =~ s/\W//g;
+
+	return (grep { $_ eq lc($page) } @restricted_pages) ? 1 : 0;
 }
 
 =head1 send_error

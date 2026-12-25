@@ -59,8 +59,12 @@
 		Addresses that are always allowed through the access control, separated by
 		commas or spaces.  The default is 127.0.0.1 alone; add your own, for
 		example: 127.0.0.1, 192.0.2.10
+		They are also the only addresses that may request a restricted page, by
+		default meta_data, which charts the access log: add the address you
+		administer the site from, or the dashboard answers 403.
 	-->
 	<allow_ips>127.0.0.1</allow_ips>
+	<!-- <restricted_pages>meta_data</restricted_pages> -->
 	<memory_cache>
 		<driver>Null</driver>
 	</memory_cache>

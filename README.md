@@ -308,6 +308,15 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
     a site should add its own.  It is not called `allowed_ips`,
     which would be taken as a constructor argument by [CGI::ACL](https://metacpan.org/pod/CGI%3A%3AACL).
 
+- `restricted_pages`
+
+    Pages that only the addresses in `allow_ips` may request, such as the
+    `meta_data` dashboard that charts the access log.  Anyone else gets the same
+    plain-text 403 as any other refused request, and does not see the page listed in
+    the 300 response.  Default: `meta_data`.  An empty setting restricts nothing.
+    A page that is restricted but not served is a 404 as before.  Command-line runs
+    (no `REMOTE_ADDR`) are not restricted.
+
 - `rate_limit_trusted_ips`
 
     Addresses never rate limited.  Default: `127.0.0.1` and `192.168.1.1`.
@@ -359,7 +368,7 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
     sends is signed.  Without both it is sent unsigned.  See [Web::VWF::Mail](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AMail).
 
 List-valued settings (`supported_languages`, `allow_ips`,
-`rate_limit_trusted_ips`, `blacklist_countries`) may be written as one string
+`restricted_pages`, `rate_limit_trusted_ips`, `blacklist_countries`) may be written as one string
 separated by commas or spaces, or as an element with one child for each value.
 
 ### `Recaptcha`
