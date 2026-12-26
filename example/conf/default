@@ -108,6 +108,37 @@
 	-->
 
 	<!--
+		Logging for the page script, passed to Log::Abstraction.  The sendmail
+		sub-hash emails errors and warnings to the administrator.  It signs them
+		with DKIM when it has a dkim sub-hash: domain is the domain the email is
+		signed for (the domain of the from address), selector names the public key
+		at selector._domainkey.domain, and keyfile is the private key file.
+		Without dkim the email is sent unsigned.  Mail::DKIM is recommended: if
+		it is missing or signing fails, the email is still sent, unsigned, with a
+		warning.  See Log::Abstraction for the other logger and sendmail settings.
+	-->
+	<!--
+	<logger>
+		<syslog>
+			<host>127.0.0.1</host>
+			<port>514</port>
+			<type>udp</type>
+		</syslog>
+		<sendmail>
+			<to>alerts@example.com</to>
+			<from>webmaster@example.com</from>
+			<subject>example.com: error in page.fcgi</subject>
+			<level>warn</level>
+			<dkim>
+				<domain>example.com</domain>
+				<selector>202611</selector>
+				<keyfile>/home/site/dkim/202611.private</keyfile>
+			</dkim>
+		</sendmail>
+	</logger>
+	-->
+
+	<!--
 		Per-address throttle (Web::VWF::Allow and Web::VWF::Display each count
 		separately).  More than max_items requests in interval seconds is a 429
 		with Retry-After.  15 a minute is plenty for a person and stops a scanner.
@@ -122,6 +153,12 @@
 	-->
 	<blacklist_countries>BY MD RU CN BR UY TR MA VE SA CY CO MX IN RS PK UA</blacklist_countries>
 	<security>
+		<!-- Who else may request the restricted pages (see restricted_pages), without
+		the other exemptions that allow_ips gives:
+		<access_restricted_pages>
+			<allow_from>192.0.2.10</allow_from>
+		</access_restricted_pages>
+		-->
 		<rate_limiting>
 			<!--  Hard limit - block completely -->
 			<max_requests_hard>150</max_requests_hard>

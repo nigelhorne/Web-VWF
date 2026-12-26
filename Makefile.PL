@@ -65,7 +65,7 @@ WriteMakefile(
 		'IPC::System::Simple' => 0,	# For `use autodie qw(:all)`
 		'JSON::MaybeXS' => 0,
 		'List::Util' => '1.26',		# For sum0()
-		'Log::Abstraction' => 0,
+		'Log::Abstraction' => 0.44,	# 0.44 for logger.sendmail.dkim
 		'Log::WarnDie' => 0.09,
 		'LWP::Protocol::https' => 0,	# For the https URLs of reCAPTCHA and DShield
 		'LWP::Simple::WithCache' => 0,	# Allow.pm, the DShield feed

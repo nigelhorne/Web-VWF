@@ -524,7 +524,7 @@ which would be taken as a constructor argument by L<CGI::ACL>.
 
 =item C<restricted_pages>
 
-Pages that only the addresses in C<allow_ips> may request, such as the
+Pages that only the addresses in C<allow_ips> and C<security.access_restricted_pages> may request, such as the
 C<meta_data> dashboard that charts the access log.  Anyone else gets the same
 plain-text 403 as any other refused request, and does not see the page listed in
 the 300 response.  Default: C<meta_data>.  An empty setting restricts nothing.
@@ -580,12 +580,49 @@ failure is logged until a record is sent again.
 
 The selector and the private key file with which the mail the contact page
 sends is signed.  Without both it is sent unsigned.  See L<Web::VWF::Mail>.
+The page script's own error email is configured separately, in C<logger>.
 
 =back
 
 List-valued settings (C<supported_languages>, C<allow_ips>,
 C<restricted_pages>, C<rate_limit_trusted_ips>, C<blacklist_countries>) may be written as one string
 separated by commas or spaces, or as an element with one child for each value.
+
+=head2 C<logger>
+
+The logging configuration, passed to L<Log::Abstraction>.  Its C<sendmail>
+sub-hash emails errors and warnings from the page script to an administrator,
+and signs those emails with DKIM when it has a C<dkim> sub-hash:
+
+	<logger>
+		<syslog>
+			<host>127.0.0.1</host>
+			<port>514</port>
+			<type>udp</type>
+		</syslog>
+		<sendmail>
+			<to>alerts@example.com</to>
+			<from>webmaster@example.com</from>
+			<subject>example.com: error in page.fcgi</subject>
+			<level>warn</level>
+			<dkim>
+				<domain>example.com</domain>
+				<selector>202611</selector>
+				<keyfile>/home/site/dkim/202611.private</keyfile>
+			</dkim>
+		</sendmail>
+	</logger>
+
+C<domain>, C<selector> and C<keyfile> are all required in C<dkim>.  C<domain>
+is the domain the email is signed for, and it should be the domain of the
+C<from> address, as for C<DKIMSelector> and C<DKIMKey>.  C<selector> is the
+selector whose public key is published as C<selector._domainkey.domain>.
+C<keyfile> is the path to the PEM private key.  Without a C<dkim> sub-hash
+the email is sent unsigned.  Signing uses L<Mail::DKIM>, which is recommended
+rather than required: if it is not installed, or signing fails, the email is
+still sent, unsigned, with a warning.  This setting needs Log::Abstraction 0.44
+or later.  L<Log::Abstraction> describes the other C<logger> and C<sendmail>
+settings.
 
 =head2 C<recaptcha>
 
@@ -645,6 +682,21 @@ The secret the CSRF tokens are signed with.  Without one a random secret is
 made for each process, so a form made by one worker is refused by another: set
 it on any site with a form, including the contact form.  Use a secret of your
 own, never the example's.  See L<Web::VWF::Display>.
+
+=item C<security.access_restricted_pages>
+
+An element holding one C<allow_from> child for each address that may request the
+restricted pages, in addition to C<allow_ips>:
+
+    <security>
+        <access_restricted_pages>
+            <allow_from>127.0.0.1</allow_from>
+            <allow_from>192.0.2.10</allow_from>
+        </access_restricted_pages>
+    </security>
+
+Unlike C<allow_ips>, these addresses get no other exemption from the access
+control, so this is the setting for the person who reads the dashboard.
 
 =item C<security.content_security_policy>
 
@@ -1296,6 +1348,14 @@ sub _doit
 		$acl->allow_ip($ip);
 		$admin_acl->allow_ip($ip);
 	}
+	# <security><access_restricted_pages><allow_from> adds addresses for the restricted
+	# pages only: unlike allow_ips they are not exempted from the other checks
+	my $restricted_access = ref($config->{'security'}) eq 'HASH' ? $config->{'security'}->{'access_restricted_pages'} : undef;
+	if(ref($restricted_access) eq 'HASH') {
+		foreach my $ip ($self->_config_list($restricted_access, 'allow_from')) {
+			$admin_acl->allow_ip($ip);
+		}
+	}
 	@restricted_pages = map { lc } $self->_config_list($config, 'restricted_pages', @DEFAULT_RESTRICTED_PAGES);
 
 	unless(@valid_pages) {
@@ -1479,7 +1539,7 @@ sub _doit
 		} elsif(blacklisted($info)) {
 			$reason = 'Blacklisted for attempting to break in';
 		} elsif(_is_restricted_page($info->param('page')) && $admin_acl->all_denied()) {
-			$reason = 'Restricted page, address not in allow_ips';
+			$reason = 'Restricted page, address not allowed';
 		} else {
 			# Web::VWF::Allow may throw an Error object when it blocks a request.
 			# Catch it here so the 403 response is sent rather than propagating.
@@ -2907,6 +2967,8 @@ details to a client.
 =item * L<CGI::Alert>, which mails the administrator when a request dies or warns,
 is recommended and not required, because it cannot be installed on Windows.  It
 is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
+Error email sent by the logger's C<sendmail> backend is DKIM-signed when
+C<logger.sendmail.dkim> is set.
 
 =back
 

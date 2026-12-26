@@ -310,7 +310,7 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
 
 - `restricted_pages`
 
-    Pages that only the addresses in `allow_ips` may request, such as the
+    Pages that only the addresses in `allow_ips` and `security.access_restricted_pages` may request, such as the
     `meta_data` dashboard that charts the access log.  Anyone else gets the same
     plain-text 403 as any other refused request, and does not see the page listed in
     the 300 response.  Default: `meta_data`.  An empty setting restricts nothing.
@@ -366,10 +366,49 @@ rows, but a driver of your own that is constructed elsewhere must do the same.
 
     The selector and the private key file with which the mail the contact page
     sends is signed.  Without both it is sent unsigned.  See [Web::VWF::Mail](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AMail).
+    The page script's own error email is configured separately, in `logger`.
 
 List-valued settings (`supported_languages`, `allow_ips`,
 `restricted_pages`, `rate_limit_trusted_ips`, `blacklist_countries`) may be written as one string
 separated by commas or spaces, or as an element with one child for each value.
+
+### `Logger`
+
+The logging configuration, passed to [Log::Abstraction](https://metacpan.org/pod/Log%3A%3AAbstraction).  Its `sendmail`
+sub-hash emails errors and warnings from the page script to an administrator,
+and signs those emails with DKIM when it has a `dkim` sub-hash:
+
+```
+    <logger>
+            <syslog>
+                    <host>127.0.0.1</host>
+                    <port>514</port>
+                    <type>udp</type>
+            </syslog>
+            <sendmail>
+                    <to>alerts@example.com</to>
+                    <from>webmaster@example.com</from>
+                    <subject>example.com: error in page.fcgi</subject>
+                    <level>warn</level>
+                    <dkim>
+                            <domain>example.com</domain>
+                            <selector>202611</selector>
+                            <keyfile>/home/site/dkim/202611.private</keyfile>
+                    </dkim>
+            </sendmail>
+    </logger>
+```
+
+`domain`, `selector` and `keyfile` are all required in `dkim`.  `domain`
+is the domain the email is signed for, and it should be the domain of the
+`from` address, as for `DKIMSelector` and `DKIMKey`.  `selector` is the
+selector whose public key is published as `selector._domainkey.domain`.
+`keyfile` is the path to the PEM private key.  Without a `dkim` sub-hash
+the email is sent unsigned.  Signing uses [Mail::DKIM](https://metacpan.org/pod/Mail%3A%3ADKIM), which is recommended
+rather than required: if it is not installed, or signing fails, the email is
+still sent, unsigned, with a warning.  This setting needs Log::Abstraction 0.44
+or later.  [Log::Abstraction](https://metacpan.org/pod/Log%3A%3AAbstraction) describes the other
+`logger` and `sendmail` settings.
 
 ### `Recaptcha`
 
@@ -429,6 +468,21 @@ template must show the widget when `recaptcha_site_key` is set.  Pair it with
     made for each process, so a form made by one worker is refused by another: set
     it on any site with a form, including the contact form.  Use a secret of your
     own, never the example's.  See [Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay).
+
+- `security.access_restricted_pages`
+
+    An element holding one `allow_from` child for each address that may request the
+    restricted pages, in addition to `allow_ips`:
+
+        <security>
+            <access_restricted_pages>
+                <allow_from>127.0.0.1</allow_from>
+                <allow_from>192.0.2.10</allow_from>
+            </access_restricted_pages>
+        </security>
+
+    Unlike `allow_ips`, these addresses get no other exemption from the access
+    control, so this is the setting for the person who reads the dashboard.
 
 - `security.content_security_policy`
 
@@ -999,6 +1053,8 @@ details to a client.
 - [CGI::Alert](https://metacpan.org/pod/CGI%3A%3AAlert), which mails the administrator when a request dies or warns,
 is recommended and not required, because it cannot be installed on Windows.  It
 is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
+Error email sent by the logger's `sendmail` backend is DKIM-signed when
+`logger.sendmail.dkim` is set.
 
 ## See Also
 

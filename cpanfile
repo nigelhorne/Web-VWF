@@ -43,7 +43,7 @@ requires 'LWP::Protocol::https';   # For the https URLs of reCAPTCHA and DShield
 requires 'LWP::Simple::WithCache';   # Allow.pm, the DShield feed
 requires 'LWP::UserAgent';
 requires 'List::Util', '1.26';   # For sum0()
-requires 'Log::Abstraction';
+requires 'Log::Abstraction', '0.44';   # 0.44 for logger.sendmail.dkim
 requires 'Log::WarnDie', '0.09';
 requires 'Math::Trig';
 requires 'Module::Runtime';   # Safe dynamic loading; avoids string eval

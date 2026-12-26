@@ -333,11 +333,11 @@ SKIP: {
 		'<vwflog>', File::Spec->catfile($dir, 'vwf.log'), '</vwflog>',
 		'<display><page><name>index</name></page><page><name>meta_data</name></page></display>',
 		'<allow_ips>127.0.0.1</allow_ips>',
-		"<memory_cache><driver>File</driver><root_dir>$cachedir</root_dir></memory_cache>",
+				"<memory_cache><driver>File</driver><root_dir>$cachedir</root_dir></memory_cache>",
 		'<disc_cache><driver>Null</driver></disc_cache>',
 		'<throttle><file>', File::Spec->catfile($dir, 'throttle'), '</file><max_items>3</max_items></throttle>',
 		'<recaptcha><enabled>1</enabled><site_key>site</site_key><secret_key>secret</secret_key></recaptcha>',
-		'<security><csrf><secret>example-site-test</secret></csrf>',
+		'<security><access_restricted_pages><allow_from>198.51.100.7</allow_from><allow_from>198.51.100.8</allow_from></access_restricted_pages><csrf><secret>example-site-test</secret></csrf>',
 		'<rate_limiting><max_requests>10</max_requests><max_requests_hard>20</max_requests_hard></rate_limiting></security>',
 		'</config>';
 	close($out);
@@ -414,6 +414,12 @@ SKIP: {
 	my $owner = $request->(REMOTE_ADDR => '127.0.0.1', REQUEST_METHOD => 'GET', QUERY_STRING => 'page=meta_data');
 	like($owner, qr/^Status: 200 OK/m, 'an address in allow_ips gets the dashboard');
 	like($request->(REMOTE_ADDR => '127.0.0.1', REQUEST_METHOD => 'GET', QUERY_STRING => ''), qr/meta_data/, 'and sees it listed');
+
+	# Named in security.access_restricted_pages: the dashboard, but nothing else special
+	foreach my $addr ('198.51.100.7', '198.51.100.8') {
+		like($request->(REMOTE_ADDR => $addr, REQUEST_METHOD => 'GET', QUERY_STRING => 'page=meta_data'), qr/^Status: 200 OK/m, "$addr (allow_from) gets the dashboard");
+	}
+	like($request->(REMOTE_ADDR => '198.51.100.9', REQUEST_METHOD => 'GET', QUERY_STRING => 'page=meta_data'), qr/^Status: 403/m, 'a neighbouring address does not');
 
 	my ($token) = $home =~ /name="csrf_token" value="([^"]+)"/;
 	ok($token, 'the contact form has a token');

@@ -8,8 +8,9 @@ Revision history for Web-VWF
 	Windows jobs in CI during the dependency step.
 	- restricted_pages (default meta_data): only the addresses in allow_ips may
 	request those pages, and the 300 listing leaves them out for anyone else.
-	A site that shows its dashboard to other addresses must add them to allow_ips,
-	or set restricted_pages empty.
+	A site that shows its dashboard to other addresses must add them to
+	<security><access_restricted_pages><allow_from> (or allow_ips, which also exempts them from
+	the other access checks), or set restricted_pages empty.
 	- security.ids_threshold is now 8 by default, was 50 for Web::VWF::Display and
 	a fixed 30 for Web::VWF::Allow, and it is one setting that both use: Allow
 	ignored it before.  Ordinary queries score 0 with CGI::IDS, while a SQL keyword,
@@ -118,6 +119,9 @@ Revision history for Web-VWF
 	time with Object::Configure.
 	- Documented the response codes and the syslog setting, and added the missing
 	SYNOPSIS, DESCRIPTION and VERSION sections.
+	- Documented the logger setting, including DKIM signing of the page script's
+	error email by Log::Abstraction's sendmail backend, and added it to the
+	example configuration.
 
 	[ Bug Fixes ]
 	- With a memory_cache that outlives a request, such as File, one client could be
