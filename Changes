@@ -2,6 +2,11 @@ Revision history for Web-VWF
 
 0.006.0
 	[ Incompatible changes ]
+	- Windows: Web::VWF::Utils loads Locale::Object::DB from the drive Perl is on,
+	because that module drops the drive letter from the path of its database and
+	died ("The Locale::Object database was not in ...") when the site is on another
+	drive than Perl, as on the CI runners; the USR1 handler is only set where the
+	signal exists (it warned on every request).
 	- XML::LibXML is no longer required: Web::VWF::Allow reads the DShield feed with
 	XML::PP, which is pure Perl.  XML::LibXML 2.0213 would not link on Windows
 	(Alien::Libxml2: undefined reference to __imp_xml...), which stopped the

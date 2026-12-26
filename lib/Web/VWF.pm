@@ -1048,7 +1048,8 @@ sub sig_handler {
 	$logger->trace('In sig_handler') if($logger);
 
 	if(!$handling_request) {
-		local $SIG{TERM} = local $SIG{USR1} = 'IGNORE';
+		local $SIG{TERM} = 'IGNORE';
+		local $SIG{USR1} = 'IGNORE' if(exists($SIG{'USR1'}));
 		$logger->info('Shutting down') if($logger);
 		# Flush the page-level response cache to disk before we exit.
 		if($buffercache) {
@@ -1125,7 +1126,9 @@ sub _init
 
 	# USR1 and TERM both trigger a clean shutdown; PIPE is silenced because a
 	# broken client connection mid-response should not kill the worker.
-	$SIG{USR1} = \&sig_handler;
+	# Windows has no USR1, and assigning to %SIG for a signal that does not exist
+	# warns ("No such signal: SIGUSR1"), once for every request in the tests
+	$SIG{USR1} = \&sig_handler if(exists($SIG{'USR1'}));
 	$SIG{TERM} = \&sig_handler;
 	$SIG{PIPE} = 'IGNORE';
 

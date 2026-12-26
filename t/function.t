@@ -1787,7 +1787,10 @@ subtest 'Web::VWF::Display' => sub {
 	my $write = sub {
 		my ($path, $content) = @_;
 		my $file = File::Spec->catfile($root, 'templates', @{$path});
-		my (undef, $parent) = File::Spec->splitpath($file);
+		# The volume is kept: without it, on Windows, the directory is made on the
+		# current drive, which is not the one the temporary directory is on
+		my ($volume, $directories) = File::Spec->splitpath($file);
+		my $parent = File::Spec->catpath($volume, $directories, '');
 		File::Path::make_path($parent);
 		open(my $out, '>', $file) or die "$file: $!";
 		print $out $content;

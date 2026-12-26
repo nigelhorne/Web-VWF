@@ -37,6 +37,31 @@ use feature qw(signatures);
 no warnings qw(experimental::signatures);
 
 use Exporter qw(import);
+
+# Locale::Object::DB, which CGI::Lingua uses for the country and language names,
+# finds its database from File::Spec->splitpath(__FILE__) and throws the volume
+# away.  On Windows it therefore finds the file only when the current directory is
+# on the drive Perl's modules are on, and dies with "The Locale::Object database
+# was not in ..." otherwise, as when Perl is on C: and the site is on D: (the CI
+# runners).  It reads the file once, when it loads, so load it here, from that
+# drive, and put the directory back.  Unix needs none of this.
+BEGIN {
+	if($^O eq 'MSWin32') {
+		require Cwd;
+		my $here = Cwd::getcwd();
+		foreach my $dir (@INC) {
+			next if(ref($dir));
+			if(-e "$dir/Locale/Object/DB.pm") {
+				eval {
+					chdir($dir);
+					require Locale::Object::DB;
+				};
+				last;
+			}
+		}
+		eval { chdir($here) };
+	}
+}
 our @EXPORT = qw(create_disc_cache create_memory_cache distance);
 our @EXPORT_OK = qw(redact_config env_cache_dir log_environment ids_threshold);
 

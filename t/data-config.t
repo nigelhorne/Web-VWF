@@ -57,19 +57,19 @@ is_deeply(summary({ data_modules => 'old', data => { driver => { name => 'new' }
 my $dir = File::Spec->catdir('', 'all');
 my $mine = File::Spec->catdir('', 'mine');
 is_deeply([map { $_->{'file'} } Web::VWF->_data_modules({ data => { directory => $dir, driver => [{ name => 'a', directory => $mine }, { name => 'b' }, { name => 'X::Y::c' }] } })],
-	["$mine/a.pm", "$dir/b.pm", "$dir/c.pm"],
+	[File::Spec->catfile($mine, 'a.pm'), File::Spec->catfile($dir, 'b.pm'), File::Spec->catfile($dir, 'c.pm')],
 	'a driver directory beats the data directory; the file is named for the last part');
 
 # Neither: the databases directory, which is only a first place to look
 my $files = File::Spec->catdir('', 'files');
 my @soft = map { $_->{'soft'} } Web::VWF->_data_modules({ databases => { directory => $files }, data => { driver => [{ name => 'a' }] } });
 is_deeply([map { $_->{'file'} } Web::VWF->_data_modules({ databases => { directory => $files }, data => { driver => [{ name => 'a' }] } })],
-	["$files/a.pm"], 'the default is the databases directory');
+	[File::Spec->catfile($files, 'a.pm')], 'the default is the databases directory');
 is_deeply(\@soft, [1], 'and the driver may still come from @INC');
 is_deeply([map { $_->{'soft'} } Web::VWF->_data_modules({ data => { directory => $dir, driver => [{ name => 'a' }, { name => 'b', directory => $mine }] } })],
 	[1, 0], 'only the directory of a driver is not optional');
 is_deeply([map { $_->{'file'} } Web::VWF->_data_modules({ database_dir => $files, data => { driver => [{ name => 'a' }] } })],
-	["$files/a.pm"], 'the old database_dir is the databases directory');
+	[File::Spec->catfile($files, 'a.pm')], 'the old database_dir is the databases directory');
 
 # No <driver>: every driver in the data directory, or the databases directory
 my $scan = tempdir(CLEANUP => 1);
