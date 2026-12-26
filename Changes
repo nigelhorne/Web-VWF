@@ -2,7 +2,10 @@ Revision history for Web-VWF
 
 0.006.0
 	[ Incompatible changes ]
-	- Windows: Web::VWF::Utils loads Locale::Object::DB from the drive Perl is on,
+	- Windows: Display::get_template_path gave File::pfopen a string joined with
+	colons, which cuts C:\dir at the drive letter, and refused a path with a
+	backslash or ~ in it, so no template was ever found; it now passes a list.
+	- Windows: Web::VWF::Utils loads Locale::Object::DB with the drive letter kept,
 	because that module drops the drive letter from the path of its database and
 	died ("The Locale::Object database was not in ...") when the site is on another
 	drive than Perl, as on the CI runners; the USR1 handler is only set where the

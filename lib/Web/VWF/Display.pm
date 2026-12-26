@@ -485,7 +485,10 @@ sub get_template_path
 	}
 	$dir .= '/templates';
 
-	my $prefix;
+	# One entry for each directory to search.  Not one string joined with colons: on
+	# Windows a drive letter has a colon in it, and File::pfopen splits a string on
+	# the path separator, which there is a semicolon
+	my @dirs;
 
 	# Look in .../robot or .../mobile first, if appropriate
 	# Look in .../en/gb/web, then .../en/web then /web
@@ -495,35 +498,39 @@ sub get_template_path
 			# FIXME: look for lower priority languages if the highest isn't found
 			if(my $language = $lingua->language_code_alpha2()) {
 				if(my $dialect = $lingua->sublanguage_code_alpha2()) {
-					$prefix .= "$dir/$browser_type/$language/$dialect:";
-					$prefix .= "$dir/$browser_type/$language/default:";
+					push @dirs, "$dir/$browser_type/$language/$dialect";
+					push @dirs, "$dir/$browser_type/$language/default";
 				}
-				$prefix .= "$dir/$language/$browser_type:" if(-d "$dir/$language/$browser_type");
-				$prefix .= "$dir/$browser_type/$language:" if(-d "$dir/$browser_type/$language");
+				push @dirs, "$dir/$language/$browser_type" if(-d "$dir/$language/$browser_type");
+				push @dirs, "$dir/$browser_type/$language" if(-d "$dir/$browser_type/$language");
 			}
 		}
-		$prefix .= "$dir/$browser_type/default:" if(-d "$dir/$browser_type/default");
-		$prefix .= "$dir/default/$browser_type/:" if(-d "$dir/default/$browser_type");
-		$prefix .= "$dir/$browser_type:" if(-d "$dir/$browser_type");
+		push @dirs, "$dir/$browser_type/default" if(-d "$dir/$browser_type/default");
+		push @dirs, "$dir/default/$browser_type/" if(-d "$dir/default/$browser_type");
+		push @dirs, "$dir/$browser_type" if(-d "$dir/$browser_type");
 	}
 
 	# Fall back to .../web, or if that fails, assume no web, robot or
 	# mobile variant
-	$prefix .= "$dir/web:$dir/default/web:$dir/default:$dir";
+	push @dirs, "$dir/web", "$dir/default/web", "$dir/default", $dir;
+
+	my $prefix = join(':', @dirs);
 
 	$self->_debug({ message => "prefix: $prefix" });
 
 	my $modulepath = $args{'modulepath'} || ref($self);
 	$modulepath =~ s/::/\//g;
 
-	if($prefix =~ /\.\.\//) {
+	if($prefix =~ m{\.\.[/\\]}) {
 		throw Error::Simple("Prefix must not contain ../ ($prefix)");
 	}
 
-	# Untaint the prefix value which may have been read in from a configuration file
-	($prefix) = ($prefix =~ m/^([A-Z0-9_\.\-\/:]+)$/ig);
+	# Untaint the directories, which may have been read in from a configuration
+	# file.  A backslash, a drive letter's colon and the ~ of a short name such as
+	# RUNNER~1 are all in a Windows path.
+	@dirs = map { m{^([A-Z0-9_.\-/\\: ~]+)$}i ? $1 : () } @dirs;
 
-	my ($fh, $filename) = File::pfopen::pfopen($prefix, $modulepath, 'tmpl:tt:html:htm:txt');
+	my ($fh, $filename) = File::pfopen::pfopen(\@dirs, $modulepath, 'tmpl:tt:html:htm:txt');
 	if((!defined($filename)) || (!defined($fh))) {
 		throw Error::Simple("Can't find suitable $modulepath html or tmpl/tt file in $prefix in $dir or a subdir (check " . join(':', @{$self->{'config'}->{'config_path'} // []}) . ')');
 	}

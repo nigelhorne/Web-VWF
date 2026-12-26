@@ -1933,7 +1933,9 @@ subtest 'Web::VWF::Display' => sub {
 		# When nothing exists the caller's directory is the last resort
 		local $ENV{'HOME'} = File::Spec->catdir($dir, 'no-home');
 		my $logger = Local::Logger->new();
-		my $nowhere = File::Spec->catdir($dir, 'x', 'y');
+		# Under a directory of its own: ../../conf of a path that does not exist is
+		# a directory on Windows, which collapses the .. in the name, if the parent has one
+		my $nowhere = File::Spec->catdir(tempdir(CLEANUP => 1), 'x', 'y');
 		is(Web::VWF::Display::_find_config_dir({ config_directory => '/fallback' }, Local::Info->new(script_dir => $nowhere)), '/fallback', 'fallback directory');
 		Web::VWF::Display::_find_config_dir({ logger => $logger }, Local::Info->new(script_dir => $nowhere));
 		ok(scalar(@{$logger->messages('debug')}), 'environment logged to help find it');
