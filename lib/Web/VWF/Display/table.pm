@@ -62,8 +62,6 @@ sub get_file_path {
 	my $self = shift;
 
 	my $dir = $self->{_config}->{root_dir} || $self->{_info}->root_dir();
-	$dir .= '/databases';
-
 	my $filename;
 
 	if($self->{_table}) {
@@ -76,7 +74,9 @@ sub get_file_path {
 	# The table name becomes part of a path, so it must stay inside databases/
 	die "Invalid table name '$filename'" if(($filename =~ m{(?:\A|/)\.\.(?:/|\z)}) || ($filename =~ m{\A/}));
 
-	my $rc = "$dir/$filename";
+	# catfile, so that the path has the separators of the platform: on Windows the
+	# caller's own path, from catfile too, is not the same string with a / in it
+	my $rc = File::Spec->catfile($dir, 'databases', split(m{/}, $filename));
 	if((!-f $rc) || (!-r $rc)) {
 		die "Can't open $rc";
 	}

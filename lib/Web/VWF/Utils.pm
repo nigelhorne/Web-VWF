@@ -60,6 +60,19 @@ BEGIN {
 		};
 		# Not fatal: a site that does not need the country names works without it
 		warn("Could not preload Locale::Object::DB: $@") unless($loaded);
+
+		# TEMPORARY, for the Windows CI: say what was found, to learn why the
+		# preload does not help.  Remove once it does.
+		if($ENV{'AUTOMATED_TESTING'}) {
+			my ($found) = grep { !ref($_) && -e "$_/Locale/Object/locale.db" } @INC;
+			my $db = defined($found) ? "$found/Locale/Object/locale.db" : '(not in @INC)';
+			require Cwd;
+			print STDERR 'PRELOAD-DIAG: loaded=', ($loaded ? 1 : 0),
+				' INC=', ($INC{'Locale/Object/DB.pm'} // 'undef'),
+				' db=', $db, ' size=', (defined($found) ? -s $db : 'n/a'),
+				' binary=', (defined($found) && -B $db ? 1 : 0),
+				' cwd=', Cwd::getcwd(), ' err=', ($@ // ''), "\n";
+		}
 	}
 }
 our @EXPORT = qw(create_disc_cache create_memory_cache distance);

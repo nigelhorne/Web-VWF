@@ -2842,7 +2842,7 @@ subtest 'Web::VWF::Display::table' => sub {
 	subtest 'get_file_path' => sub {
 		is($table->(_table => 'people')->get_file_path(), $file, 'named table');
 		is($table->(_table => 'My::Table')->get_file_path(), File::Spec->catfile($databases, 'My', 'Table'), ':: becomes /');
-		throws_ok { $table->(_table => 'nobody')->get_file_path() } qr/\ACan't open \Q$databases\E\/nobody/, 'missing table';
+		throws_ok { $table->(_table => 'nobody')->get_file_path() } qr/\ACan't open \Q@{[File::Spec->catfile($databases, 'nobody')]}\E/, 'missing table';
 
 		# The table name becomes a path: it must not reach outside databases/
 		foreach my $bad ('../../../etc/passwd', '..', 'My/../../people', '/etc/passwd', '..::..::etc::passwd') {
