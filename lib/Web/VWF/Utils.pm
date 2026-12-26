@@ -43,7 +43,8 @@ use Exporter qw(import);
 # away.  On Windows it therefore looks for the file on the current drive, and dies
 # with "The Locale::Object database was not in ..." when Perl is on another, as on
 # the CI runners (Perl on C:, the workspace on D:).  It reads the file once, when it
-# loads, so load it here with splitpath keeping the volume, for that one call.  Unix
+# loads, so load it here with splitpath keeping the volume, for that one call (for real:
+# see the Class::Autouse note below).  Unix
 # needs none of this.
 BEGIN {
 	if($^O eq 'MSWin32') {
@@ -56,23 +57,16 @@ BEGIN {
 				return ('', $parts[0] . $parts[1], $parts[2]);
 			};
 			require Locale::Object::DB;
+			# Class::Autouse (which Locale::Object uses) may have put a placeholder in
+			# %INC, so that the require above loaded nothing and the real load would
+			# come later, outside this wrapper.  Ask it to load the module now.
+			if(($INC{'Locale/Object/DB.pm'} // '') eq 'Class::Autouse') {
+				Class::Autouse->load('Locale::Object::DB');
+			}
 			1;
 		};
 		# Not fatal: a site that does not need the country names works without it
 		warn("Could not preload Locale::Object::DB: $@") unless($loaded);
-
-		# TEMPORARY, for the Windows CI: say what was found, to learn why the
-		# preload does not help.  Remove once it does.
-		if($ENV{'AUTOMATED_TESTING'}) {
-			my ($found) = grep { !ref($_) && -e "$_/Locale/Object/locale.db" } @INC;
-			my $db = defined($found) ? "$found/Locale/Object/locale.db" : '(not in @INC)';
-			require Cwd;
-			print STDERR 'PRELOAD-DIAG: loaded=', ($loaded ? 1 : 0),
-				' INC=', ($INC{'Locale/Object/DB.pm'} // 'undef'),
-				' db=', $db, ' size=', (defined($found) ? -s $db : 'n/a'),
-				' binary=', (defined($found) && -B $db ? 1 : 0),
-				' cwd=', Cwd::getcwd(), ' err=', ($@ // ''), "\n";
-		}
 	}
 }
 our @EXPORT = qw(create_disc_cache create_memory_cache distance);
