@@ -2160,7 +2160,7 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class=""> 1675: 			$info-&gt;status(403);
 </span><span class=""> 1676: 			$log-&gt;status(403);
 </span><span class=""> 1677: 			$invalidpage = 1;
-</span><span class="survived-2 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one). Mutation survived. Add targeted tests to validate this branch."> 1678: 		} else {
+</span><span class="survived-2 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch. Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one)."> 1678: 		} else {
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2187,7 +2187,7 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class=""> 1688: 			# Only pages on the allow-list are loaded, so that no other
 </span><span class=""> 1689: 			# Web::VWF::Display::* module that happens to be on @INC (e.g. under
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1690: 			# ~/lib/perl5) can be reached from the query string.
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one). Mutation survived. Add targeted tests to validate this branch."> 1691: 			$logger-&gt;info(&quot;Unknown page $page&quot;);
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch. Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one)."> 1691: 			$logger-&gt;info(&quot;Unknown page $page&quot;);
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2951,7 +2951,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2323: 	return if($self-&gt;{site_ready});
 </span><span class=""> 2324: 	# The configuration, the database directory, the
 </span><span class=""> 2325: 	# data handles and these lists last for the life of the process, not for one
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2326: 	# request.
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2326: 	# request.
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2984,7 +2984,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2335: 	# It is no longer read, so say so rather than leaving the pages without data.
 </span><span class=""> 2336: 	if(ref($config-&gt;{&#39;databases&#39;}) eq &#39;HASH&#39; &amp;&amp; exists($config-&gt;{&#39;databases&#39;}{&#39;database&#39;})) {
 </span><span class=""> 2337: 		$logger-&gt;warn(&#39;&lt;databases&gt;&lt;database&gt; is no longer read: declare each driver as &lt;data&gt;&lt;driver&gt;&#39;);
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2338: 	}
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2338: 	}
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3041,7 +3041,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2371: 			$module-&gt;import() if($module-&gt;can(&#39;import&#39;));
 </span><span class=""> 2372: 			$handle = $module-&gt;new();
 </span><span class=""> 2373: 			_discard_config_rows($handle);
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2374: 		};
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2374: 		};
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3242,7 +3242,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2425: 
 </span><span class=""> 2426: 	my $window = $cache-&gt;get($key);
 </span><span class=""> 2427: 	return $window if((ref($window) eq &#39;HASH&#39;) &amp;&amp; ($window-&gt;{&#39;expires&#39;} &gt; time()));
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2428: 
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2428: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3299,7 +3299,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2443: 		$logger-&gt;warn(&quot;Can&#39;t parse duration &#39;$duration&#39;, using 60 seconds&quot;) if($logger);
+<span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2443: 		$logger-&gt;warn(&quot;Can&#39;t parse duration &#39;$duration&#39;, using 60 seconds&quot;) if($logger);
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3354,7 +3354,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2474: 			#   closing one (e.g. thousands of chars after SELECT with no AND).
 </span><span class=""> 2475: 			#   All .+ quantifiers are replaced with the bounded class [^;]{0,N}:
 </span><span class=""> 2476: 			#     - the semicolon is a natural SQL statement terminator so it is
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2477: 			#       a safe anchor that real SQL injection never crosses, and
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2477: 			#       a safe anchor that real SQL injection never crosses, and
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
