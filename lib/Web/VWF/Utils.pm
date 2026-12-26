@@ -84,23 +84,15 @@ BEGIN {
 		eval { require CGI::IDS; 1 };
 		my $probe = sub { return eval { XML::Simple::XMLin(\'<a><b>1</b></a>'); 1 } };
 		my $before = $probe->() ? '' : $@;
-		my $parser_error = '';
 		if($before) {
 			# XML::Parser first, if it loads; the SAX driver needs no C library
 			my $xml_parser_loads = eval { require XML::Parser; 1 };
-			$parser_error = $@ unless($xml_parser_loads);
 			foreach my $parser (($xml_parser_loads ? ('XML::Parser') : ()), 'XML::SAX::PurePerl') {
 				$XML::Simple::PREFERRED_PARSER = $parser;
 				last if($probe->());
 				undef $XML::Simple::PREFERRED_PARSER;
 			}
 			warn("XML::Simple cannot parse XML: $@") unless(defined($XML::Simple::PREFERRED_PARSER));
-		}
-		# TEMPORARY, for the Windows CI: say what was wrong.  Remove once it is fixed.
-		if($before && $ENV{'AUTOMATED_TESTING'}) {
-			print STDERR 'XML-DIAG: prefer=', ($XML::Simple::PREFERRED_PARSER // 'undef'),
-				' retest=', ($probe->() ? 'ok' : 'failed'),
-				' xml_parser_error=', substr($parser_error, 0, 200), "\n";
 		}
 	}
 }

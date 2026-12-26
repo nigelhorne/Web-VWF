@@ -36,6 +36,18 @@ File::Copy::Recursive::dircopy(File::Spec->catdir($root, 'example'), $site) or p
 # it then depended on the length of a temporary directory name.  Leaving the
 # comments out stops the tests depending on that, and they are not what the
 # tests look at.  This is a bug in XML::SAX::PurePerl, not in the configuration.
+# The directory for a test that sets SCRIPT_FILENAME.  CGI::Info ignores an environment
+# variable with a character outside \w . - / : \ in it, and the Windows runners' temporary
+# directory is the short form, C:\Users\RUNNER~1\..., whose ~ makes it do so: the script
+# directory is then taken from the current one and the databases are not found.  Use the
+# long form there.
+sub scratch_dir
+{
+	my $dir = tempdir(CLEANUP => 1);
+	$dir = Win32::GetLongPathName($dir) if($^O eq 'MSWin32' && defined(&Win32::GetLongPathName));
+	return $dir;
+}
+
 sub conf_without_comments
 {
 	my $conf = shift;
@@ -270,7 +282,7 @@ like(render('page=table'), qr/^Status: 404 Not Found/m, 'the table helper is not
 SKIP: {
 	skip 'needs CHI', 8 unless(eval { require CHI; 1 });
 
-	my $dir = tempdir(CLEANUP => 1);
+	my $dir = scratch_dir();
 	$site = File::Spec->catdir($dir, 'example');
 	File::Copy::Recursive::dircopy(File::Spec->catdir($root, 'example'), $site) or die "Cannot copy the example: $!";
 	my $cachedir = File::Spec->catdir($dir, 'cache');
@@ -321,7 +333,7 @@ SKIP: {
 # The CAPTCHA page itself, for a client over each limit, and the contact form
 # through the real CGI handling.  GEOIP_COUNTRY_CODE saves a network lookup.
 {
-	my $dir = tempdir(CLEANUP => 1);
+	my $dir = scratch_dir();
 	$site = File::Spec->catdir($dir, 'example');
 	File::Copy::Recursive::dircopy(File::Spec->catdir($root, 'example'), $site) or die "Cannot copy the example: $!";
 	my $cachedir = File::Spec->catdir($dir, 'cache');
