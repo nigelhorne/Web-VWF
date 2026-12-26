@@ -76,9 +76,12 @@ BEGIN {
 # on without the file that would not parse, so the site's configuration is empty and
 # every page is a 404.  Check once that XML::Simple can read a document, and if it
 # cannot, try the parsers that do not go through XML::SAX::Expat, ending with the
-# pure-Perl SAX driver that ships with XML::SAX.
+# pure-Perl SAX driver that ships with XML::SAX.  (CGI::IDS names XML::Parser itself.)
 BEGIN {
 	if($^O eq 'MSWin32' && eval { require XML::Simple; 1 }) {
+		# CGI::IDS sets XML::Simple's preferred parser to XML::Parser when it loads, to
+		# read its filters.  Load it first, so that the choice made below is the last.
+		eval { require CGI::IDS; 1 };
 		my $probe = sub { return eval { XML::Simple::XMLin(\'<a><b>1</b></a>'); 1 } };
 		my $before = $probe->() ? '' : $@;
 		my $parser_error = '';
