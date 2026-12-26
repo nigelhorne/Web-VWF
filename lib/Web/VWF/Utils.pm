@@ -70,26 +70,34 @@ BEGIN {
 	}
 }
 # On the Windows CI runners XML::Simple, through the SAX parser XML::SAX::Expat, dies
-# with "No _parse_* routine defined on this driver" for every document.
-# Config::Abstraction carries on without the file, so the site's configuration is
-# empty and every page is a 404.  Check once that XML::Simple can read a document,
-# and if it cannot, ask it to use XML::Parser (which XML::SAX::Expat needs anyway)
-# instead of a SAX driver.
+# with "No _parse_* routine defined on this driver" for every document.  XML::Parser
+# builds there but cannot be loaded (its compiled part needs a libexpat that is not
+# on the path), so XML::SAX::Expat has nothing to drive.  Config::Abstraction carries
+# on without the file that would not parse, so the site's configuration is empty and
+# every page is a 404.  Check once that XML::Simple can read a document, and if it
+# cannot, try the parsers that do not go through XML::SAX::Expat, ending with the
+# pure-Perl SAX driver that ships with XML::SAX.
 BEGIN {
 	if($^O eq 'MSWin32' && eval { require XML::Simple; 1 }) {
 		my $probe = sub { return eval { XML::Simple::XMLin(\'<a><b>1</b></a>'); 1 } };
 		my $before = $probe->() ? '' : $@;
-		if($before && eval { require XML::Parser; 1 }) {
-			$XML::Simple::PREFERRED_PARSER = 'XML::Parser';
-			$probe->() or warn("XML::Simple cannot parse XML even with XML::Parser: $@");
+		my $parser_error = '';
+		if($before) {
+			# XML::Parser first, if it loads; the SAX driver needs no C library
+			my $xml_parser_loads = eval { require XML::Parser; 1 };
+			$parser_error = $@ unless($xml_parser_loads);
+			foreach my $parser (($xml_parser_loads ? ('XML::Parser') : ()), 'XML::SAX::PurePerl') {
+				$XML::Simple::PREFERRED_PARSER = $parser;
+				last if($probe->());
+				undef $XML::Simple::PREFERRED_PARSER;
+			}
+			warn("XML::Simple cannot parse XML: $@") unless(defined($XML::Simple::PREFERRED_PARSER));
 		}
 		# TEMPORARY, for the Windows CI: say what was wrong.  Remove once it is fixed.
 		if($before && $ENV{'AUTOMATED_TESTING'}) {
-			my $driver = eval { require XML::SAX::ParserFactory; ref(XML::SAX::ParserFactory->parser(Handler => bless({}, 'XML::SAX::Base::NoHandler'))) };
-			print STDERR 'XML-DIAG: first_error=', substr($before, 0, 120), ' driver=', ($driver // "none: $@"),
-				' can_parse_string=', (($driver && $driver->can('_parse_string')) ? 1 : 0),
-				' prefer=', ($XML::Simple::PREFERRED_PARSER // 'undef'),
-				' retest=', ($probe->() ? 'ok' : 'failed'), "\n";
+			print STDERR 'XML-DIAG: prefer=', ($XML::Simple::PREFERRED_PARSER // 'undef'),
+				' retest=', ($probe->() ? 'ok' : 'failed'),
+				' xml_parser_error=', substr($parser_error, 0, 200), "\n";
 		}
 	}
 }
