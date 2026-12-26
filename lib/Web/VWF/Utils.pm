@@ -69,6 +69,30 @@ BEGIN {
 		warn("Could not preload Locale::Object::DB: $@") unless($loaded);
 	}
 }
+# On the Windows CI runners XML::Simple, through the SAX parser XML::SAX::Expat, dies
+# with "No _parse_* routine defined on this driver" for every document.
+# Config::Abstraction carries on without the file, so the site's configuration is
+# empty and every page is a 404.  Check once that XML::Simple can read a document,
+# and if it cannot, ask it to use XML::Parser (which XML::SAX::Expat needs anyway)
+# instead of a SAX driver.
+BEGIN {
+	if($^O eq 'MSWin32' && eval { require XML::Simple; 1 }) {
+		my $probe = sub { return eval { XML::Simple::XMLin(\'<a><b>1</b></a>'); 1 } };
+		my $before = $probe->() ? '' : $@;
+		if($before && eval { require XML::Parser; 1 }) {
+			$XML::Simple::PREFERRED_PARSER = 'XML::Parser';
+			$probe->() or warn("XML::Simple cannot parse XML even with XML::Parser: $@");
+		}
+		# TEMPORARY, for the Windows CI: say what was wrong.  Remove once it is fixed.
+		if($before && $ENV{'AUTOMATED_TESTING'}) {
+			my $driver = eval { require XML::SAX::ParserFactory; ref(XML::SAX::ParserFactory->parser(Handler => bless({}, 'XML::SAX::Base::NoHandler'))) };
+			print STDERR 'XML-DIAG: first_error=', substr($before, 0, 120), ' driver=', ($driver // "none: $@"),
+				' can_parse_string=', (($driver && $driver->can('_parse_string')) ? 1 : 0),
+				' prefer=', ($XML::Simple::PREFERRED_PARSER // 'undef'),
+				' retest=', ($probe->() ? 'ok' : 'failed'), "\n";
+		}
+	}
+}
 our @EXPORT = qw(create_disc_cache create_memory_cache distance);
 our @EXPORT_OK = qw(redact_config env_cache_dir log_environment ids_threshold);
 
