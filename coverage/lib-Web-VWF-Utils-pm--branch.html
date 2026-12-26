@@ -20,73 +20,81 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">lib/Web/VWF/Utils.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">94.4%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">84.3%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L184">184</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $config</td></tr>
-<tr><td class="h"><a id="L193">193</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $driver)</td></tr>
-<tr><td class="h"><a id="L195">195</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger)</td></tr>
-<tr><td class="h"><a id="L201">201</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (_is_driver_available($driver))</td></tr>
-<tr><td class="h"><a id="L203">203</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($logger)</td></tr>
-<tr><td class="h"><a id="L218">218</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L226">226</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $config-&gt;{$cache_type}</td></tr>
-<tr><td class="h"><a id="L229">229</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $cache_config eq &quot;HASH&quot;</td></tr>
-<tr><td class="h"><a id="L233">233</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $cache_config-&gt;{&#39;driver&#39;})</td></tr>
-<tr><td class="h"><a id="L237">237</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless grep {$_ eq $driver;} @valid_drivers</td></tr>
-<tr><td class="h"><a id="L242">242</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $cache_config-&gt;{$param}</td></tr>
-<tr><td class="h"><a id="L245">245</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $value and $value =~ /\A\d+\z/u and $value &gt; 0</td></tr>
-<tr><td class="h"><a id="L250">250</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $cache_config-&gt;{&#39;port&#39;})</td></tr>
-<tr><td class="h"><a id="L252">252</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $port &gt;= 1 and $port &lt;= 65535</td></tr>
-<tr><td class="h"><a id="L257">257</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (exists $cache_config-&gt;{&#39;datastore&#39;} and exists $cache_config-&gt;{&#39;global&#39;} and $$cache_config{&quot;driver&quot;})</td></tr>
-<tr><td class="h"><a id="L266">266</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $ENV{$env_var}</td></tr>
-<tr><td class="h"><a id="L269">269</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$cache_type eq &#39;disc_cache&#39; ? :</td></tr>
-<tr><td class="h"><a id="L273">273</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$cache_type eq &#39;disc_cache&#39; ? :</td></tr>
-<tr><td class="h"><a id="L277">277</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $driver =~ /^(Memory|Null)$/u</td></tr>
-<tr><td class="h"><a id="L288">288</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $driver_modules{$driver}</td></tr>
-<tr><td class="h"><a id="L290">290</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($driver_modules{$driver}-&gt;can(&quot;new&quot;))</td></tr>
-<tr><td class="h"><a id="L299">299</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@)</td></tr>
-<tr><td class="h"><a id="L313">313</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger and $logger-&gt;can(&#39;error&#39;)) { }</td></tr>
-<tr><td class="h"><a id="L322">322</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($driver eq &#39;Redis&#39;) { }</td></tr>
+<tr><td class="h"><a id="L49">49</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($^O eq &quot;MSWin32&quot;)</td></tr>
+<tr><td class="h"><a id="L62">62</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">unless $loaded</td></tr>
+<tr><td class="h"><a id="L66">66</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($ENV{&quot;AUTOMATED_TESTING&quot;})</td></tr>
+<tr><td class="h"><a id="L67">67</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if not ref $_</td></tr>
+<tr><td class="h"><a id="L68">68</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">defined $found ? :</td></tr>
+<tr><td class="h"><a id="L71">71</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">$loaded ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">defined $found ? :</td></tr>
+<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">defined $found &amp;&amp; -B $db ? :</td></tr>
+<tr><td class="h"><a id="L222">222</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $config</td></tr>
+<tr><td class="h"><a id="L231">231</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $driver)</td></tr>
+<tr><td class="h"><a id="L233">233</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger)</td></tr>
+<tr><td class="h"><a id="L239">239</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (_is_driver_available($driver))</td></tr>
+<tr><td class="h"><a id="L241">241</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($logger)</td></tr>
+<tr><td class="h"><a id="L256">256</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L264">264</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $config-&gt;{$cache_type}</td></tr>
+<tr><td class="h"><a id="L267">267</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $cache_config eq &quot;HASH&quot;</td></tr>
+<tr><td class="h"><a id="L271">271</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $cache_config-&gt;{&#39;driver&#39;})</td></tr>
+<tr><td class="h"><a id="L275">275</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless grep {$_ eq $driver;} @valid_drivers</td></tr>
+<tr><td class="h"><a id="L280">280</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $cache_config-&gt;{$param}</td></tr>
+<tr><td class="h"><a id="L283">283</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $value and $value =~ /\A\d+\z/u and $value &gt; 0</td></tr>
+<tr><td class="h"><a id="L288">288</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $cache_config-&gt;{&#39;port&#39;})</td></tr>
+<tr><td class="h"><a id="L290">290</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $port &gt;= 1 and $port &lt;= 65535</td></tr>
+<tr><td class="h"><a id="L295">295</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (exists $cache_config-&gt;{&#39;datastore&#39;} and exists $cache_config-&gt;{&#39;global&#39;} and $$cache_config{&quot;driver&quot;})</td></tr>
+<tr><td class="h"><a id="L304">304</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $ENV{$env_var}</td></tr>
+<tr><td class="h"><a id="L307">307</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$cache_type eq &#39;disc_cache&#39; ? :</td></tr>
+<tr><td class="h"><a id="L311">311</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$cache_type eq &#39;disc_cache&#39; ? :</td></tr>
+<tr><td class="h"><a id="L315">315</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $driver =~ /^(Memory|Null)$/u</td></tr>
+<tr><td class="h"><a id="L326">326</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless exists $driver_modules{$driver}</td></tr>
+<tr><td class="h"><a id="L328">328</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($driver_modules{$driver}-&gt;can(&quot;new&quot;))</td></tr>
+<tr><td class="h"><a id="L337">337</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@)</td></tr>
+<tr><td class="h"><a id="L351">351</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger and $logger-&gt;can(&#39;error&#39;)) { }</td></tr>
+<tr><td class="h"><a id="L360">360</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($driver eq &#39;Redis&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($driver eq &#39;DBI&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($driver eq &#39;SharedMem&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($driver eq &#39;Memory&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($driver eq &#39;Memcached&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif (not $driver =~ /^(Null)$/u) { }</td></tr>
-<tr><td class="h"><a id="L342">342</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@servers)</td></tr>
-<tr><td class="h"><a id="L352">352</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $$config{&quot;redis_options&quot;}</td></tr>
-<tr><td class="h"><a id="L358">358</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $connect_string</td></tr>
-<tr><td class="h"><a id="L369">369</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L391">391</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $config-&gt;{&#39;global&#39;}) { }</td></tr>
-<tr><td class="h"><a id="L400">400</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@servers) { }</td></tr>
-<tr><td class="h"><a id="L405">405</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L439">439</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $dir and length $dir</td></tr>
-<tr><td class="h"><a id="L449">449</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $env_dir)</td></tr>
-<tr><td class="h"><a id="L452">452</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless -d $env_dir</td></tr>
-<tr><td class="h"><a id="L456">456</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $root_dir</td></tr>
-<tr><td class="h"><a id="L457">457</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless -d $root_dir and -w $root_dir</td></tr>
-<tr><td class="h"><a id="L466">466</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $server_config</td></tr>
-<tr><td class="h"><a id="L473">473</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($server_entry =~ /:/u)</td></tr>
-<tr><td class="h"><a id="L479">479</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($server_entry =~ /\A([a-zA-Z0-9.-]+):(\d+)\z/u) { }</td></tr>
-<tr><td class="h"><a id="L481">481</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $port &gt; 0 and $port &lt;= 65535</td></tr>
-<tr><td class="h"><a id="L483">483</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L526">526</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $config &amp;&amp; (&amp;reftype($config) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L527">527</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $security &amp;&amp; (&amp;reftype($security) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L530">530</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $threshold and not ref $threshold and &amp;looks_like_number($threshold) and $threshold == $threshold and $threshold != &quot;Inf&quot; and $threshold &gt;= 0)</td></tr>
-<tr><td class="h"><a id="L561">561</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $depth &gt; $MAX_REDACT_DEPTH</td></tr>
-<tr><td class="h"><a id="L563">563</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $config eq &quot;ARRAY&quot;)</td></tr>
-<tr><td class="h"><a id="L566">566</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ((&amp;reftype($config) // &quot;&quot;) eq &quot;HASH&quot;)</td></tr>
-<tr><td class="h"><a id="L571">571</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/iu ? :</td></tr>
-<tr><td class="h"><a id="L630">630</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $$coord</td></tr>
-<tr><td class="h"><a id="L632">632</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless &amp;looks_like_number($$coord) and $$coord == $$coord</td></tr>
-<tr><td class="h"><a id="L636">636</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lat1 &gt; 90 or abs $lat2 &gt; 90</td></tr>
-<tr><td class="h"><a id="L638">638</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lon1 &gt; 180 or abs $lon2 &gt; 180</td></tr>
-<tr><td class="h"><a id="L643">643</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $unit =~ /\A[KNM]\z/u</td></tr>
-<tr><td class="h"><a id="L647">647</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $lat1 == $lat2 and $lon1 == $lon2</td></tr>
-<tr><td class="h"><a id="L650">650</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;N&#39; ? :</td></tr>
+<tr><td class="h"><a id="L380">380</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@servers)</td></tr>
+<tr><td class="h"><a id="L390">390</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $$config{&quot;redis_options&quot;}</td></tr>
+<tr><td class="h"><a id="L396">396</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $connect_string</td></tr>
+<tr><td class="h"><a id="L407">407</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L429">429</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (exists $config-&gt;{&#39;global&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L438">438</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@servers) { }</td></tr>
+<tr><td class="h"><a id="L443">443</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L477">477</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $dir and length $dir</td></tr>
+<tr><td class="h"><a id="L487">487</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $env_dir)</td></tr>
+<tr><td class="h"><a id="L490">490</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless -d $env_dir</td></tr>
+<tr><td class="h"><a id="L494">494</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $root_dir</td></tr>
+<tr><td class="h"><a id="L495">495</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless -d $root_dir and -w $root_dir</td></tr>
+<tr><td class="h"><a id="L504">504</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $server_config</td></tr>
+<tr><td class="h"><a id="L511">511</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($server_entry =~ /:/u)</td></tr>
+<tr><td class="h"><a id="L517">517</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($server_entry =~ /\A([a-zA-Z0-9.-]+):(\d+)\z/u) { }</td></tr>
+<tr><td class="h"><a id="L519">519</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $port &gt; 0 and $port &lt;= 65535</td></tr>
+<tr><td class="h"><a id="L521">521</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L564">564</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $config &amp;&amp; (&amp;reftype($config) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L565">565</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $security &amp;&amp; (&amp;reftype($security) // &#39;&#39;) eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L568">568</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $threshold and not ref $threshold and &amp;looks_like_number($threshold) and $threshold == $threshold and $threshold != &quot;Inf&quot; and $threshold &gt;= 0)</td></tr>
+<tr><td class="h"><a id="L599">599</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $depth &gt; $MAX_REDACT_DEPTH</td></tr>
+<tr><td class="h"><a id="L601">601</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $config eq &quot;ARRAY&quot;)</td></tr>
+<tr><td class="h"><a id="L604">604</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ((&amp;reftype($config) // &quot;&quot;) eq &quot;HASH&quot;)</td></tr>
+<tr><td class="h"><a id="L609">609</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/iu ? :</td></tr>
+<tr><td class="h"><a id="L668">668</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $$coord</td></tr>
+<tr><td class="h"><a id="L670">670</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless &amp;looks_like_number($$coord) and $$coord == $$coord</td></tr>
+<tr><td class="h"><a id="L674">674</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lat1 &gt; 90 or abs $lat2 &gt; 90</td></tr>
+<tr><td class="h"><a id="L676">676</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if abs $lon1 &gt; 180 or abs $lon2 &gt; 180</td></tr>
+<tr><td class="h"><a id="L681">681</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $unit =~ /\A[KNM]\z/u</td></tr>
+<tr><td class="h"><a id="L685">685</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $lat1 == $lat2 and $lon1 == $lon2</td></tr>
+<tr><td class="h"><a id="L688">688</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;N&#39; ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$unit eq &#39;K&#39; ? :</td></tr>
-<tr><td class="h"><a id="L660">660</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $a &gt; 1</td></tr>
+<tr><td class="h"><a id="L698">698</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $a &gt; 1</td></tr>
 </table>
 </body>
 </html>

@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">lib/Web/VWF/Display.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">90.4%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">90.1%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -73,77 +73,78 @@ https://pjcj.net
 <tr><td class="h"><a id="L469">469</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;_logger&quot;})</td></tr>
 <tr><td class="h"><a id="L476">476</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (my $config = &quot;Config::Abstraction&quot;-&gt;new(&quot;config_dirs&quot;, [$$self{&quot;config_dir&quot;}], &quot;config_files&quot;, [&quot;default&quot;, $$self{&quot;info&quot;}-&gt;domain_name], &quot;logger&quot;, $$self{&quot;logger&quot;}))</td></tr>
 <tr><td class="h"><a id="L482">482</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;_logger&quot;})</td></tr>
-<tr><td class="h"><a id="L493">493</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $lingua = $$self{&quot;_lingua&quot;})</td></tr>
-<tr><td class="h"><a id="L496">496</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (my $language = $lingua-&gt;language_code_alpha2)</td></tr>
-<tr><td class="h"><a id="L497">497</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $dialect = $lingua-&gt;sublanguage_code_alpha2)</td></tr>
-<tr><td class="h"><a id="L501">501</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$language/$browser_type&quot;</td></tr>
-<tr><td class="h"><a id="L502">502</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type/$language&quot;</td></tr>
-<tr><td class="h"><a id="L505">505</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type/default&quot;</td></tr>
-<tr><td class="h"><a id="L506">506</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/default/$browser_type&quot;</td></tr>
-<tr><td class="h"><a id="L507">507</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type&quot;</td></tr>
-<tr><td class="h"><a id="L519">519</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($prefix =~ m[\.\./]u)</td></tr>
-<tr><td class="h"><a id="L527">527</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $filename and defined $fh)</td></tr>
-<tr><td class="h"><a id="L535">535</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;log&quot;})</td></tr>
-<tr><td class="h"><a id="L555">555</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L561">561</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $key =~ /\A[a-zA-Z0-9_-]+\z/u</td></tr>
-<tr><td class="h"><a id="L564">564</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $value</td></tr>
-<tr><td class="h"><a id="L715">715</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $valid_types{$as}</td></tr>
-<tr><td class="h"><a id="L721">721</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $href and $href =~ m(\A/(?![/\\])[^\r\n]*\z)u</td></tr>
-<tr><td class="h"><a id="L729">729</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$as eq &#39;font&#39; ? :</td></tr>
-<tr><td class="h"><a id="L779">779</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $preloads = $$self{&quot;_preloads&quot;})</td></tr>
-<tr><td class="h"><a id="L785">785</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $$p{&quot;crossorigin&quot;}</td></tr>
-<tr><td class="h"><a id="L793">793</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $cookies = $$self{&quot;_cookies&quot;})</td></tr>
-<tr><td class="h"><a id="L795">795</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">exists $cookies-&gt;{$cookie} ? :</td></tr>
-<tr><td class="h"><a id="L796">796</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;info&#39;}-&gt;protocol eq &#39;https&#39; ? :</td></tr>
-<tr><td class="h"><a id="L804">804</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$params{&#39;Content-Type&#39;}) { }</td></tr>
-<tr><td class="h"><a id="L808">808</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($filename =~ /\.txt$/u) { }</td></tr>
-<tr><td class="h"><a id="L819">819</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined(my $retry_after = $$params{&quot;Retry-After&quot;}))</td></tr>
-<tr><td class="h"><a id="L820">820</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $retry_after =~ /\A\d+\z/u</td></tr>
-<tr><td class="h"><a id="L872">872</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;config&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L873">873</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">ref $security eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L875">875</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $extra eq &#39;HASH&#39;) { }</td></tr>
+<tr><td class="h"><a id="L496">496</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $lingua = $$self{&quot;_lingua&quot;})</td></tr>
+<tr><td class="h"><a id="L499">499</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (my $language = $lingua-&gt;language_code_alpha2)</td></tr>
+<tr><td class="h"><a id="L500">500</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $dialect = $lingua-&gt;sublanguage_code_alpha2)</td></tr>
+<tr><td class="h"><a id="L504">504</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$language/$browser_type&quot;</td></tr>
+<tr><td class="h"><a id="L505">505</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type/$language&quot;</td></tr>
+<tr><td class="h"><a id="L508">508</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type/default&quot;</td></tr>
+<tr><td class="h"><a id="L509">509</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/default/$browser_type&quot;</td></tr>
+<tr><td class="h"><a id="L510">510</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if -d &quot;$dir/$browser_type&quot;</td></tr>
+<tr><td class="h"><a id="L524">524</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($prefix =~ m(\.\.[/\\])u)</td></tr>
+<tr><td class="h"><a id="L531">531</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">m[^([A-Z0-9_.\-/\\: ~]+)$]iu ? :</td></tr>
+<tr><td class="h"><a id="L534">534</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $filename and defined $fh)</td></tr>
+<tr><td class="h"><a id="L542">542</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;log&quot;})</td></tr>
+<tr><td class="h"><a id="L562">562</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L568">568</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $key =~ /\A[a-zA-Z0-9_-]+\z/u</td></tr>
+<tr><td class="h"><a id="L571">571</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $value</td></tr>
+<tr><td class="h"><a id="L722">722</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $valid_types{$as}</td></tr>
+<tr><td class="h"><a id="L728">728</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $href and $href =~ m(\A/(?![/\\])[^\r\n]*\z)u</td></tr>
+<tr><td class="h"><a id="L736">736</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$as eq &#39;font&#39; ? :</td></tr>
+<tr><td class="h"><a id="L786">786</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $preloads = $$self{&quot;_preloads&quot;})</td></tr>
+<tr><td class="h"><a id="L792">792</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $$p{&quot;crossorigin&quot;}</td></tr>
+<tr><td class="h"><a id="L800">800</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $cookies = $$self{&quot;_cookies&quot;})</td></tr>
+<tr><td class="h"><a id="L802">802</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">exists $cookies-&gt;{$cookie} ? :</td></tr>
+<tr><td class="h"><a id="L803">803</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;info&#39;}-&gt;protocol eq &#39;https&#39; ? :</td></tr>
+<tr><td class="h"><a id="L811">811</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$params{&#39;Content-Type&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L815">815</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($filename =~ /\.txt$/u) { }</td></tr>
+<tr><td class="h"><a id="L826">826</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined(my $retry_after = $$params{&quot;Retry-After&quot;}))</td></tr>
+<tr><td class="h"><a id="L827">827</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $retry_after =~ /\A\d+\z/u</td></tr>
+<tr><td class="h"><a id="L879">879</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;config&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L880">880</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">ref $security eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L882">882</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (ref $extra eq &#39;HASH&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif (defined $extra) { }</td></tr>
-<tr><td class="h"><a id="L877">877</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($directive =~ /\A(?:script|style|img|frame|connect|font|media)-src\z/u)</td></tr>
-<tr><td class="h"><a id="L882">882</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $value eq &#39;ARRAY&#39; ? :</td></tr>
-<tr><td class="h"><a id="L885">885</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($source =~ /[^\x21-\x7e]|;/u)</td></tr>
-<tr><td class="h"><a id="L891">891</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($policy{$directive})</td></tr>
-<tr><td class="h"><a id="L896">896</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless grep {$_ eq $source;} @{$policy{$directive};}</td></tr>
-<tr><td class="h"><a id="L911">911</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $$self{&quot;logger&quot;}</td></tr>
-<tr><td class="h"><a id="L920">920</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L926">926</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($filename =~ /.+\.t(mpl|t)$/u) { }</td></tr>
+<tr><td class="h"><a id="L884">884</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($directive =~ /\A(?:script|style|img|frame|connect|font|media)-src\z/u)</td></tr>
+<tr><td class="h"><a id="L889">889</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $value eq &#39;ARRAY&#39; ? :</td></tr>
+<tr><td class="h"><a id="L892">892</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($source =~ /[^\x21-\x7e]|;/u)</td></tr>
+<tr><td class="h"><a id="L898">898</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($policy{$directive})</td></tr>
+<tr><td class="h"><a id="L903">903</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless grep {$_ eq $source;} @{$policy{$directive};}</td></tr>
+<tr><td class="h"><a id="L918">918</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $$self{&quot;logger&quot;}</td></tr>
+<tr><td class="h"><a id="L927">927</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L933">933</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($filename =~ /.+\.t(mpl|t)$/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($filename =~ /\.(html?|txt)$/u) { }</td></tr>
-<tr><td class="h"><a id="L965">965</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($template-&gt;process($filename, $vals, \$rc))</td></tr>
-<tr><td class="h"><a id="L966">966</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (my $err = $template-&gt;error)</td></tr>
-<tr><td class="h"><a id="L977">977</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless open $fin, &quot;&lt;&quot;, $filename</td></tr>
-<tr><td class="h"><a id="L990">990</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (not $filename =~ /.txt$/u and $rc =~ /\smailto:(.+?)&gt;/u and not $1 =~ /^&amp;/u and $$self{&quot;_logger&quot;})</td></tr>
-<tr><td class="h"><a id="L1001">1001</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $logger = $$self{&quot;_logger&quot;})</td></tr>
-<tr><td class="h"><a id="L1002">1002</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L1003">1003</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $ENV{&#39;REMOTE_ADDR&#39;}) { }</td></tr>
-<tr><td class="h"><a id="L1025">1025</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;is_search_engine) { }</td></tr>
+<tr><td class="h"><a id="L972">972</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($template-&gt;process($filename, $vals, \$rc))</td></tr>
+<tr><td class="h"><a id="L973">973</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (my $err = $template-&gt;error)</td></tr>
+<tr><td class="h"><a id="L984">984</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless open $fin, &quot;&lt;&quot;, $filename</td></tr>
+<tr><td class="h"><a id="L997">997</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (not $filename =~ /.txt$/u and $rc =~ /\smailto:(.+?)&gt;/u and not $1 =~ /^&amp;/u and $$self{&quot;_logger&quot;})</td></tr>
+<tr><td class="h"><a id="L1008">1008</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $logger = $$self{&quot;_logger&quot;})</td></tr>
+<tr><td class="h"><a id="L1009">1009</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L1010">1010</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $ENV{&#39;REMOTE_ADDR&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L1032">1032</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;is_search_engine) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($info-&gt;is_mobile) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($info-&gt;is_ai) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($info-&gt;is_robot) { }</td></tr>
-<tr><td class="h"><a id="L1037">1037</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $logger = $$self{&quot;_logger&quot;})</td></tr>
-<tr><td class="h"><a id="L1052">1052</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $purchases</td></tr>
-<tr><td class="h"><a id="L1056">1056</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if @parts % 2</td></tr>
-<tr><td class="h"><a id="L1061">1061</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">/\A\w+\z/a &amp;&amp; $cart{$_} =~ /\A\d+\z/a ? :</td></tr>
-<tr><td class="h"><a id="L1075">1075</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;_csrf_enabled</td></tr>
-<tr><td class="h"><a id="L1080">1080</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($$self{&quot;_csrf_token&quot;})</td></tr>
-<tr><td class="h"><a id="L1082">1082</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$self-&gt;_csrf_token_is_genuine($cookie) ? :</td></tr>
-<tr><td class="h"><a id="L1089">1089</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;_csrf_enabled</td></tr>
-<tr><td class="h"><a id="L1094">1094</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $submitted &amp;&amp; defined $cookie &amp;&amp; $submitted eq $cookie &amp;&amp; $self-&gt;_csrf_token_is_genuine($cookie) ? :</td></tr>
-<tr><td class="h"><a id="L1105">1105</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $recaptcha eq &#39;HASH&#39; &amp;&amp; $$recaptcha{&#39;enabled&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L1115">1115</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$recaptcha ? :</td></tr>
-<tr><td class="h"><a id="L1128">1128</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $recaptcha</td></tr>
-<tr><td class="h"><a id="L1130">1130</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $response and length $response</td></tr>
-<tr><td class="h"><a id="L1140">1140</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@)</td></tr>
-<tr><td class="h"><a id="L1141">1141</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $$self{&quot;logger&quot;}</td></tr>
-<tr><td class="h"><a id="L1144">1144</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$verified ? :</td></tr>
-<tr><td class="h"><a id="L1155">1155</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $signature and &amp;CORE::GLOBAL::time() - $time &lt;= $CSRF_LIFETIME</td></tr>
-<tr><td class="h"><a id="L1167">1167</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $page =~ /&lt;form\b/iu and $self-&gt;_csrf_enabled</td></tr>
-<tr><td class="h"><a id="L1180">1180</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $secret</td></tr>
-<tr><td class="h"><a id="L1182">1182</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $_csrf_fallback_secret)</td></tr>
-<tr><td class="h"><a id="L1186">1186</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;info&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L1044">1044</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $logger = $$self{&quot;_logger&quot;})</td></tr>
+<tr><td class="h"><a id="L1059">1059</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $purchases</td></tr>
+<tr><td class="h"><a id="L1063">1063</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if @parts % 2</td></tr>
+<tr><td class="h"><a id="L1068">1068</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">/\A\w+\z/a &amp;&amp; $cart{$_} =~ /\A\d+\z/a ? :</td></tr>
+<tr><td class="h"><a id="L1082">1082</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;_csrf_enabled</td></tr>
+<tr><td class="h"><a id="L1087">1087</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($$self{&quot;_csrf_token&quot;})</td></tr>
+<tr><td class="h"><a id="L1089">1089</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$self-&gt;_csrf_token_is_genuine($cookie) ? :</td></tr>
+<tr><td class="h"><a id="L1096">1096</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;_csrf_enabled</td></tr>
+<tr><td class="h"><a id="L1101">1101</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $submitted &amp;&amp; defined $cookie &amp;&amp; $submitted eq $cookie &amp;&amp; $self-&gt;_csrf_token_is_genuine($cookie) ? :</td></tr>
+<tr><td class="h"><a id="L1112">1112</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $recaptcha eq &#39;HASH&#39; &amp;&amp; $$recaptcha{&#39;enabled&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L1122">1122</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$recaptcha ? :</td></tr>
+<tr><td class="h"><a id="L1135">1135</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $recaptcha</td></tr>
+<tr><td class="h"><a id="L1137">1137</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $response and length $response</td></tr>
+<tr><td class="h"><a id="L1147">1147</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($@)</td></tr>
+<tr><td class="h"><a id="L1148">1148</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $$self{&quot;logger&quot;}</td></tr>
+<tr><td class="h"><a id="L1151">1151</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$verified ? :</td></tr>
+<tr><td class="h"><a id="L1162">1162</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $signature and &amp;CORE::GLOBAL::time() - $time &lt;= $CSRF_LIFETIME</td></tr>
+<tr><td class="h"><a id="L1174">1174</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $page =~ /&lt;form\b/iu and $self-&gt;_csrf_enabled</td></tr>
+<tr><td class="h"><a id="L1187">1187</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $secret</td></tr>
+<tr><td class="h"><a id="L1189">1189</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $_csrf_fallback_secret)</td></tr>
+<tr><td class="h"><a id="L1193">1193</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$$self{&#39;info&#39;} ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$$self{&#39;config&#39;}{&#39;config_path&#39;} ? :</td></tr>
 </table>
 </body>
