@@ -2355,7 +2355,9 @@ sub _site_setup
 	# with ->new() and given to every page under the last part of its name,
 	# lower-cased: Web::VWF::Data::index arrives at a page as index, and a
 	# site's own Bands::Data::bands as bands.
-	foreach my $database ($self->_data_modules($config)) {
+	my @data_modules = $self->_data_modules($config);
+	print STDERR 'DATA-DIAG: dir=', ($database_dir // 'undef'), ' exists=', (-d $database_dir ? 1 : 0), ' script_dir=', ($script_dir // 'undef'), ' modules=', join(',', map { $_->{'module'} } @data_modules), "\n" if($^O eq 'MSWin32' && $ENV{'AUTOMATED_TESTING'});	# TEMPORARY
+	foreach my $database (@data_modules) {
 		my $module = $database->{'module'};
 		my $handle;
 		eval {
@@ -2377,6 +2379,7 @@ sub _site_setup
 			# skipped rather than taking the site down: it is a setting now, so
 			# getting it wrong should not stop the pages that do not need it.
 			$logger->error("Can't load data module $module: $@");
+			print STDERR "DATA-DIAG: cannot load $module: $@\n" if($^O eq 'MSWin32' && $ENV{'AUTOMATED_TESTING'});	# TEMPORARY
 			next;
 		}
 
