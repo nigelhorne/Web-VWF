@@ -10,6 +10,11 @@ Revision history for Web-VWF
 	died ("The Locale::Object database was not in ...") when the site is on another
 	drive than Perl, as on the CI runners; the USR1 handler is only set where the
 	signal exists (it warned on every request).
+	- Windows: XML::Parser builds but cannot be loaded there, so XML::Simple's usual SAX
+	driver (XML::SAX::Expat) failed on every document, the site configuration was empty
+	and every page was a 404.  Web::VWF::Utils now checks that XML::Simple can read a
+	document, and if not it uses XML::Parser or else XML::SAX::PurePerl; CGI::IDS is
+	loaded first because it names XML::Parser itself when it loads.
 	- XML::LibXML is no longer required: Web::VWF::Allow reads the DShield feed with
 	XML::PP, which is pure Perl.  XML::LibXML 2.0213 would not link on Windows
 	(Alien::Libxml2: undefined reference to __imp_xml...), which stopped the
