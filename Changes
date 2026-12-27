@@ -1,6 +1,6 @@
 Revision history for Web-VWF
 
-0.006.1
+0.006.1	Sun Dec 27 09:07:15 AM EST 2026
 	[ Bug fixes ]
 	- Web::VWF::Display::http no longer dies under FastCGI with "Can't
 	binmode('STDOUT', ':utf8'): No such file or directory".  STDOUT is a tied

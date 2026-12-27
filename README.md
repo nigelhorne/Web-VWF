@@ -407,8 +407,8 @@ selector whose public key is published as `selector._domainkey.domain`.
 the email is sent unsigned.  Signing uses [Mail::DKIM](https://metacpan.org/pod/Mail%3A%3ADKIM), which is recommended
 rather than required: if it is not installed, or signing fails, the email is
 still sent, unsigned, with a warning.  This setting needs Log::Abstraction 0.44
-or later.  [Log::Abstraction](https://metacpan.org/pod/Log%3A%3AAbstraction) describes the other
-`logger` and `sendmail` settings.
+or later.  [Log::Abstraction](https://metacpan.org/pod/Log%3A%3AAbstraction) describes the other `logger` and `sendmail`
+settings.
 
 ### `Recaptcha`
 
@@ -424,10 +424,10 @@ Google reCAPTCHA, from [https://www.google.com/recaptcha/admin](https://www.goog
 enabled a client past the soft rate limit is shown a challenge instead of
 being refused.  When it is not, the hard limit refuses with a plain-text `429`.
 
-It also guards the forms: `Web::VWF::Display::index` (and any page that calls
-`captcha_valid`) refuses a request without a solved challenge, so the form's
-template must show the widget when `recaptcha_site_key` is set.  Pair it with
-`csrf_valid`, which checks the form came from this site.
+It also guards the forms: [Web::VWF::Display::index](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay%3A%3Aindex) (and any page that calls
+["captcha\_valid" in Web::VWF::Display](https://metacpan.org/pod/Web%3A%3AVWF%3A%3ADisplay#captcha_valid)) refuses a request without a solved challenge,
+so the form's template must show the widget when `recaptcha_site_key` is set.
+Pair it with `csrf_valid`, which checks that the form came from this site.
 
 ### `Security`
 
@@ -474,12 +474,14 @@ template must show the widget when `recaptcha_site_key` is set.  Pair it with
     An element holding one `allow_from` child for each address that may request the
     restricted pages, in addition to `allow_ips`:
 
-        <security>
-            <access_restricted_pages>
-                <allow_from>127.0.0.1</allow_from>
-                <allow_from>192.0.2.10</allow_from>
-            </access_restricted_pages>
-        </security>
+    ```
+    <security>
+        <access_restricted_pages>
+            <allow_from>127.0.0.1</allow_from>
+            <allow_from>192.0.2.10</allow_from>
+        </access_restricted_pages>
+    </security>
+    ```
 
     Unlike `allow_ips`, these addresses get no other exemption from the access
     control, so this is the setting for the person who reads the dashboard.
@@ -638,10 +640,10 @@ client's copy is current, the responses are:
 - `300` - no `page` was given; the pages are listed
 - `302` - a reCAPTCHA was solved; the client is sent back to the page
 - `400` - the page said that it does not know what to display
-- `403` - access was refused (including by the throttle in
-[Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow)), or the page failed
+- `403` - access was refused by [Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow), or the page failed
 - `404` - the page is unknown or could not be constructed
-- `429` - the client is over a rate limit, or the throttle of the page
+- `429` - the client is over a rate limit, or a throttle (that of
+[Web::VWF::Allow](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AAllow), or that of the page), with a `Retry-After`
 - `500` - a module that the page needs is not installed
 
 #### Api Specification
@@ -787,7 +789,29 @@ warning, returns false for the few harmless ones that are not worth logging
     { type => 'boolean' }
 ```
 
-## Send\_Error
+### \_Is\_Restricted\_Page
+
+Internal: a plain function.  True if the page name is one of the site's
+`restricted_pages`.  The name is cleaned as the dispatcher cleans it
+(fragment, backslashes and non-word characters removed) and compared without
+regard to case, so that `META_DATA` or `meta-data#x` cannot get past a check
+that the page loader would accept.
+
+#### Api Specification
+
+##### Input
+
+```perl
+    { type => 'string', optional => 1 }
+```
+
+##### Output
+
+```perl
+    { type => 'boolean' }
+```
+
+### Send\_Error
 
 Internal: a plain function.  Sends a short plain-text error response, and
 records the status in the request's [CGI::Info](https://metacpan.org/pod/CGI%3A%3AInfo).  Takes a hash or a hashref:
@@ -809,9 +833,9 @@ records the status in the request's [CGI::Info](https://metacpan.org/pod/CGI%3A%
     True once [FCGI::Buffer](https://metacpan.org/pod/FCGI%3A%3ABuffer) is capturing the output: it sends the `Status` line
     itself, so this does not.
 
-### Api Specification
+#### Api Specification
 
-#### Input
+##### Input
 
 ```perl
     {
@@ -822,7 +846,7 @@ records the status in the request's [CGI::Info](https://metacpan.org/pod/CGI%3A%
     }
 ```
 
-#### Output
+##### Output
 
 ```perl
     { type => 'integer', value => 1 }
@@ -1055,6 +1079,10 @@ is recommended and not required, because it cannot be installed on Windows.  It
 is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
 Error email sent by the logger's `sendmail` backend is DKIM-signed when
 `logger.sendmail.dkim` is set.
+- On Windows, `Web::VWF::Utils` works around Locale::Object::DB (it drops the
+drive letter) and XML::Simple (its SAX driver fails when XML::Parser cannot be
+loaded); see [Web::VWF::Utils](https://metacpan.org/pod/Web%3A%3AVWF%3A%3AUtils).  CGI::Info ignores an environment variable such as
+`SCRIPT_FILENAME` that holds a `~`, as a Windows short path (`RUNNER~1`) does.
 
 ## See Also
 
