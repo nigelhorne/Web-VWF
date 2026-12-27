@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 BEGIN {
 	# Sanitize environment variables
@@ -200,7 +200,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 SYNOPSIS
 

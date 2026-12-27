@@ -45,11 +45,11 @@ Neither does anything on other platforms.
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =cut
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 use v5.20;
 use strict;

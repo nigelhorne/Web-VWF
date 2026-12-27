@@ -12,7 +12,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 use Carp;
 use Error;
 use List::Util qw(first);
@@ -375,7 +375,7 @@ Web::VWF::Allow - The last access check a request must pass
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 SYNOPSIS
 

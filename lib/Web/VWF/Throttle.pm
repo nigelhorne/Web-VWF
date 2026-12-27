@@ -28,7 +28,7 @@ use File::Spec;
 use Params::Get;
 use Readonly;
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 # What a site gets when its configuration has no throttle settings
 Readonly::Scalar our $DEFAULT_MAX_ITEMS => 30;
@@ -42,7 +42,7 @@ Web::VWF::Throttle - persistent request throttling that works on Windows too
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 SYNOPSIS
 

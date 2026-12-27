@@ -9,7 +9,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 use parent 'Web::VWF::Display';
 
@@ -424,7 +424,7 @@ Web::VWF::Display::meta_data - The status page: the server and its traffic
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 SYNOPSIS
 

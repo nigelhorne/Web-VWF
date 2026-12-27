@@ -1,5 +1,12 @@
 Revision history for Web-VWF
 
+0.006.2
+	[ Other ]
+	- Web::VWF::Plugin::JSON is excluded from the PAUSE index (no_index).  The
+	0.006.0 and 0.006.1 uploads were not indexed ("Database error occurred
+	during index update"), and that package is the only one they added.  It is
+	an internal helper that nothing outside Web::VWF::Display loads by name.
+
 0.006.1	Sun Dec 27 09:07:15 AM EST 2026
 	[ Bug fixes ]
 	- Web::VWF::Display::http no longer dies under FastCGI with "Can't

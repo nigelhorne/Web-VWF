@@ -20,7 +20,7 @@ use Template::Plugin;
 
 our @ISA = ('Template::Plugin');
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 =encoding utf8
 
@@ -30,7 +30,7 @@ Web::VWF::Plugin::JSON - Encode and decode JSON in a Template Toolkit template
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 SYNOPSIS
 

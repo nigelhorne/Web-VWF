@@ -16,7 +16,7 @@ use Params::Get;
 use Params::Validate::Strict;
 use Readonly;
 
-use version; our $VERSION = version->declare('0.006.1');
+use version; our $VERSION = version->declare('0.006.2');
 
 # Used when the configuration file has no blacklist_countries entry
 Readonly my @DEFAULT_COUNTRIES => qw(
@@ -34,7 +34,7 @@ Web::VWF::Blacklist - Country-based access control for VWF pages
 
 =head1 VERSION
 
-Version 0.006.1
+Version 0.006.2
 
 =head1 DESCRIPTION
 

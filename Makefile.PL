@@ -86,6 +86,7 @@ WriteMakefile(
 		'System::Info' => 0,
 		'Template' => 0,		# The rendering engine behind the .tmpl files
 		'Template::Filters' => 0,
+		'Template::Plugin' => 0,
 		'Template::Plugin::EnvHash' => 0,	# For templates that USE it
 		'Template::Plugin::Math' => 0,
 		'Text::xSV::Slurp' => 0,
@@ -122,7 +123,7 @@ WriteMakefile(
 		# ours for PAUSE to index.
 		no_index => {
 			directory => ['example'],	# MakeMaker adds t and inc itself
-			package => ['Data::Throttler::Backend::VWF'],
+			package => ['Data::Throttler::Backend::VWF', 'Web::VWF::Plugin::JSON'],
 		},
 		prereqs => {
 			test => {
@@ -137,15 +138,13 @@ WriteMakefile(
 					'Test::Which' => 0,
 					'YAML::XS' => 0,
 				},
-			},
-			develop => {
+			}, develop => {
 				requires => {
 					'Test::Pod' => '1.22',
 					'Test::Pod::Coverage' => '1.08',	# What t/pod-coverage.t asks for
 					'Pod::Coverage' => '0.18',
 				},
-			},
-			runtime => {
+			}, runtime => {
 				recommends => {
 					# Web::VWF::Mail signs with DKIM when a site configures a key,
 					# and sends unsigned without Mail::DKIM, so a site that does
