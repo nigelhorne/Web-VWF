@@ -1623,7 +1623,7 @@ Approximate LCSAJ segments: 373<br>
 					<ul>
 				<li><b>COND_INV_1230_3: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
 </li></ul></details>
-<span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one). Mutation survived. Add targeted tests to validate this branch."> 1231: 				$ENV{&#39;HTTP_ACCEPT_LANGUAGE&#39;} = lc($lang);
+<span class="survived-3 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch. Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one)."> 1231: 				$ENV{&#39;HTTP_ACCEPT_LANGUAGE&#39;} = lc($lang);
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 4, Killed: 0, Survived: 4)</summary>
@@ -2303,7 +2303,7 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </span><span class=""> 1771: 		# framework reads from the log it writes.
 </span><span class=""> 1772: 		print $display-&gt;as_string({
 </span><span class=""> 1773: 			cachedir =&gt; $cachedir,
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1774: 			config =&gt; $config,
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1774: 			config =&gt; $config,
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2375,7 +2375,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1816: }
 </span><span class=""> 1817: 
 </span><span class=""> 1818: # Purpose: answer a client that is over a rate limit.  Over the soft limit it is
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1819: # shown the CAPTCHA, if reCAPTCHA is enabled.  Over the hard limit it is sent a
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1819: # shown the CAPTCHA, if reCAPTCHA is enabled.  Over the hard limit it is sent a
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2474,7 +2474,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1888: {
 </span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">1889 → 1907 → 1916</span></span> 1889: 	$logger-&gt;info(&#39;Called with no page to display&#39;) if($logger);
 </span><span class=""> 1890: 	return unless($info);
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 1891: 
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 1891: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -2534,7 +2534,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1927: 	}
 </span><span class=""> 1928: }
 </span><span class=""> 1929: 
-</span><span class=""> 1930: =head1 _is_restricted_page
+</span><span class=""> 1930: =head2 _is_restricted_page
 </span><span class=""> 1931: 
 </span><span class=""> 1932: Internal: a plain function.  True if the page name is one of the site&#39;s
 </span><span class=""> 1933: C&lt;restricted_pages&gt;.  The name is cleaned as the dispatcher cleans it
@@ -2542,13 +2542,13 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1935: regard to case, so that C&lt;META_DATA&gt; or C&lt;meta-data#x&gt; cannot get past a check
 </span><span class=""> 1936: that the page loader would accept.
 </span><span class=""> 1937: 
-</span><span class=""> 1938: =head2 API SPECIFICATION
+</span><span class=""> 1938: =head3 API SPECIFICATION
 </span><span class=""> 1939: 
-</span><span class=""> 1940: =head3 INPUT
+</span><span class=""> 1940: =head4 INPUT
 </span><span class=""> 1941: 
 </span><span class=""> 1942: 	{ type =&gt; &#39;string&#39;, optional =&gt; 1 }
 </span><span class=""> 1943: 
-</span><span class=""> 1944: =head3 OUTPUT
+</span><span class=""> 1944: =head4 OUTPUT
 </span><span class=""> 1945: 
 </span><span class=""> 1946: 	{ type =&gt; &#39;boolean&#39; }
 </span><span class=""> 1947: 
@@ -2587,7 +2587,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 <span class=""> 1959: 	return (grep { $_ eq lc($page) } @restricted_pages) ? 1 : 0;
 </span><span class=""> 1960: }
 </span><span class=""> 1961: 
-</span><span class=""> 1962: =head1 send_error
+</span><span class=""> 1962: =head2 send_error
 </span><span class=""> 1963: 
 </span><span class=""> 1964: Internal: a plain function.  Sends a short plain-text error response, and
 </span><span class=""> 1965: records the status in the request&#39;s L&lt;CGI::Info&gt;.  Takes a hash or a hashref:
@@ -2613,9 +2613,9 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1985: 
 </span><span class=""> 1986: =back
 </span><span class=""> 1987: 
-</span><span class=""> 1988: =head2 API SPECIFICATION
+</span><span class=""> 1988: =head3 API SPECIFICATION
 </span><span class=""> 1989: 
-</span><span class=""> 1990: =head3 INPUT
+</span><span class=""> 1990: =head4 INPUT
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 1991: 
 </span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 1992: 	{
 </span><span class=""> 1993: 		status =&gt; { type =&gt; &#39;integer&#39;, min =&gt; 100, max =&gt; 599 },
@@ -2624,7 +2624,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 1996: 		buffered =&gt; { type =&gt; &#39;boolean&#39;, optional =&gt; 1 },
 </span><span class=""> 1997: 	}
 </span><span class=""> 1998: 
-</span><span class=""> 1999: =head3 OUTPUT
+</span><span class=""> 1999: =head4 OUTPUT
 </span><span class=""> 2000: 
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 2001: 	{ type =&gt; &#39;integer&#39;, value =&gt; 1 }
 </span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""> 2002: 
@@ -2951,7 +2951,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2323: 	return if($self-&gt;{site_ready});
 </span><span class=""> 2324: 	# The configuration, the database directory, the
 </span><span class=""> 2325: 	# data handles and these lists last for the life of the process, not for one
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2326: 	# request.
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2326: 	# request.
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3075,7 +3075,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 				<li><b>COND_INV_2379_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
 </li></ul></details>
 <span class=""> 2380: 			next;
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2381: 		}
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2381: 		}
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3098,7 +3098,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 								</div>
 							</li></ul></details>
 <span class=""> 2382: 
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2383: 		my $name = $database-&gt;{&#39;name&#39;};
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2383: 		my $name = $database-&gt;{&#39;name&#39;};
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3140,7 +3140,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2395: # so that the handle reads its own file.  Every handle this module makes needs it.
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."> 2396: sub _discard_config_rows
 </span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class=""> 2397: {
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2398: 	my $handle = shift;
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2398: 	my $handle = shift;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3174,7 +3174,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 <span class=""> 2402: }
 </span><span class=""> 2403: 
 </span><span class=""> 2404: # Give the current logger to every data handle.  This runs before each request,
-</span><span class="survived-3 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one). Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2405: # since command-line mode replaces the logger; the handles themselves are made
+</span><span class="survived-3 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths. Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one)."> 2405: # since command-line mode replaces the logger; the handles themselves are made
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 5, Killed: 0, Survived: 5)</summary>
@@ -3299,7 +3299,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths."> 2443: 		$logger-&gt;warn(&quot;Can&#39;t parse duration &#39;$duration&#39;, using 60 seconds&quot;) if($logger);
+<span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values."> 2443: 		$logger-&gt;warn(&quot;Can&#39;t parse duration &#39;$duration&#39;, using 60 seconds&quot;) if($logger);
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -3922,33 +3922,38 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class=""> 2973: Error email sent by the logger&#39;s C&lt;sendmail&gt; backend is DKIM-signed when
 </span><span class=""> 2974: C&lt;logger.sendmail.dkim&gt; is set.
 </span><span class=""> 2975: 
-</span><span class=""> 2976: =back
-</span><span class=""> 2977: 
-</span><span class=""> 2978: =head1 SEE ALSO
-</span><span class=""> 2979: 
-</span><span class=""> 2980: =over 4
-</span><span class=""> 2981: 
-</span><span class=""> 2982: =item * L&lt;Configure an Object at Runtime|Object::Configure&gt;
-</span><span class=""> 2983: 
-</span><span class=""> 2984: =item * L&lt;Test Dashboard|https://nigelhorne.github.io/Web-VWF/coverage/&gt;
-</span><span class=""> 2985: 
-</span><span class=""> 2986: =back
-</span><span class=""> 2987: 
-</span><span class=""> 2988: =head1 AUTHOR
-</span><span class=""> 2989: 
-</span><span class=""> 2990: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
-</span><span class=""> 2991: 
-</span><span class=""> 2992: =head1 LICENCE AND COPYRIGHT
-</span><span class=""> 2993: 
-</span><span class=""> 2994: Copyright 2026 Nigel Horne.
-</span><span class=""> 2995: 
-</span><span class=""> 2996: Usage is subject to the GPL2 licence terms.
-</span><span class=""> 2997: If you use it,
-</span><span class=""> 2998: please let me know.
-</span><span class=""> 2999: 
-</span><span class=""> 3000: =cut
-</span><span class=""> 3001: 
-</span><span class=""> 3002: 1;
+</span><span class=""> 2976: =item * On Windows, C&lt;Web::VWF::Utils&gt; works around Locale::Object::DB (it drops the
+</span><span class=""> 2977: drive letter) and XML::Simple (its SAX driver fails when XML::Parser cannot be
+</span><span class=""> 2978: loaded); see L&lt;Web::VWF::Utils&gt;.  CGI::Info ignores an environment variable such as
+</span><span class=""> 2979: C&lt;SCRIPT_FILENAME&gt; that holds a C&lt;~&gt;, as a Windows short path (C&lt;RUNNER~1&gt;) does.
+</span><span class=""> 2980: 
+</span><span class=""> 2981: =back
+</span><span class=""> 2982: 
+</span><span class=""> 2983: =head1 SEE ALSO
+</span><span class=""> 2984: 
+</span><span class=""> 2985: =over 4
+</span><span class=""> 2986: 
+</span><span class=""> 2987: =item * L&lt;Configure an Object at Runtime|Object::Configure&gt;
+</span><span class=""> 2988: 
+</span><span class=""> 2989: =item * L&lt;Test Dashboard|https://nigelhorne.github.io/Web-VWF/coverage/&gt;
+</span><span class=""> 2990: 
+</span><span class=""> 2991: =back
+</span><span class=""> 2992: 
+</span><span class=""> 2993: =head1 AUTHOR
+</span><span class=""> 2994: 
+</span><span class=""> 2995: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class=""> 2996: 
+</span><span class=""> 2997: =head1 LICENCE AND COPYRIGHT
+</span><span class=""> 2998: 
+</span><span class=""> 2999: Copyright 2026 Nigel Horne.
+</span><span class=""> 3000: 
+</span><span class=""> 3001: Usage is subject to the GPL2 licence terms.
+</span><span class=""> 3002: If you use it,
+</span><span class=""> 3003: please let me know.
+</span><span class=""> 3004: 
+</span><span class=""> 3005: =cut
+</span><span class=""> 3006: 
+</span><span class=""> 3007: 1;
 </span></pre>
 
 <script>
