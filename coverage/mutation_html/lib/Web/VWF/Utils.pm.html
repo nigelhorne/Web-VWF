@@ -386,7 +386,7 @@ Approximate LCSAJ segments: 143<br>
 </span><span class="">   45: 
 </span><span class="">   46: =head1 VERSION
 </span><span class="">   47: 
-</span><span class="">   48: Version 0.006.0
+</span><span class="">   48: Version 0.006.1
 </span><span class="">   49: 
 </span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">   50: =cut
 </span>
@@ -396,7 +396,7 @@ Approximate LCSAJ segments: 143<br>
 				<li><b>COND_INV_50_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
 </li></ul></details>
 <span class="">   51: 
-</span><span class="">   52: use version; our $VERSION = version-&gt;declare(&#39;0.006.0&#39;);
+</span><span class="">   52: use version; our $VERSION = version-&gt;declare(&#39;0.006.1&#39;);
 </span><span class="">   53: 
 </span><span class="">   54: use v5.20;
 </span><span class="">   55: use strict;
@@ -744,7 +744,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  352: }
 </span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  353: 
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  354: sub _get_fallback_driver($cache_type) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  355: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;File&#39; : &#39;Memory&#39;;
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  355: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;File&#39; : &#39;Memory&#39;;
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -1035,7 +1035,7 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  622: name contains C&lt;secret&gt;, C&lt;password&gt;, C&lt;passwd&gt;, C&lt;key&gt;, C&lt;token&gt;,
 </span><span class="">  623: C&lt;credential&gt;, C&lt;cookie&gt; or C&lt;authorization&gt; is replaced by C&lt;[REDACTED]&gt;, at any depth.  The original is not
 </span><span class="">  624: changed.  Debug logs get pasted into bug reports, and the configuration holds
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  625: the CSRF secret, the reCAPTCHA secret and the DKIM key path.
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  625: the CSRF secret, the reCAPTCHA secret and the DKIM key path.
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 5, Killed: 3, Survived: 2)</summary>
