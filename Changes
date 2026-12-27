@@ -1,5 +1,13 @@
 Revision history for Web-VWF
 
+0.006.1
+	[ Bug fixes ]
+	- Web::VWF::Display::http no longer dies under FastCGI with "Can't
+	binmode('STDOUT', ':utf8'): No such file or directory".  STDOUT is a tied
+	handle there, binmode on it fails, and autodie turned the failure into an
+	exception, so every HTML page was an empty response (0.006.0).  The failure
+	is now ignored.
+
 0.006.0	Sat Dec 26 08:57:13 PM EST 2026
 	[ Incompatible changes ]
 	- restricted_pages (default meta_data): only the addresses in allow_ips may

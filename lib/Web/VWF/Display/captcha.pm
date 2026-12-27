@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.0');
+use version; our $VERSION = version->declare('0.006.1');
 use parent 'Web::VWF::Display';
 
 sub html {
@@ -58,7 +58,7 @@ Web::VWF::Display::captcha - The page that asks a client to prove it is a person
 
 =head1 VERSION
 
-Version 0.006.0
+Version 0.006.1
 
 =head1 SYNOPSIS
 

@@ -8,7 +8,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.0');
+use version; our $VERSION = version->declare('0.006.1');
 
 use Carp;
 use Web::VWF::Display;
@@ -151,7 +151,7 @@ Web::VWF::Display::index - The home page, with its contact form
 
 =head1 VERSION
 
-Version 0.006.0
+Version 0.006.1
 
 =head1 SYNOPSIS
 

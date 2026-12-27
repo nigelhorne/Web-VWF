@@ -23,7 +23,7 @@ use autodie qw(open);
 use Carp;
 use Readonly;
 
-use version; our $VERSION = version->declare('0.006.0');
+use version; our $VERSION = version->declare('0.006.1');
 
 Readonly::Scalar my $DEFAULT_SENDMAIL => '/usr/sbin/sendmail';
 
@@ -39,7 +39,7 @@ Web::VWF::Mail - send mail through sendmail(1), DKIM signed when configured
 
 =head1 VERSION
 
-Version 0.006.0
+Version 0.006.1
 
 =head1 SYNOPSIS
 
