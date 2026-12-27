@@ -1927,7 +1927,7 @@ sub choose
 	}
 }
 
-=head1 _is_restricted_page
+=head2 _is_restricted_page
 
 Internal: a plain function.  True if the page name is one of the site's
 C<restricted_pages>.  The name is cleaned as the dispatcher cleans it
@@ -1935,13 +1935,13 @@ C<restricted_pages>.  The name is cleaned as the dispatcher cleans it
 regard to case, so that C<META_DATA> or C<meta-data#x> cannot get past a check
 that the page loader would accept.
 
-=head2 API SPECIFICATION
+=head3 API SPECIFICATION
 
-=head3 INPUT
+=head4 INPUT
 
 	{ type => 'string', optional => 1 }
 
-=head3 OUTPUT
+=head4 OUTPUT
 
 	{ type => 'boolean' }
 
@@ -1959,7 +1959,7 @@ sub _is_restricted_page
 	return (grep { $_ eq lc($page) } @restricted_pages) ? 1 : 0;
 }
 
-=head1 send_error
+=head2 send_error
 
 Internal: a plain function.  Sends a short plain-text error response, and
 records the status in the request's L<CGI::Info>.  Takes a hash or a hashref:
@@ -1985,9 +1985,9 @@ itself, so this does not.
 
 =back
 
-=head2 API SPECIFICATION
+=head3 API SPECIFICATION
 
-=head3 INPUT
+=head4 INPUT
 
 	{
 		status => { type => 'integer', min => 100, max => 599 },
@@ -1996,7 +1996,7 @@ itself, so this does not.
 		buffered => { type => 'boolean', optional => 1 },
 	}
 
-=head3 OUTPUT
+=head4 OUTPUT
 
 	{ type => 'integer', value => 1 }
 
@@ -2972,6 +2972,11 @@ is recommended and not required, because it cannot be installed on Windows.  It
 is loaded when it is installed, except on Windows.  Without it, nothing is mailed.
 Error email sent by the logger's C<sendmail> backend is DKIM-signed when
 C<logger.sendmail.dkim> is set.
+
+=item * On Windows, C<Web::VWF::Utils> works around Locale::Object::DB (it drops the
+drive letter) and XML::Simple (its SAX driver fails when XML::Parser cannot be
+loaded); see L<Web::VWF::Utils>.  CGI::Info ignores an environment variable such as
+C<SCRIPT_FILENAME> that holds a C<~>, as a Windows short path (C<RUNNER~1>) does.
 
 =back
 

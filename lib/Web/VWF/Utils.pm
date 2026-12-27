@@ -21,6 +21,28 @@ Provides cross-driver cache initialization and Haversine formula implementation.
 	my $cache = create_memory_cache(config => $config, logger => $logger, namespace => 'example');
 	my $miles = distance(51.5, -0.1, 48.9, 2.4, 'M');
 
+=head1 WINDOWS
+
+Loading this module on Windows works around two faults in other modules, so that a
+site is served there at all.
+
+=over 4
+
+=item * L<Locale::Object::DB> drops the drive letter from the path of its
+database, so it dies when Perl and the site are on different drives.  It is loaded
+here with the letter kept.
+
+=item * L<XML::Simple> cannot read a document when its SAX driver is
+L<XML::SAX::Expat> and L<XML::Parser> will not load, as on the GitHub runners;
+L<Config::Abstraction> then skips the configuration file and every page is a 404.
+If a small document will not parse, the module falls back to L<XML::Parser>, then
+to L<XML::SAX::PurePerl>.  L<CGI::IDS> is loaded first because it sets the
+preferred parser to L<XML::Parser> itself when it loads.
+
+=back
+
+Neither does anything on other platforms.
+
 =head1 VERSION
 
 Version 0.006.0
@@ -33,6 +55,7 @@ use v5.20;
 use strict;
 use warnings;
 use autodie qw(:all);
+use Carp qw(carp);
 use feature qw(signatures);
 no warnings qw(experimental::signatures);
 
@@ -66,7 +89,7 @@ BEGIN {
 			1;
 		};
 		# Not fatal: a site that does not need the country names works without it
-		warn("Could not preload Locale::Object::DB: $@") unless($loaded);
+		carp("Could not preload Locale::Object::DB: $@") unless($loaded);
 	}
 }
 # On the Windows CI runners XML::Simple, through the SAX parser XML::SAX::Expat, dies
@@ -92,7 +115,7 @@ BEGIN {
 				last if($probe->());
 				undef $XML::Simple::PREFERRED_PARSER;
 			}
-			warn("XML::Simple cannot parse XML: $@") unless(defined($XML::Simple::PREFERRED_PARSER));
+			carp("XML::Simple cannot parse XML: $@") unless(defined($XML::Simple::PREFERRED_PARSER));
 		}
 	}
 }

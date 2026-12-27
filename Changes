@@ -2,23 +2,6 @@ Revision history for Web-VWF
 
 0.006.0
 	[ Incompatible changes ]
-	- Windows: Display::get_template_path gave File::pfopen a string joined with
-	colons, which cuts C:\dir at the drive letter, and refused a path with a
-	backslash or ~ in it, so no template was ever found; it now passes a list.
-	- Windows: Web::VWF::Utils loads Locale::Object::DB with the drive letter kept,
-	because that module drops the drive letter from the path of its database and
-	died ("The Locale::Object database was not in ...") when the site is on another
-	drive than Perl, as on the CI runners; the USR1 handler is only set where the
-	signal exists (it warned on every request).
-	- Windows: XML::Parser builds but cannot be loaded there, so XML::Simple's usual SAX
-	driver (XML::SAX::Expat) failed on every document, the site configuration was empty
-	and every page was a 404.  Web::VWF::Utils now checks that XML::Simple can read a
-	document, and if not it uses XML::Parser or else XML::SAX::PurePerl; CGI::IDS is
-	loaded first because it names XML::Parser itself when it loads.
-	- XML::LibXML is no longer required: Web::VWF::Allow reads the DShield feed with
-	XML::PP, which is pure Perl.  XML::LibXML 2.0213 would not link on Windows
-	(Alien::Libxml2: undefined reference to __imp_xml...), which stopped the
-	Windows jobs in CI during the dependency step.
 	- restricted_pages (default meta_data): only the addresses in allow_ips may
 	request those pages, and the 300 listing leaves them out for anyone else.
 	A site that shows its dashboard to other addresses must add them to
@@ -46,11 +29,28 @@ Revision history for Web-VWF
 	it, which an exception turns into an empty 200 and no access log line.  CI
 	restored 0.52 from its cache, which satisfied the old requirement, so
 	t/example-site.t failed on every Linux and macOS job.
+	[ Other ]
+	- Windows: Display::get_template_path gave File::pfopen a string joined with
+	colons, which cuts C:\dir at the drive letter, and refused a path with a
+	backslash or ~ in it, so no template was ever found; it now passes a list.
+	- Windows: Web::VWF::Utils loads Locale::Object::DB with the drive letter kept,
+	because that module drops the drive letter from the path of its database and
+	died ("The Locale::Object database was not in ...") when the site is on another
+	drive than Perl, as on the CI runners; the USR1 handler is only set where the
+	signal exists (it warned on every request).
+	- Windows: XML::Parser builds but cannot be loaded there, so XML::Simple's usual SAX
+	driver (XML::SAX::Expat) failed on every document, the site configuration was empty
+	and every page was a 404.  Web::VWF::Utils now checks that XML::Simple can read a
+	document, and if not it uses XML::Parser or else XML::SAX::PurePerl; CGI::IDS is
+	loaded first because it names XML::Parser itself when it loads.
+	- XML::LibXML is no longer required: Web::VWF::Allow reads the DShield feed with
+	XML::PP, which is pure Perl.  XML::LibXML 2.0213 would not link on Windows
+	(Alien::Libxml2: undefined reference to __imp_xml...), which stopped the
+	Windows jobs in CI during the dependency step.
 	- Template::Plugin::JSON is no longer required: Web::VWF::Plugin::JSON, in this
 	distribution, does the same without Moose, and a template's [% USE JSON %] is
 	unchanged.  Moose failed to configure on Windows, which stopped every Windows
 	job in CI in the dependency step, before any test ran.
-	[ Other ]
 	- Web::VWF::Allow logs a request that CGI::IDS scored but did not refuse as
 	information, "IDS noticed but allowed", and no longer as a warning saying it was
 	blocked, which e-mailed the administrator for requests that were served.

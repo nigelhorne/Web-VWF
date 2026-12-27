@@ -319,7 +319,7 @@ sub _dshield_list {
 		} elsif($logger) {
 			$logger->warn("Couldn't download $url");
 		} else {
-			warn "Couldn't download $url\n";
+			carp("Couldn't download $url");
 		}
 	};
 

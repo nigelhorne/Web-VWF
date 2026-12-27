@@ -43,6 +43,7 @@ requires 'LWP::Protocol::https';   # For the https URLs of reCAPTCHA and DShield
 requires 'LWP::Simple::WithCache';   # Allow.pm, the DShield feed
 requires 'LWP::UserAgent';
 requires 'List::Util', '1.26';   # For sum0()
+requires 'Locale::Object';   # Utils.pm loads Locale::Object::DB itself on Windows (CGI::Lingua needs it anyway)
 requires 'Log::Abstraction', '0.44';   # 0.44 for logger.sendmail.dkim
 requires 'Log::WarnDie', '0.09';
 requires 'Math::Trig';
@@ -77,6 +78,8 @@ requires 'version', '0.77';
 recommends 'CGI::Alert';
 recommends 'Filesys::Df';
 recommends 'Mail::DKIM';
+recommends 'XML::SAX';
+recommends 'XML::Simple';
 
 on 'configure' => sub {
 	requires 'ExtUtils::MakeMaker', '6.64';   # Minimum version for TEST_REQUIRES

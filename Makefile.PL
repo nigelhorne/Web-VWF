@@ -65,6 +65,7 @@ WriteMakefile(
 		'IPC::System::Simple' => 0,	# For `use autodie qw(:all)`
 		'JSON::MaybeXS' => 0,
 		'List::Util' => '1.26',		# For sum0()
+		'Locale::Object' => 0,		# Utils.pm loads Locale::Object::DB itself on Windows (CGI::Lingua needs it anyway)
 		'Log::Abstraction' => 0.44,	# 0.44 for logger.sendmail.dkim
 		'Log::WarnDie' => 0.09,
 		'LWP::Protocol::https' => 0,	# For the https URLs of reCAPTCHA and DShield
@@ -149,6 +150,11 @@ WriteMakefile(
 					# and sends unsigned without Mail::DKIM, so a site that does
 					# not sign does not have to install it.
 					'Mail::DKIM' => 0,
+					# On Windows Utils.pm checks that XML::Simple can read a document and falls
+					# back to XML::SAX::PurePerl when it cannot.  Both come with Config::Abstraction
+					# and XML::SAX where they are wanted, so they are not prerequisites.
+					'XML::Simple' => 0,
+					'XML::SAX' => 0,
 					# CGI::Alert mails the administrator when a request dies or warns.  It
 					# refuses to install on Windows ("OS unsupported" from its Build.PL and
 					# Makefile.PL), so it cannot be a prerequisite: cpanm --installdeps would

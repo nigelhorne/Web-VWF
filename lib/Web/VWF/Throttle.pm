@@ -229,7 +229,11 @@ Returns: the throttler's data, with its bucket chain restored.
 
 =cut
 
+# Deliberately outside the Web::VWF:: namespace: Data::Throttler looks its backends up
+# as Data::Throttler::Backend::<name>.  Makefile.PL's no_index keeps it out of PAUSE.
 package Data::Throttler::Backend::VWF;
+
+use Carp qw(croak);
 
 use base 'Data::Throttler::Backend::YAML';
 
@@ -382,9 +386,9 @@ sub save
 
 	# Rewrite in place through the handle that owns the lock, rather than
 	# opening a second one: that is the whole point of this module
-	seek($fh, 0, 0) or die "Can't rewind $self->{'db_file'}: $!";
-	truncate($fh, 0) or die "Can't truncate $self->{'db_file'}: $!";
-	print {$fh} YAML::Dump($data) or die "Can't write $self->{'db_file'}: $!";
+	seek($fh, 0, 0) or croak "Can't rewind $self->{'db_file'}: $!";
+	truncate($fh, 0) or croak "Can't truncate $self->{'db_file'}: $!";
+	print {$fh} YAML::Dump($data) or croak "Can't write $self->{'db_file'}: $!";
 
 	return 1;
 }
