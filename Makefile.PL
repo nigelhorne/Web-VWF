@@ -48,6 +48,7 @@ WriteMakefile(
 		'Digest::MD5' => 0,
 		'Digest::SHA' => 0,
 		'Error' => 0,
+		'Error::Simple' => 0,
 		'Exporter' => 0,
 		'Fcntl' => 0,
 		'FCGI' => 0,

@@ -24,6 +24,7 @@ requires 'DateTime';   # Allow.pm, for the DShield feed date
 requires 'Digest::MD5';
 requires 'Digest::SHA';
 requires 'Error';
+requires 'Error::Simple';
 requires 'Exporter';
 requires 'FCGI';
 requires 'FCGI::Buffer';
