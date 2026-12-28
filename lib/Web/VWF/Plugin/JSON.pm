@@ -58,6 +58,32 @@ Called by Template Toolkit for C<USE JSON>.  It also defines a C<json> virtual
 method for hashes, lists and scalars, which is the same as calling C<json> with
 that value.
 
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		context => { type => 'object', can => 'define_vmethod' },
+		options => { type => 'hashref', optional => 1 },	# JSON::PP method name => value
+	}
+
+=head4 OUTPUT
+
+	{ type => 'object', isa => 'Web::VWF::Plugin::JSON' }
+
+=head3 SIDE EFFECTS
+
+Defines C<json> on the context for C<hash>, C<list> and C<scalar>.  Any
+argument after the options, and an options argument that is not a hash
+reference, is ignored; so is an option the encoder has no method for.
+
+=head3 FORMAL SPECIFICATION
+
+	New
+	  ctx? : CONTEXT ; opts? : NAME ⇸ VALUE
+	  ───────────
+	  vmethods'(hash) ∋ json ∧ vmethods'(list) ∋ json ∧ vmethods'(scalar) ∋ json
+
 =cut
 
 sub new
@@ -95,6 +121,27 @@ sub new
 
 The JSON text for C<value>.
 
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{ value => { type => 'any' } }
+
+=head4 OUTPUT
+
+	{ type => 'string' }
+
+=head3 SIDE EFFECTS
+
+None.  C<undef> is C<null>, and a value that is not a reference is encoded too.
+
+=head3 FORMAL SPECIFICATION
+
+	Json
+	  ΞPlugin ; v? : VALUE ; r! : STRING
+	  ───────────
+	  decode(r!) = v?
+
 =cut
 
 sub json
@@ -110,6 +157,27 @@ sub json
 
 The Perl data that the JSON text C<text> stands for.  It dies if the text is not
 JSON.
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{ text => { type => 'string' } }
+
+=head4 OUTPUT
+
+	{ type => 'any' }	# the data structure or value
+
+=head3 SIDE EFFECTS
+
+None.  The message of the exception is that of L<JSON::MaybeXS>.
+
+=head3 FORMAL SPECIFICATION
+
+	JsonDecode
+	  ΞPlugin ; t? : STRING ; r! : VALUE
+	  ───────────
+	  t? ∈ JSON ∧ encode(r!) = t?   (otherwise the operation raises an exception)
 
 =cut
 

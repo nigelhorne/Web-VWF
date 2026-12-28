@@ -1,7 +1,15 @@
 Revision history for Web-VWF
 
 0.006.2
+	[ Bug fixes ]
+	- Web::VWF::CAPTCHA::verify and Web::VWF::Mail::close no longer overwrite the
+	caller's $@ (found by the new t/unit.t).
+
 	[ Other ]
+	- t/unit.t: black-box tests of Blacklist, CAPTCHA, Plugin::JSON, Mail and Utils,
+	with a ledger that fails if a documented message or return state goes untested.
+	POD for those modules now lists their messages, side effects and formal
+	specifications.
 	- Web::VWF::Plugin::JSON is excluded from the PAUSE index (no_index).  The
 	0.006.0 and 0.006.1 uploads were not indexed ("Database error occurred
 	during index update"), and that package is the only one they added.  It is

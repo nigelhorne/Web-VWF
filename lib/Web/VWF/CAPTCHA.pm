@@ -45,7 +45,9 @@ sub verify {
 		return 0;
 	}
 
-	# A malformed reply is a failed verification, not a crash
+	# A malformed reply is a failed verification, not a crash.  The eval must not
+	# overwrite the caller's $@, which may be mid-way through handling an error.
+	local $@;
 	my $result = eval { decode_json($response->decoded_content()) };
 	if($@ || (ref($result) ne 'HASH')) {
 		$self->{logger}->error("reCAPTCHA verification failed: unparsable reply from $remote_ip") if $self->{logger};
@@ -114,6 +116,22 @@ Croaks when either key is missing.
 
 	{ type => 'object', isa => 'Web::VWF::CAPTCHA' }
 
+=head3 PURPOSE, SIDE EFFECTS
+
+Purpose: build a verifier.  Side effects: none.
+
+=head3 MESSAGES
+
+	site_key required      - site_key is missing or empty (croak)
+	secret_key required    - secret_key is missing or empty (croak)
+
+=head3 FORMAL SPECIFICATION
+
+	New
+	  site_key?, secret_key? : STRING
+	  ───────────
+	  site_key? ≠ "" ∧ secret_key? ≠ ""
+
 =head2 verify
 
 Asks Google whether the answer in C<$response_token> is a good one, with a
@@ -132,6 +150,29 @@ an error.
 
 	{ type => 'boolean' }	# 1 or 0
 
+=head3 PURPOSE, SIDE EFFECTS
+
+Purpose: decide whether a reCAPTCHA answer is genuine.  Side effects: one HTTPS
+POST to Google, and a line to the logger when there is one.  It leaves C<$@>,
+C<$_> and any pending C<alarm> as it found them.
+
+=head3 RETURNS AND MESSAGES
+
+	1   - Google said success.  Logged at info: reCAPTCHA verification successful for <ip>
+	0   - no token (nothing is sent)
+	0   - the HTTP request failed.  Logged at error: reCAPTCHA verification failed: <status line>
+	0   - the reply is not a JSON object.  Logged at error: reCAPTCHA verification failed: unparsable reply from <ip>
+	0   - Google refused the answer.  Logged at warn: reCAPTCHA verification failed for <ip>: <error codes, comma separated>
+
+An address that was not given is logged as C<unknown>.
+
+=head3 FORMAL SPECIFICATION
+
+	Verify
+	  token? : STRING ∪ {⊥} ; r! : {0, 1}
+	  ───────────
+	  r! = 1 ⇔ (token? ≠ ⊥ ∧ token? ≠ "" ∧ reply is a JSON object ∧ reply.success)
+
 =head2 get_site_key
 
 Returns the site key, which the CAPTCHA page puts in the form.
@@ -145,6 +186,17 @@ Returns the site key, which the CAPTCHA page puts in the form.
 =head4 OUTPUT
 
 	{ type => 'string' }
+
+=head3 PURPOSE, SIDE EFFECTS
+
+Purpose: the key to put in the form.  Side effects: none.
+
+=head3 FORMAL SPECIFICATION
+
+	GetSiteKey
+	  ΞCAPTCHA ; r! : STRING
+	  ───────────
+	  r! = site_key
 
 =head1 AUTHOR
 

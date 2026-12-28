@@ -33,6 +33,8 @@ Readonly::Scalar my $DEFAULT_SENDMAIL => '/usr/sbin/sendmail';
 # the receiver.
 Readonly::Scalar my $CRLF => "\r\n";
 
+=encoding utf8
+
 =head1 NAME
 
 Web::VWF::Mail - send mail through sendmail(1), DKIM signed when configured
@@ -106,6 +108,20 @@ would otherwise be read as an option or as an extra header.
 
 	{ type => 'object', isa => 'Web::VWF::Mail' }
 
+=head3 SIDE EFFECTS, MESSAGES
+
+Side effects: none; nothing is run until L</close>.  Exceptions (croak):
+
+	from is required
+	from is not a valid envelope sender
+
+=head3 FORMAL SPECIFICATION
+
+	New
+	  from? : STRING
+	  ───────────
+	  from? ≠ "" ∧ from? ∩ {x | x ≤ 0x20 ∨ x = 0x7f} = ∅ ∧ head(from?) ≠ '-'
+
 =head2 print
 
 Appends text to the message.  The arguments are joined exactly as C<print>
@@ -121,6 +137,17 @@ header.  It always returns true.
 =head4 OUTPUT
 
 	{ type => 'integer', value => 1 }
+
+=head3 SIDE EFFECTS
+
+Appends to the buffer; nothing is sent.
+
+=head3 FORMAL SPECIFICATION
+
+	Print
+	  buffer, buffer' : STRING ; args? : seq STRING
+	  ───────────
+	  buffer' = buffer ⁀ concat(args?) ∧ r! = 1
 
 =head2 close
 
@@ -142,6 +169,28 @@ are never failures: they warn, and the message goes out unsigned.
 =head4 OUTPUT
 
 	{ type => 'integer', min => 0, max => 1 }	# 1 if sendmail exited cleanly
+
+=head3 SIDE EFFECTS, MESSAGES
+
+Runs sendmail(1) with C<-t -f from> and writes the message to it with CRLF line
+endings.  It leaves C<$@>, C<$_> and any pending C<alarm> as it found them.
+Each of these is a warning, not an exception:
+
+	Cannot run <program>: <reason>              - sendmail could not be started; close returns 0
+	DKIM key <file> is not readable; sending unsigned
+	Cannot create DKIM signer: <reason>; sending unsigned
+	DKIM signing produced no signature[: <reason>]; sending unsigned
+
+A message that is signed has the C<DKIM-Signature> line or lines in front of it,
+with C<relaxed/relaxed> canonicalisation and C<rsa-sha256>.
+
+=head3 FORMAL SPECIFICATION
+
+	Close
+	  status : {⊥, 0, 1} ; status' = status ; r! : {0, 1}
+	  ───────────
+	  status ≠ ⊥ ⇒ r! = status   (nothing is sent again)
+	  status = ⊥ ⇒ r! = 1 ⇔ sendmail ran ∧ the write succeeded ∧ sendmail exited 0
 
 =head1 AUTHOR
 
@@ -227,6 +276,9 @@ sub close {
 # sends it some other way would produce a signature over the wrong bytes.
 sub _sign {
 	my ($self, $message) = @_;
+
+	# The evals below must not overwrite the caller's $@
+	local $@;
 
 	my $domain = $self->{'domain'};
 	my $selector = $self->{'selector'};

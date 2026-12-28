@@ -217,6 +217,35 @@ Returns: CHI cache object
 
 	{ type => 'object' }
 
+=head3 SIDE EFFECTS, MESSAGES
+
+The CACHEDIR directory is created when it is missing.  An unavailable driver
+falls back (File for the disc cache, Memory for the memory one), logging at warn
+C<CHI driver X not available, falling back to Y>.  A missing driver is logged at
+info: C<No driver specified for E<lt>cache_typeE<gt>, using X>.  Exceptions:
+
+	config is not optional                                  (Error::Simple)
+	Failed to create <cache_type> cache with driver X: ...  (Error::Simple; also logged at error)
+	Cache configuration must be a hash reference
+	Invalid driver 'X'. Valid drivers: Memory, BerkeleyDB, DBI, Redis, Memcached, SharedMem, File, Null
+	port must be a positive integer                         (also shm_size, max_size)
+	Port must be between 1 and 65535
+	Memory cache cannot have both global and datastore
+	File-based cache drivers require 'root_dir' parameter
+	Root directory 'X' does not exist or is not writable
+	DBI driver requires 'connect' parameter
+	SharedMem driver requires 'shm_key' parameter
+	Port not specified for server 'X'
+	Invalid server format: 'X' (expected host:port)
+	Invalid port number: N
+
+=head3 FORMAL SPECIFICATION
+
+	CreateCache
+	  config? : CONFIG ; r! : CHI
+	  ───────────
+	  config? ≠ ⊥ ∧ driver(config?) ∈ DRIVERS ∧ r! = CHI.new(driver')
+
 =cut
 
 sub create_disc_cache {
@@ -702,6 +731,41 @@ Parameters:
 Returns: Distance in specified units
 
 Throws: Error on invalid input parameters
+
+=head3 API SPECIFICATION
+
+=head4 INPUT
+
+	{
+		lat1 => { type => 'number', min => -90, max => 90, position => 0 },
+		lon1 => { type => 'number', min => -180, max => 180, position => 1 },
+		lat2 => { type => 'number', min => -90, max => 90, position => 2 },
+		lon2 => { type => 'number', min => -180, max => 180, position => 3 },
+		unit => { type => 'string', matches => qr/\A[KNMknm]\z/, optional => 1, position => 4 },
+	}
+
+=head4 OUTPUT
+
+	{ type => 'number', min => 0 }
+
+=head3 SIDE EFFECTS, MESSAGES
+
+None.  C<undef> and the empty string for C<unit> mean C<M>.  Exceptions (croak):
+
+	lat1 must be defined          (also lon1, lat2, lon2)
+	lat1 must be numeric          (also lon1, lat2, lon2; NaN is not numeric)
+	Latitude must be between -90 and 90 degrees
+	Longitude must be between -180 and 180 degrees
+	Unknown unit 'X'. Use 'K', 'N', or 'M'
+
+The unit is checked before the shortcut for identical points, which return 0.
+
+=head3 FORMAL SPECIFICATION
+
+	Distance
+	  p, q : LAT × LON ; u? : {K, N, M} ; r! : ℝ
+	  ───────────
+	  r! = 2R(u?) · arcsin(√(hav(Δlat) + cos lat₁ · cos lat₂ · hav(Δlon)))
 
 =cut
 

@@ -47,4 +47,5 @@ t/pages-config.t
 t/pod-coverage.t
 t/pod.t
 t/redact.t
+t/unit.t
 t/version.t
