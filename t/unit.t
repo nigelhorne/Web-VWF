@@ -21,6 +21,14 @@
 use strict;
 use warnings;
 
+# time() is overridden before any module under test is compiled, so that a
+# remembered verdict or a throttle window can be moved on without waiting.  It
+# is the real clock until a test sets $FAKE_TIME.
+our $FAKE_TIME;
+BEGIN {
+	*CORE::GLOBAL::time = sub () { defined($FAKE_TIME) ? $FAKE_TIME : CORE::time() };
+}
+
 use Test::Most;
 use Test::Mockingbird;
 use Test::Returns;
@@ -36,17 +44,38 @@ use lib File::Spec->catdir($Bin, File::Spec->updir(), 'lib');
 
 # Loaded up front so that a mock installed later is not overwritten by a
 # run-time require inside the code under test
+use CGI::IDS ();
 use CHI ();
 use DBI ();
 use HTTP::Response ();
 use JSON::MaybeXS ();
 use LWP::UserAgent ();
-use Mail::DKIM::Signer ();
 
+# Mail::DKIM is only recommended, so it may be missing.  The tests that need a
+# signer replace it with a mock, which has to have something to replace, so a
+# stand-in with the same name is defined when the real one is absent.  The one
+# test that makes a real signature skips itself in that case.
+our $HAVE_REAL_DKIM;
+BEGIN {
+	$HAVE_REAL_DKIM = eval { require Mail::DKIM::Signer; 1 } ? 1 : 0;
+	if(!$HAVE_REAL_DKIM) {
+		delete $INC{'Mail/DKIM/Signer.pm'};
+		$INC{'Mail/DKIM/Signer.pm'} = 'stand-in';
+		eval q{ package Mail::DKIM::Signer; sub new { die "Mail::DKIM is not installed\n" } 1 } or die $@;
+	}
+}
+
+use Data::Throttler ();
+use DateTime ();
+use LWP::Simple::WithCache ();
+use YAML ();
+
+use Web::VWF::Allow;
 use Web::VWF::Blacklist;
 use Web::VWF::CAPTCHA;
 use Web::VWF::Mail;
 use Web::VWF::Plugin::JSON;
+use Web::VWF::Throttle;
 use Web::VWF::Utils qw(create_disc_cache create_memory_cache redact_config env_cache_dir log_environment ids_threshold);
 
 # ---------------------------------------------------------------------------
@@ -156,6 +185,49 @@ my %LEDGER = map { $_ => 1 } (
 	'Utils::distance: Latitude must be between -90 and 90 degrees',
 	'Utils::distance: Longitude must be between -180 and 180 degrees',
 	'Utils::distance: Unknown unit',
+	'Allow::allow: 1 when not a CGI',
+	'Allow::allow: 1 and logged when info is not given',
+	'Allow::allow: carp when info is not given and no logger',
+	'Allow::allow: 1 when allowed',
+	'Allow::allow: cached verdict',
+	'Allow::allow: refusal then 0 for five minutes',
+	'Allow::allow: verdict forgotten after five minutes',
+	'Allow::allow: blacklisted robot',
+	'Allow::allow: has been throttled',
+	'Allow::allow: throttled is remembered for the interval, with 429',
+	'Allow::allow: blocked connexion from country',
+	'Allow::allow: country exemptions',
+	'Allow::allow: IDS blocked connexion',
+	'Allow::allow: IDS noticed but allowed',
+	'Allow::allow: /etc/passwd returns 0',
+	'Allow::allow: IDS only scans a GET with parameters',
+	'Allow::allow: Blocked trawler',
+	'Allow::allow: Blocked shellshocker',
+	'Allow::allow: Blocked attacker',
+	'Allow::allow: Dshield blocked connexion',
+	'Allow::allow: Either cache or config must be given',
+	'Allow::allow: Dshield list downloaded and cached',
+	'Allow::allow: Dshield list from the cache',
+	'Allow::allow: Dshield empty cache entry is reread',
+	'Allow::allow: Couldn\'t download',
+	'Allow::allow: Blocking possible jqic',
+	'Allow::allow: search engines skip the crawler checks',
+	'Throttle::over_limit: 0 under the limit',
+	'Throttle::over_limit: 1 over the limit',
+	'Throttle::over_limit: window expires',
+	'Throttle::over_limit: settings and defaults',
+	'Throttle::over_limit: Not throttling',
+	'Throttle::load: no handle falls back to the parent',
+	'Throttle::load: chain restored',
+	'Throttle::load: unusable store has no chain',
+	'Throttle::backend_store_ok: true',
+	'Throttle::backend_store_ok: false',
+	'Throttle::_chain_is_usable: usable',
+	'Throttle::_chain_is_usable: unusable',
+	'Throttle::save: no handle falls back to the parent',
+	'Throttle::save: rewritten in place',
+	'Throttle::save: Cannot rewind',
+	'Throttle::save: Cannot truncate',
 );
 
 # Mark a documented state as exercised.  An unknown name is a typo in this
@@ -213,6 +285,7 @@ sub keeps_dollar_at {
 
 	sub new { return bless { lines => [] }, shift }
 	sub _add { my ($self, $level, @msg) = @_; push @{$self->{lines}}, [$level, join('', @msg)]; return }
+	sub trace { my $s = shift; return $s->_add('trace', @_) }
 	sub debug { my $s = shift; return $s->_add('debug', @_) }
 	sub info { my $s = shift; return $s->_add('info', @_) }
 	sub warn { my $s = shift; return $s->_add('warn', @_) }
@@ -726,6 +799,7 @@ subtest 'Web::VWF::Mail' => sub {
 	};
 
 	subtest 'close: a real DKIM signature' => sub {
+		plan skip_all => 'Mail::DKIM is not installed' unless($HAVE_REAL_DKIM);
 		plan skip_all => 'Crypt::OpenSSL::RSA is not installed' unless(eval { require Crypt::OpenSSL::RSA; 1 });
 
 		my $rsa = Crypt::OpenSSL::RSA->generate_key(2048);
@@ -1124,6 +1198,701 @@ subtest 'Web::VWF::Utils' => sub {
 		seen('Utils::create_cache: Failed to create');
 
 		restore_all();
+	};
+};
+
+# ===========================================================================
+# Web::VWF::Allow
+# ===========================================================================
+{
+	# The parts of CGI::Info that Allow reads
+	package Local::Info;
+
+	sub new { my ($class, %o) = @_; return bless { as_string => 'AS_STRING', params => undef, cookies => {}, %o }, $class }
+	sub is_search_engine { return $_[0]->{search_engine} ? 1 : 0 }
+	sub baidu { return $_[0]->{baidu} ? 1 : 0 }
+	sub params { return $_[0]->{params} }
+	sub as_string { return $_[0]->{as_string} }
+	sub tmpdir { return $_[0]->{tmpdir} }
+	sub get_cookie { my ($self, %a) = @_; return $self->{cookies}{$a{cookie_name}} }
+	sub status { my ($self, @v) = @_; $self->{status} = $v[0] if(@v); return $self->{status} }
+
+	# And of CGI::Lingua
+	package Local::Lingua;
+
+	sub new { my ($class, $country) = @_; return bless { country => $country }, $class }
+	sub country { return $_[0]->{country} }
+
+	# A CHI cache, with a record of what was set and for how long
+	package Local::Cache;
+
+	sub new { my ($class, %store) = @_; return bless { store => {%store}, sets => [], removed => [] }, $class }
+	sub get { return $_[0]->{store}{$_[1]} }
+	sub set { my ($self, $k, $v, $ttl) = @_; push @{$self->{sets}}, [$k, $v, $ttl]; $self->{store}{$k} = $v; return }
+	sub remove { my ($self, $k) = @_; push @{$self->{removed}}, $k; delete $self->{store}{$k}; return }
+
+	# CGI::IDS, with the impact the test asks for
+	package Local::IDS;
+
+	our $IMPACT = 0;
+	our $SEEN;
+	sub new { return bless {}, shift }
+	sub set_scan_keys { return 1 }
+	sub detect_attacks { my ($self, %a) = @_; $SEEN = { %{$a{request}} }; return $IMPACT }
+	sub get_attacks { return [] }
+}
+
+subtest 'Web::VWF::Allow' => sub {
+	# Everything outside the module is replaced: the throttle, the IDS and the
+	# download.  The DShield feed holds one address, in the padded form that
+	# DShield uses.
+	my $THROTTLED = 0;
+	my $FEED = '<?xml version="1.0"?><sources><data><ip>192.000.002.099</ip><count>5</count></data></sources>';
+	my $FEED_IP = '192.0.2.99';
+	my $CACHED_IP = '192.0.2.250';
+	my @DOWNLOADS;
+	my $install_mocks = sub {
+		mock 'Web::VWF::Throttle::over_limit' => sub { return $THROTTLED };
+		mock 'CGI::IDS::new' => sub { return Local::IDS->new() };
+		mock 'LWP::Simple::WithCache::get' => sub { push @DOWNLOADS, $_[0]; return $FEED };
+	};
+	$install_mocks->();
+
+	# Each case needs an address that has not been judged: the verdicts are
+	# kept by the module, for the life of the process
+	my $next_host = 0;
+	my $addr = sub { return '198.51.100.' . ++$next_host };
+	my $today = sub { return DateTime->today()->ymd() };
+	my $new_cache = sub { return Local::Cache->new($today->() => $CACHED_IP) };
+
+	my @request_env = qw(REMOTE_ADDR HTTP_USER_AGENT REQUEST_METHOD HTTP_REFERER SCRIPT_URI);
+
+	# Call allow() as a request from $ip, and return what happened:
+	# the result, the text of any refusal, and the objects it was given
+	my $call = sub {
+		my ($ip, %o) = @_;
+
+		local %ENV = %ENV;
+		delete @ENV{@request_env};
+		$ENV{REMOTE_ADDR} = $ip;
+		$ENV{$_} = $o{env}{$_} foreach keys %{$o{env} || {}};
+
+		my $info = exists $o{info} ? $o{info} : Local::Info->new(%{$o{info_args} || {}});
+		my $logger = exists $o{logger} ? $o{logger} : Local::Logger->new();
+		my $cache = exists $o{cache} ? $o{cache} : $new_cache->();
+		my %args = (info => $info, logger => $logger, cache => $cache, lingua => $o{lingua}, config => $o{config});
+		delete $args{$_} foreach grep { !defined $args{$_} } keys %args;
+
+		local $@;
+		my $result = eval { Web::VWF::Allow::allow(%args) };
+		my $error = $@;
+		my $text = !$error ? undef : (ref($error) && $error->isa('Error::Simple')) ? $error->text() : "NOT AN Error::Simple: $error";
+		diag("$ip: result " . ($result // 'undef') . ", error " . ($text // 'none')) if($ENV{TEST_VERBOSE});
+
+		return { result => $result, error => $text, info => $info, logger => $logger, cache => $cache };
+	};
+
+	# A request that must be refused with exactly this message, where ADDR
+	# stands for the client's address
+	my $refused = sub {
+		my ($label, $text, %o) = @_;
+		my $ip = $o{ip} // $addr->();
+		my $got = $call->($ip, %o);
+		(my $want = $text) =~ s/ADDR/$ip/g;
+		is($got->{error}, $want, "$label: refused with the documented message");
+		return $got;
+	};
+
+	subtest 'not run as a CGI: always allowed' => sub {
+		local %ENV = %ENV;
+		delete @ENV{@request_env};
+		is(Web::VWF::Allow::allow(info => Local::Info->new()), 1, 'with no REMOTE_ADDR');
+		is(Web::VWF::Allow::allow(), 1, 'even with no arguments');
+		seen('Allow::allow: 1 when not a CGI');
+	};
+
+	subtest 'info not given' => sub {
+		my $logger = Local::Logger->new();
+		my $got = $call->($addr->(), info => undef, logger => $logger);
+		is($got->{result}, 1, 'allowed');
+		is_deeply([$logger->messages('warn')], ['Info not given'], 'and logged at warn');
+		seen('Allow::allow: 1 and logged when info is not given');
+
+		my @warnings = warnings_from(sub { $got = $call->($addr->(), info => undef, logger => undef) });
+		is($got->{result}, 1, 'allowed, with no logger');
+		is(scalar(@warnings), 1, 'one warning');
+		like($warnings[0], qr/\AInfo not given at /, 'from carp');
+		seen('Allow::allow: carp when info is not given and no logger');
+	};
+
+	subtest 'a normal request is allowed' => sub {
+		my $got = $call->($addr->());
+		is($got->{result}, 1, 'allowed');
+		is($got->{error}, undef, 'with no exception');
+		returns_is($got->{result}, { type => 'integer', min => 1, max => 1 }, 'returns 1');
+		seen('Allow::allow: 1 when allowed');
+
+		my $hash = do {
+			local %ENV = %ENV;
+			$ENV{REMOTE_ADDR} = $addr->();
+			Web::VWF::Allow::allow({ info => Local::Info->new(), cache => $new_cache->() });
+		};
+		is($hash, 1, 'the arguments may be a hash reference');
+
+		# Called directly, with a cache that has nothing in it, so that the download and its eval run
+		my $direct = sub {
+			local $ENV{REMOTE_ADDR} = $addr->();
+			return Web::VWF::Allow::allow(info => Local::Info->new(), cache => Local::Cache->new());
+		};
+		preserves_globals('allow', $direct);
+		keeps_dollar_at('allow', $direct);
+	};
+
+	subtest 'verdicts are remembered, then forgotten' => sub {
+		my $ip = $addr->();
+		my $first = $call->($ip);
+		is($first->{result}, 1, 'allowed');
+
+		# What would now be refused is not looked at: the verdict is cached
+		my $again = $call->($ip, env => { HTTP_USER_AGENT => 'masscan' });
+		is($again->{result}, 1, 'the same address is answered from the cache');
+		is_deeply([$again->{logger}->messages('debug')], ["$ip: cached value 1"], 'and says so');
+		seen('Allow::allow: cached verdict');
+
+		# After five minutes it is judged again
+		local $FAKE_TIME = CORE::time() + 301;
+		my $later = $call->($ip, env => { HTTP_USER_AGENT => 'masscan' });
+		is($later->{error}, "$ip: Masscan is blacklisted", 'forgotten after five minutes');
+		seen('Allow::allow: verdict forgotten after five minutes');
+	};
+
+	subtest 'a refusal throws once, then the address gets 0' => sub {
+		my $ip = $addr->();
+		my $first = $call->($ip, env => { HTTP_USER_AGENT => 'Mozilla/5.0 zgrab/0.x' });
+		is($first->{error}, "$ip: zgrab is blacklisted", 'the first request throws');
+
+		my $second = $call->($ip);
+		is($second->{error}, undef, 'the next does not throw');
+		is($second->{result}, 0, 'it returns false');
+		returns_is($second->{result}, { type => 'integer', min => 0, max => 0 }, 'the integer 0');
+		seen('Allow::allow: refusal then 0 for five minutes');
+
+		local $FAKE_TIME = CORE::time() + 299;
+		is($call->($ip)->{result}, 0, 'still refused just inside five minutes');
+	};
+
+	subtest 'blacklisted robots' => sub {
+		my %agents = (
+			'Barkrowler' => 'Barkrowler',
+			'Mozilla/5.0 (compatible; Barkrowler/0.9; +https://babbar.tech/crawler)' => 'Barkrowler',
+			'masscan/1.0' => 'Masscan',
+			'WBSearchBot' => 'Warebay',
+			'Mozilla/5.0 (compatible; MJ12bot/v1.4.8; http://mj12bot.com/)' => 'Majestic',
+			'Mozilla/4.0 (compatible; Vagabondo/4.0; webcrawler at wise-guys dot nl; http://webagent.wise-guys.nl/; http://www.wise-guys.nl/)' => 'wise-guys',
+			'Mozilla/5.0 zgrab/0.x' => 'zgrab',
+			'Mozilla/5.0 (compatible; IODC-Odysseus Survey 21796-100-051215155936-107; +https://iodc.co.uk)' => 'iodc',
+			'Mozilla/5.0 (compatible; adscanner/)' => 'adscanner',
+			'Mozilla/5.0 (compatible; SemrushBot/6~bl; +http://www.semrush.com/bot.html)' => 'SemrushBot',
+			'ZoominfoBot (zoominfobot at zoominfo dot com)' => 'zoominfobot',
+		);
+		foreach my $agent (sort keys %agents) {
+			my $logger = Local::Logger->new();
+			$refused->("agent '$agent'", "ADDR: $agents{$agent} is blacklisted", env => { HTTP_USER_AGENT => $agent }, logger => $logger);
+			is_deeply([$logger->messages('info')], ["$agents{$agent} blacklisted"], "'$agents{$agent}' is logged at info");
+		}
+		seen('Allow::allow: blacklisted robot');
+
+		is($call->($addr->(), env => { HTTP_USER_AGENT => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0' })->{result}, 1, 'an ordinary browser is allowed');
+		is($call->($addr->(), env => { HTTP_USER_AGENT => '' })->{result}, 1, 'an empty user agent is allowed');
+
+		# The agent is checked before anything else, so before info is looked at
+		$refused->('no info', 'ADDR: Masscan is blacklisted', env => { HTTP_USER_AGENT => 'masscan' }, info => undef);
+	};
+
+	subtest 'throttling' => sub {
+		my $logger = Local::Logger->new();
+		my $ip = $addr->();
+		$THROTTLED = 1;
+		my $got = $call->($ip, logger => $logger);
+		is($got->{error}, "$ip has been throttled", 'refused with the documented message');
+		is($got->{info}->status(), 429, 'and the status is 429');
+		is_deeply([$logger->messages('warn')], ["$ip has been throttled"], 'logged at warn');
+		seen('Allow::allow: has been throttled');
+
+		# Remembered for the interval that was overrun, with the 429, not for the five minutes of other refusals
+		my $interval = 60;
+		my $ip2 = $addr->();
+		$call->($ip2, config => { throttle => { interval => $interval } });
+		$THROTTLED = 0;
+		my $inside = $call->($ip2);
+		is($inside->{result}, 0, 'false while the interval lasts');
+		is($inside->{info}->status(), 429, 'and the 429 is given again');
+		{
+			local $FAKE_TIME = CORE::time() + $interval + 1;
+			is($call->($ip2)->{result}, 1, 'served again once the interval has passed, well inside five minutes');
+		}
+
+		# With no interval configured, the default of Web::VWF::Throttle
+		my $ip3 = $addr->();
+		$THROTTLED = 1;
+		$call->($ip3);
+		$THROTTLED = 0;
+		{
+			local $FAKE_TIME = CORE::time() + $Web::VWF::Throttle::DEFAULT_INTERVAL - 1;
+			is($call->($ip3)->{result}, 0, 'the default interval, just inside');
+		}
+		{
+			local $FAKE_TIME = CORE::time() + $Web::VWF::Throttle::DEFAULT_INTERVAL + 1;
+			is($call->($ip3)->{result}, 1, 'and just outside');
+		}
+		seen('Allow::allow: throttled is remembered for the interval, with 429');
+	};
+
+	subtest 'blacklisted countries' => sub {
+		my $logger = Local::Logger->new();
+		my $ip = $addr->();
+		my $got = $call->($ip, lingua => Local::Lingua->new('CN'), logger => $logger);
+		is($got->{error}, "$ip: blocked connexion from CN", 'refused with the documented message');
+		is($got->{info}->status(), 403, 'status 403');
+		is_deeply([$logger->messages('warn')], ["$ip blocked connexion from CN"], 'logged at warn');
+		seen('Allow::allow: blocked connexion from country');
+
+		is($call->($addr->(), lingua => Local::Lingua->new('GB'))->{result}, 1, 'a country that is not listed is allowed');
+		is($call->($addr->(), lingua => Local::Lingua->new(undef))->{result}, 1, 'an unknown country is allowed');
+
+		# The site's own list replaces the built-in one
+		my $config = { blacklist_countries => 'FR' };
+		$refused->('configured list', 'ADDR: blocked connexion from FR', lingua => Local::Lingua->new('FR'), config => $config);
+		is($call->($addr->(), lingua => Local::Lingua->new('CN'), config => $config)->{result}, 1, 'CN is allowed when the site does not list it');
+		is($call->($addr->(), lingua => Local::Lingua->new('CN'), config => { blacklist_countries => {} })->{result}, 1, 'an empty list blocks nobody');
+
+		# The exemptions
+		is($call->('192.168.1.' . ++$next_host, lingua => Local::Lingua->new('CN'))->{result}, 1, 'the local network has no country');
+		is($call->($addr->(), lingua => Local::Lingua->new('CN'), info_args => { baidu => 1 })->{result}, 1, 'Baidu is allowed from China');
+		is($call->($addr->(), lingua => undef)->{result}, 1, 'no lingua, no check');
+		seen('Allow::allow: country exemptions');
+	};
+
+	subtest 'CGI::IDS' => sub {
+		my $get = { REQUEST_METHOD => 'GET' };
+		my $params = sub { return { q => 'something' } };
+
+		$Local::IDS::IMPACT = 9;
+		my $logger = Local::Logger->new();
+		my $ip = $addr->();
+		my $got = $call->($ip, env => $get, info_args => { params => $params->() }, logger => $logger);
+		is($got->{error}, "$ip: IDS blocked connexion for AS_STRING", 'above the default threshold of 8: refused');
+		is($got->{info}->status(), 403, 'status 403');
+		like(($logger->messages('warn'))[0], qr/\A\Q$ip\E: IDS blocked connexion for AS_STRING impact = 9\z/, 'logged at warn with the impact');
+		seen('Allow::allow: IDS blocked connexion');
+
+		$logger = Local::Logger->new();
+		$Local::IDS::IMPACT = 8;
+		$got = $call->($addr->(), env => $get, info_args => { params => $params->() }, logger => $logger);
+		is($got->{result}, 1, 'at the threshold: allowed');
+		like(($logger->messages('info'))[0], qr/IDS noticed but allowed connexion for AS_STRING impact = 8\z/, 'noticed, at info');
+		is_deeply([$logger->messages('warn')], [], 'and not as a warning');
+		seen('Allow::allow: IDS noticed but allowed');
+
+		# security.ids_threshold is the setting that decides
+		$Local::IDS::IMPACT = 20;
+		is($call->($addr->(), env => $get, info_args => { params => $params->() }, config => { security => { ids_threshold => 25 } })->{result}, 1,
+			'a raised threshold lets 20 through');
+		$Local::IDS::IMPACT = 3;
+		is($call->($addr->(), env => $get, info_args => { params => $params->() }, config => { security => { ids_threshold => 2 } })->{info}->status(), 403,
+			'a lowered one refuses 3');
+
+		$Local::IDS::IMPACT = 0;
+		$logger = Local::Logger->new();
+		$call->($addr->(), env => $get, info_args => { params => $params->() }, logger => $logger);
+		is_deeply([$logger->messages('info'), $logger->messages('warn')], [], 'an impact of 0 is not logged');
+
+		# Only a GET, and only with parameters, is scanned
+		$Local::IDS::IMPACT = 100;
+		is($call->($addr->(), env => { REQUEST_METHOD => 'POST' }, info_args => { params => $params->() })->{result}, 1, 'a POST is not scanned');
+		is($call->($addr->(), env => $get, info_args => { params => {} })->{result}, 1, 'a GET with no parameters is not scanned');
+		is($call->($addr->(), env => $get, info_args => { params => undef })->{result}, 1, 'nor one with undefined parameters');
+		is($call->($addr->())->{result}, 1, 'nor a request with no method');
+		seen('Allow::allow: IDS only scans a GET with parameters');
+
+		# Facebook's click identifier is not an attack
+		$Local::IDS::IMPACT = 0;
+		undef $Local::IDS::SEEN;
+		$call->($addr->(), env => $get, info_args => { params => { q => 'x', fbclid => 'abc' } });
+		is_deeply($Local::IDS::SEEN, { q => 'x' }, 'fbclid is not given to the scanner');
+
+		# A request for /etc/passwd is refused whatever the score
+		$logger = Local::Logger->new();
+		$ip = $addr->();
+		$got = $call->($ip, env => $get, info_args => { params => { file => '/etc/passwd' } }, logger => $logger);
+		is($got->{result}, 0, '/etc/passwd: returns false rather than throwing');
+		is($got->{error}, undef, 'with no exception');
+		is($got->{info}->status(), 403, 'status 403');
+		like(($logger->messages('warn'))[0], qr/\A\Q$ip\E: blocked connexion attempt for \/etc\/passwd from AS_STRING\z/, 'logged at warn');
+		is($call->($ip)->{result}, 0, 'and the address is remembered as refused');
+		seen('Allow::allow: /etc/passwd returns 0');
+		$Local::IDS::IMPACT = 0;
+	};
+
+	subtest 'CGI::IDS, the real one' => sub {
+		# Nothing mocked for the IDS: ordinary queries pass and a SQL injection does not
+		restore_all();
+		mock 'Web::VWF::Throttle::over_limit' => sub { return 0 };
+		mock 'LWP::Simple::WithCache::get' => sub { return $FEED };
+		my %query = (REQUEST_METHOD => 'GET');
+		is($call->($addr->(), env => \%query, info_args => { params => { q => "O'Brien's pub, London" } })->{result}, 1, 'an apostrophe is allowed');
+		like($call->($addr->(), env => \%query, info_args => { params => { id => "1' UNION SELECT username, password FROM users--" } })->{error},
+			qr/\A198\.51\.100\.\d+: IDS blocked connexion for AS_STRING\z/, 'a SQL injection is refused');
+		restore_all();
+		$install_mocks->();
+	};
+
+	subtest 'Referer, and SCRIPT_URI' => sub {
+		foreach my $url ('http://keywords-monitoring-your-success.com/try.php?x=1', 'http://www.tcsindustry.com/', 'http://free-video-tool.com/page') {
+			$refused->("trawler $url", 'ADDR: Blocked trawler', env => { HTTP_REFERER => $url });
+		}
+		seen('Allow::allow: Blocked trawler');
+
+		my $evil = '() { :;}; /bin/bash -c "id"';
+		(my $shown = $evil) =~ tr/ /+/;
+		$refused->('shellshock', "ADDR: Blocked shellshocker for $shown", env => { HTTP_REFERER => $evil });
+		seen('Allow::allow: Blocked shellshocker');
+
+		foreach my $good ('https://www.example.com/page?a=b', 'http://example.org/', 'https://www.example.com/a b') {
+			is($call->($addr->(), env => { HTTP_REFERER => $good })->{result}, 1, "the Referer $good is allowed");
+		}
+		is($call->($addr->(), env => { HTTP_REFERER => '' })->{result}, 1, 'an empty Referer is allowed');
+
+		foreach my $path ('shell.php', 'cmd.php') {
+			$refused->($path, 'ADDR: Blocked attacker for ADDR', env => { SCRIPT_URI => "http://www.example.com/$path" });
+		}
+		seen('Allow::allow: Blocked attacker');
+		is($call->($addr->(), env => { SCRIPT_URI => 'http://www.example.com/index.php' })->{result}, 1, 'another script is allowed');
+		is($call->($addr->(), env => { SCRIPT_URI => 'http://www.example.com/shell.php.html' })->{result}, 1, 'the name must end the URI');
+	};
+
+	subtest 'DShield' => sub {
+		# A listed address found in the cache, whether the list is padded or not
+		my $listed = '192.0.2.77';
+		$refused->('cache holds the address', 'Dshield blocked connexion from ADDR', ip => $listed, cache => Local::Cache->new($today->() => $listed));
+		my $padded_client = '192.000.002.079';
+		$refused->('client address padded', 'Dshield blocked connexion from ADDR', ip => $padded_client, cache => Local::Cache->new($today->() => '192.0.2.79'));
+		seen('Allow::allow: Dshield blocked connexion');
+
+		my $logger = Local::Logger->new();
+		@DOWNLOADS = ();
+		is($call->($addr->(), cache => $new_cache->(), logger => $logger)->{result}, 1, 'an address not on the list is allowed');
+		is_deeply(\@DOWNLOADS, [], 'the list came from the cache, with no download');
+		seen('Allow::allow: Dshield list from the cache');
+
+		# Neither a cache nor the means to make one
+		is($call->($addr->(), cache => undef, config => undef)->{error}, 'Either cache or config must be given', 'no cache, no config');
+		seen('Allow::allow: Either cache or config must be given');
+
+		# A configuration makes a memory cache
+		my $made = $new_cache->();
+		my %made_with;
+		mock 'Web::VWF::Utils::create_memory_cache' => sub { %made_with = @_; return $made };
+		is($call->($addr->(), cache => undef, config => { x => 1 })->{result}, 1, 'a configuration is enough');
+		is($made_with{namespace}, 'Web::VWF::Allow', 'the cache is made for Allow');
+		is_deeply($made_with{config}, { x => 1 }, 'from that configuration');
+		restore_all();
+		$install_mocks->();
+
+		# Nothing cached: it is downloaded, parsed and stored for a day
+		my $empty = Local::Cache->new();
+		@DOWNLOADS = ();
+		my $got = $call->($addr->(), cache => $empty);
+		is($got->{result}, 1, 'allowed when not on the downloaded list');
+		is_deeply(\@DOWNLOADS, ['https://secure.dshield.org/api/sources/attacks/100/' . $today->()], 'from the DShield URL for today');
+		is_deeply($empty->{sets}, [[$today->(), $FEED_IP, '1 day']], 'stored for one day, unpadded');
+		seen('Allow::allow: Dshield list downloaded and cached');
+
+		is($call->($FEED_IP, cache => Local::Cache->new())->{error}, "Dshield blocked connexion from $FEED_IP", 'an address on the downloaded list is refused');
+
+		# A cached entry that holds nothing is thrown away and the list fetched again
+		my $blank = Local::Cache->new($today->() => ',');
+		@DOWNLOADS = ();
+		$logger = Local::Logger->new();
+		$call->($addr->(), cache => $blank, logger => $logger);
+		is_deeply($blank->{removed}, [$today->()], 'an empty entry is removed');
+		is(scalar(@DOWNLOADS), 1, 'and the list is downloaded again');
+		is_deeply([grep { /is empty, deleting/ } $logger->messages('info')], ['DShield cache for ' . $today->() . ' is empty, deleting to force reread'], 'which is logged');
+		seen('Allow::allow: Dshield empty cache entry is reread');
+
+		# A download that gives nothing, or rubbish, must not take the site down
+		my $url = 'https://secure.dshield.org/api/sources/attacks/100/' . $today->();
+		$FEED = undef;
+		$logger = Local::Logger->new();
+		is($call->($addr->(), cache => Local::Cache->new(), logger => $logger)->{result}, 1, 'no download: allowed');
+		is_deeply([$logger->messages('warn')], ["Couldn't download $url"], 'logged at warn');
+		my @warnings = warnings_from(sub { $call->($addr->(), cache => Local::Cache->new(), logger => undef) });
+		like($warnings[0], qr/\ACouldn't download \Q$url\E at /, 'without a logger it is a carp');
+		seen("Allow::allow: Couldn't download");
+
+		# XML::PP complains about the rubbish on its own; that is not what is being tested
+		$FEED = 'this is <not valid XML';
+		{
+			open(my $saved, '>&', \*STDERR) or die "dup: $!";
+			open(STDERR, '>', File::Spec->devnull()) or die "devnull: $!";
+			warnings_from(sub { is($call->($addr->(), cache => Local::Cache->new())->{result}, 1, 'an unparsable feed: allowed') });
+			open(STDERR, '>&', $saved) or die "restore: $!";
+		}
+		$FEED = '<sources><other/></sources>';
+		is($call->($addr->(), cache => Local::Cache->new())->{result}, 1, 'a feed of another shape: allowed');
+		$FEED = '<?xml version="1.0"?><sources><data><ip>192.000.002.099</ip><count>5</count></data></sources>';
+	};
+
+	subtest 'the cookie that one scanner sets' => sub {
+		my $logger = Local::Logger->new();
+		my $got = $call->($addr->(), info_args => { cookies => { mycustomtrackid => 'x' } }, logger => $logger);
+		is($got->{error}, 'Blocking possible jqic', 'refused with the documented message');
+		is_deeply([$logger->messages('warn')], ['Blocking possible jqic'], 'logged at warn');
+		seen('Allow::allow: Blocking possible jqic');
+		is($call->($addr->(), info_args => { cookies => { other => 'x' } })->{result}, 1, 'another cookie is fine');
+	};
+
+	subtest 'search engines are let off the crawler checks' => sub {
+		$THROTTLED = 1;
+		$Local::IDS::IMPACT = 100;
+		my $env = { REQUEST_METHOD => 'GET', HTTP_REFERER => 'http://www.tcsindustry.com/', SCRIPT_URI => 'http://x.example/shell.php' };
+		my %engine = (search_engine => 1, params => { q => 'x' });
+
+		my $got = $call->($addr->(), env => $env, lingua => Local::Lingua->new('CN'), info_args => {%engine, params => { q => 'x' }});
+		is($got->{result}, 1, 'not throttled, no country check, no IDS, no Referer or script checks');
+
+		# But the list of attackers and the cookie still apply
+		$refused->('search engine on the DShield list', 'Dshield blocked connexion from ADDR', ip => '192.0.2.80', info_args => {%engine},
+			cache => Local::Cache->new($today->() => '192.0.2.80'));
+		is($call->($addr->(), info_args => { %engine, cookies => { mycustomtrackid => 1 } })->{error}, 'Blocking possible jqic', 'and the cookie');
+		seen('Allow::allow: search engines skip the crawler checks');
+
+		# A client that is not a search engine gets all of them
+		like($call->($addr->(), info_args => { params => { q => 'x' } })->{error}, qr/has been throttled/, 'an ordinary client is throttled');
+		$THROTTLED = 0;
+		$Local::IDS::IMPACT = 0;
+	};
+
+	restore_all();
+};
+
+# ===========================================================================
+# Web::VWF::Throttle
+# ===========================================================================
+subtest 'Web::VWF::Throttle' => sub {
+	my $dir = tempdir(DIR => $SCRATCH, CLEANUP => 1);
+	my $count = 0;
+	my $new_dir = sub { my $d = File::Spec->catdir($dir, 't' . ++$count); make_path($d); return $d };
+	my $info = sub { return Local::Info->new(tmpdir => shift) };
+	my $limit = sub { return { throttle => { max_items => 2, interval => 60 } } };
+
+	subtest 'over_limit: counting' => sub {
+		my $d = $new_dir->();
+		my $args = sub { return (config => $limit->(), info => $info->($d), key => shift) };
+
+		my @got = map { Web::VWF::Throttle::over_limit($args->('a')) } 1 .. 3;
+		is_deeply(\@got, [0, 0, 1], 'up to max_items are allowed, the next is over');
+		returns_is($got[0], { type => 'integer', min => 0, max => 0 }, 'under the limit is the integer 0');
+		returns_is($got[2], { type => 'integer', min => 1, max => 1 }, 'over the limit is the integer 1');
+		seen('Throttle::over_limit: 0 under the limit');
+		seen('Throttle::over_limit: 1 over the limit');
+
+		is(Web::VWF::Throttle::over_limit($args->('b')), 0, 'each key counts on its own');
+		ok(-s File::Spec->catfile($d, 'throttle'), 'the store is the file "throttle" in the temporary directory');
+
+		my $d2 = $new_dir->();
+		is(Web::VWF::Throttle::over_limit({ config => $limit->(), info => $info->($d2), key => 'a' }), 0, 'a hash reference is accepted');
+
+		my $d3 = $new_dir->();
+		preserves_globals('over_limit', sub { Web::VWF::Throttle::over_limit(config => $limit->(), info => $info->($d3), key => 'a') });
+		keeps_dollar_at('over_limit', sub { Web::VWF::Throttle::over_limit(config => $limit->(), info => $info->($d3), key => 'a') });
+	};
+
+	subtest 'over_limit: the window passes' => sub {
+		my $d = $new_dir->();
+		local $FAKE_TIME = CORE::time();
+		my $over = sub { Web::VWF::Throttle::over_limit(config => $limit->(), info => $info->($d), key => 'a') };
+
+		is_deeply([map { $over->() } 1 .. 3], [0, 0, 1], 'over the limit');
+		$FAKE_TIME += 61;
+		is($over->(), 0, 'allowed again once the interval has gone by');
+		seen('Throttle::over_limit: window expires');
+	};
+
+	subtest 'over_limit: settings and defaults' => sub {
+		# No throttle settings: the documented defaults of 30 in 90 seconds
+		my $d = $new_dir->();
+		my $default = sub { Web::VWF::Throttle::over_limit(info => $info->($d), key => 'a') };
+		my @got = map { $default->() } 1 .. ($Web::VWF::Throttle::DEFAULT_MAX_ITEMS + 1);
+		is(scalar(grep { $_ == 0 } @got), $Web::VWF::Throttle::DEFAULT_MAX_ITEMS, 'the default allows 30');
+		is($got[-1], 1, 'and refuses the 31st');
+		is($Web::VWF::Throttle::DEFAULT_INTERVAL, 90, 'the default interval is 90 seconds');
+
+		# throttle.file names the store
+		my $named = File::Spec->catfile($new_dir->(), 'my-store');
+		Web::VWF::Throttle::over_limit(config => { throttle => { file => $named } }, info => $info->($new_dir->()), key => 'a');
+		ok(-s $named, 'the file setting is used instead of the temporary directory');
+		seen('Throttle::over_limit: settings and defaults');
+	};
+
+	subtest 'over_limit: a store that cannot be used lets the request through' => sub {
+		my $file = File::Spec->catfile($dir, 'no-such-directory', 'throttle');
+		my $logger = Local::Logger->new();
+
+		my $result = Web::VWF::Throttle::over_limit(config => { throttle => { file => $file } }, info => $info->($dir), key => 'a', logger => $logger);
+		is($result, 0, 'not over the limit');
+		my @errors = $logger->messages('error');
+		is(scalar(@errors), 1, 'one error is logged');
+		like($errors[0], qr/\ANot throttling: can't use \Q$file\E: /, 'which names the file');
+		seen('Throttle::over_limit: Not throttling');
+
+		lives_ok { $result = Web::VWF::Throttle::over_limit(config => { throttle => { file => $file } }, info => $info->($dir), key => 'a') }
+			'with no logger it still does not die';
+		is($result, 0, 'and still returns 0');
+		ok(!-e $file, 'nothing was created');
+	};
+
+	subtest 'the backend: _chain_is_usable' => sub {
+		my $class = 'Data::Throttler::Backend::VWF';
+		my $chain = sub { return bless { @_ }, 'Data::Throttler::BucketChain' };
+
+		ok($class->_chain_is_usable($chain->(max_items => 1, interval => 1)), 'a bucket chain with both parameters');
+		seen('Throttle::_chain_is_usable: usable');
+
+		ok(!$class->_chain_is_usable(undef), 'undef');
+		ok(!$class->_chain_is_usable({ max_items => 1, interval => 1 }), 'an unblessed hash');
+		ok(!$class->_chain_is_usable($chain->()), 'an empty chain');
+		ok(!$class->_chain_is_usable($chain->(max_items => 1)), 'no interval');
+		ok(!$class->_chain_is_usable($chain->(interval => 1)), 'no max_items');
+		ok(!$class->_chain_is_usable(bless({ max_items => 1, interval => 1 }, 'Other::Class')), 'another class');
+		seen('Throttle::_chain_is_usable: unusable');
+	};
+
+	# A store file opened as Data::Throttler::Backend::YAML::lock() opens it
+	my $open_store = sub {
+		my ($content) = @_;
+		my $file = File::Spec->catfile($new_dir->(), 'store');
+		open(my $out, '>', $file) or die "$file: $!";
+		print $out $content;
+		close($out) or die "$file: $!";
+		open(my $fh, '+<', $file) or die "$file: $!";
+		return ($file, bless({ db_file => $file, fh => $fh }, 'Data::Throttler::Backend::VWF'));
+	};
+	my $good = { chain => { max_items => 5, interval => 60, buckets => [] } };
+
+	subtest 'the backend: load' => sub {
+		my $absent = File::Spec->catfile($new_dir->(), 'absent');
+		my $unlocked = bless { db_file => $absent }, 'Data::Throttler::Backend::VWF';
+		mock 'Data::Throttler::Backend::YAML::load' => sub { return { from => 'parent' } };
+		is_deeply($unlocked->load(), { from => 'parent' }, 'with no locked handle it is the parent that reads');
+		restore_all();
+		seen('Throttle::load: no handle falls back to the parent');
+
+		my (undef, $backend) = $open_store->(YAML::Dump($good));
+		my $data = $backend->load();
+		returns_ok($data, { type => 'hashref' }, 'a hash reference');
+		isa_ok($data->{chain}, 'Data::Throttler::BucketChain', 'the chain');
+		is($data->{chain}{max_items}, 5, 'with its max_items');
+		is($data->{chain}{interval}, 60, 'and its interval');
+		seen('Throttle::load: chain restored');
+
+		# Whatever is wrong with the store, what comes back is a hash with no chain, so that it is rebuilt
+		my %unusable = (
+			garbage => "::: not yaml [\n\t- {",
+			list => YAML::Dump([1, 2, 3]),
+			string => YAML::Dump('text'),
+			empty => '',
+			'chain without parameters' => YAML::Dump({ chain => {} }),
+			'chain with one parameter' => YAML::Dump({ chain => { max_items => 5 } }),
+		);
+		foreach my $name (sort keys %unusable) {
+			my (undef, $b) = $open_store->($unusable{$name});
+			my @warnings = warnings_from(sub { $data = $b->load() });
+			is(ref($data), 'HASH', "$name: a hash reference");
+			ok(!exists $data->{chain}, "$name: with no chain");
+			is_deeply(\@warnings, [], "$name: and no warning");
+		}
+		seen('Throttle::load: unusable store has no chain');
+
+		# The record separator and $_ belong to the caller
+		local $/ = "\n";
+		local $_ = 'sentinel';
+		my (undef, $b) = $open_store->(YAML::Dump($good));
+		$b->load();
+		is($/, "\n", 'the input record separator is restored');
+		is($_, 'sentinel', 'and $_ is left alone');
+	};
+
+	subtest 'the backend: backend_store_ok' => sub {
+		my $class = 'Data::Throttler::Backend::VWF';
+		my $absent = bless { db_file => File::Spec->catfile($new_dir->(), 'absent') }, $class;
+		is($absent->backend_store_ok(), 1, 'a store that does not exist yet is fine');
+
+		my (undef, $backend) = $open_store->(YAML::Dump($good));
+		my $ok = $backend->backend_store_ok();
+		ok($ok, 'a store with a usable chain');
+		returns_ok($ok, { type => 'boolean' }, 'a boolean');
+		seen('Throttle::backend_store_ok: true');
+
+		foreach my $bad ("::: not yaml [\n\t- {", YAML::Dump({ chain => {} }), YAML::Dump([1]), YAML::Dump({ nothing => 1 }), '') {
+			my (undef, $b) = $open_store->($bad);
+			my $result;
+			warnings_from(sub { $result = $b->backend_store_ok() });
+			ok(!$result, 'an unusable store: false');
+		}
+		seen('Throttle::backend_store_ok: false');
+	};
+
+	subtest 'the backend: save' => sub {
+		my $class = 'Data::Throttler::Backend::VWF';
+
+		# Before the lock the store is being created, and the parent writes it
+		my $file = File::Spec->catfile($new_dir->(), 'created');
+		my $fresh = bless { db_file => $file }, $class;
+		$fresh->save({ chain => 'x' });
+		is_deeply(YAML::LoadFile($file), { chain => 'x' }, 'with no locked handle, the parent writes a YAML file');
+		seen('Throttle::save: no handle falls back to the parent');
+
+		# With the lock held, it is rewritten through that handle; a long store replaced by a short one leaves no tail
+		my ($stored, $backend) = $open_store->(YAML::Dump({ long => 'x' x 200 }));
+		my $returned = $backend->save({ short => 1 });
+		is($returned, 1, 'returns true');
+		returns_ok($returned, { type => 'boolean' }, 'a boolean');
+		close($backend->{fh});
+		is_deeply(YAML::LoadFile($stored), { short => 1 }, 'the file holds the new data, with none of the old');
+		seen('Throttle::save: rewritten in place');
+
+		# A handle that cannot be rewound or truncated.  (The third message, "Can't write", cannot be
+		# provoked from a test: print() to a buffered handle succeeds until the buffer is flushed.)
+		my ($closed_file, $closed) = $open_store->(YAML::Dump($good));
+		close($closed->{fh});
+		warnings_from(sub { throws_ok { $closed->save({}) } qr/\ACan't rewind \Q$closed_file\E: /, 'a closed handle cannot be rewound' });
+		seen('Throttle::save: Cannot rewind');
+
+		my ($ro_file, $ro) = $open_store->(YAML::Dump($good));
+		close($ro->{fh});
+		open($ro->{fh}, '<', $ro_file) or die "$ro_file: $!";
+		throws_ok { $ro->save({}) } qr/\ACan't truncate \Q$ro_file\E: /, 'a read-only handle cannot be truncated';
+		seen('Throttle::save: Cannot truncate');
+		is_deeply(YAML::LoadFile($ro_file), $good, 'and the store is left as it was');
+	};
+
+	subtest 'the backend, through Data::Throttler' => sub {
+		# The pieces together: a store made by Data::Throttler is read back, and a damaged one is rebuilt
+		my $file = File::Spec->catfile($new_dir->(), 'through');
+		my $make = sub {
+			return Data::Throttler->new(max_items => 2, interval => 60, backend => 'VWF', backend_options => { db_file => $file });
+		};
+		my $t = $make->();
+		is_deeply([map { $t->try_push(key => 'k') ? 1 : 0 } 1 .. 3], [1, 1, 0], 'the limit holds');
+		is($make->()->try_push(key => 'k') ? 1 : 0, 0, 'a second instance on the same store sees the count');
+
+		open(my $fh, '>', $file) or die "$file: $!";
+		print $fh "::: damaged [\n";
+		close($fh) or die "$file: $!";
+		my @warnings = warnings_from(sub { $t = $make->() });
+		ok($t->try_push(key => 'k'), 'a damaged store is rebuilt and counting starts again');
+		is_deeply(\@warnings, [], 'without a warning');
 	};
 };
 

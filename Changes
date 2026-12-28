@@ -1,12 +1,14 @@
 Revision history for Web-VWF
 
-0.006.2
+0.006.2	Sun Dec 27 09:57:36 PM EST 2026
 	[ Bug fixes ]
-	- Web::VWF::CAPTCHA::verify and Web::VWF::Mail::close no longer overwrite the
-	caller's $@ (found by the new t/unit.t).
+	- Web::VWF::CAPTCHA::verify, Web::VWF::Mail::close, Web::VWF::Allow::allow and
+	Web::VWF::Throttle::over_limit no longer overwrite the caller's $@ (found by
+	the new t/unit.t).
 
 	[ Other ]
-	- t/unit.t: black-box tests of Blacklist, CAPTCHA, Plugin::JSON, Mail and Utils,
+	- t/unit.t: black-box tests of Blacklist, CAPTCHA, Plugin::JSON, Mail, Utils, Allow and
+	Throttle,
 	with a ledger that fails if a documented message or return state goes untested.
 	POD for those modules now lists their messages, side effects and formal
 	specifications.

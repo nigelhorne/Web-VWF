@@ -174,6 +174,19 @@ Side Effects: records the request in the store.
 	Not throttling: can't use FILE: ...  The store failed, so the   Check the file's
 	                                     request is let through     owner and the disc
 
+The message is logged at error level, and only when a C<logger> is given.  The
+defaults, with no C<throttle> setting, are C<$DEFAULT_MAX_ITEMS> (30) in
+C<$DEFAULT_INTERVAL> (90) seconds.  C<over_limit> leaves C<$@>, C<$_> and any
+pending C<alarm> as it found them.
+
+=head3 FORMAL SPECIFICATION
+
+	OverLimit
+	  key? : STRING ; r! : {0, 1} ; count : STRING → ℕ (within the last interval)
+	  ───────────
+	  store usable ⇒ count' key? = count key? + 1 ∧ (r! = 1 ⇔ count' key? > max_items)
+	  store not usable ⇒ r! = 0
+
 =cut
 
 sub over_limit
@@ -184,7 +197,9 @@ sub over_limit
 	my $db_file = $settings->{'file'} // File::Spec->catfile($args->{'info'}->tmpdir(), 'throttle');
 
 	# The eval only finds out whether the client is over the limit; a store that
-	# cannot be used lets the request through (see WHEN THE STORE CANNOT BE USED)
+	# cannot be used lets the request through (see WHEN THE STORE CANNOT BE USED).
+	# It must not overwrite the caller's $@.
+	local $@;
 	my $over = eval {
 		my $throttler = Data::Throttler->new(
 			max_items => $settings->{'max_items'} // $DEFAULT_MAX_ITEMS,
@@ -215,7 +230,18 @@ A store whose chain carries no bucket chain parameters comes back without that
 chain, so that the caller rebuilds it silently rather than after comparing two
 undefined values with the ones it was given - see L</_chain_is_usable>.
 
-Returns: the throttler's data, with its bucket chain restored.
+Returns: the throttler's data, with its bucket chain restored.  A store that
+cannot be parsed, is not a hash, or has a chain without C<max_items> and
+C<interval> gives a hash without a C<chain>, silently.  The input record
+separator and C<$_> are left as they were.
+
+=head3 FORMAL SPECIFICATION
+
+	Load
+	  store : STRING ; r! : DATA
+	  ───────────
+	  usable(store) ⇒ r! = parse(store)
+	  ¬ usable(store) ⇒ chain ∉ dom r!
 
 =head3 API SPECIFICATION
 
@@ -295,7 +321,15 @@ rebuild happens here: a false return makes C<Data::Throttler> create the chain
 again and save it over the unusable file, without a moment in which another
 request can find no store at all.
 
-Returns: true if the store can be reused.
+Returns: true if the store can be reused.  A store that does not exist yet can;
+one that cannot be parsed, or whose chain lacks its parameters, cannot.
+
+=head3 FORMAL SPECIFICATION
+
+	BackendStoreOk
+	  r! : 𝔹
+	  ───────────
+	  r! ⇔ (¬ exists(db_file) ∨ usable(parse(db_file)))
 
 =head3 API SPECIFICATION
 
@@ -361,7 +395,20 @@ sub _chain_is_usable
 Purpose: write the store, through the locked handle when there is one.
 
 Returns: true.  Dies when the store cannot be rewound, truncated or written
-through the locked handle.
+through the locked handle, with one of:
+
+	Can't rewind FILE: REASON
+	Can't truncate FILE: REASON
+	Can't write FILE: REASON
+
+Without a locked handle (the store is being created) the parent class writes it.
+
+=head3 FORMAL SPECIFICATION
+
+	Save
+	  data? : DATA
+	  ───────────
+	  contents(db_file') = dump(data?)   (nothing of the old contents is left)
 
 =head3 API SPECIFICATION
 

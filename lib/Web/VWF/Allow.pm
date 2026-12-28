@@ -310,8 +310,10 @@ sub _dshield_list {
 
 	$logger->trace('Downloading DShield signatures') if($logger);
 
-	# A download that fails or cannot be parsed must not take the site down
+	# A download that fails or cannot be parsed must not take the site down.  The
+	# eval must not overwrite the caller's $@.
 	my @ips;
+	local $@;
 	eval {
 		my $url = $DSHIELD_BASE . $today;
 		if(my $string = LWP::Simple::WithCache::get($url)) {
@@ -429,6 +431,47 @@ a throttled address.
 	{ type => 'boolean' }
 
 and throws L<Error::Simple> when the client is refused.
+
+=head3 SIDE EFFECTS
+
+Counts the request against the throttle, may download and cache the DShield list
+(for a day), sets C<< $info->status >> to 429 or 403 when it refuses, removes
+C<fbclid> from C<< $info->params >>, and remembers its verdict per address.  It
+leaves C<$@>, C<$_> and any pending C<alarm> as it found them.
+
+=head3 MESSAGES
+
+The text of each exception, where C<ADDR> is the client's address.  Those marked
+C<*> are also logged at warn, C<I<name> is blacklisted> at info:
+
+	ADDR: <robot> is blacklisted              the robot is one of Barkrowler, Masscan, Warebay, Majestic,
+	                                          wise-guys, zgrab, iodc, adscanner, SemrushBot, zoominfobot
+	ADDR has been throttled *                 status 429
+	ADDR: blocked connexion from <country> *  status 403
+	ADDR: IDS blocked connexion for <request> status 403, above security.ids_threshold (default 8)
+	ADDR: Blocked trawler *
+	ADDR: Blocked shellshocker for <referer> *
+	ADDR: Blocked attacker for ADDR *         SCRIPT_URI ends in /shell.php or /cmd.php
+	Dshield blocked connexion from ADDR *
+	Blocking possible jqic *                  the cookie mycustomtrackid is set
+	Either cache or config must be given      the DShield list has nowhere to be kept
+
+Not exceptions: a request for C</etc/passwd> in a GET parameter returns 0 with
+status 403 (logged at warn); a request that C<CGI::IDS> scores above 0 but not
+above the threshold is allowed and logged at info; C<Info not given> is logged
+at warn (or carped without a logger) and the client is allowed; C<Couldn't
+download URL> is logged at warn (or carped) and the client is allowed.
+
+=head3 FORMAL SPECIFICATION
+
+	Allow
+	  addr? : ADDRESS ∪ {⊥} ; r! : {0, 1} ; verdict : ADDRESS ⇸ (𝔹 × TIME)
+	  ───────────
+	  addr? = ⊥ ⇒ r! = 1
+	  addr? ∈ dom verdict ∧ now < expiry(verdict addr?) ⇒ r! = first(verdict addr?)
+	  otherwise: r! = 1 ∧ verdict' addr? = (1, now + 300), or the call raises
+	  an exception and verdict' addr? = (0, now + ttl) with ttl = 300, or the
+	  throttle interval when the refusal is a 429
 
 =head1 LIMITATIONS
 
