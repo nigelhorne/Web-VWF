@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>File: lib/Web/VWF/Throttle.pm</title>
+<style>
+
+/* --------------------------------------------------
+   CSS Variables (Light Mode Default)
+-------------------------------------------------- */
+
+:root {
+    --bg: #ffffff;
+    --text: #000000;
+    --table-header: #333;
+    --table-header-text: #ffffff;
+
+    --survived-1: #f8d7da;
+    --survived-2: #f5b7b1;
+    --survived-3: #ec7063;
+
+    --killed: #d4edda;
+    --border: #cccccc;
+}
+
+/* --------------------------------------------------
+   Dark Mode Overrides
+-------------------------------------------------- */
+
+html[data-theme='dark'] {
+    --bg: #1e1e1e;
+    --text: #dddddd;
+    --table-header: #222;
+    --table-header-text: #ffffff;
+
+    --survived-1: #5c2b2e;
+    --survived-2: #7b2c2f;
+    --survived-3: #a93226;
+
+    --killed: #1e4620;
+    --border: #555;
+}
+
+/* --------------------------------------------------
+   Global Styles
+-------------------------------------------------- */
+
+body {
+	font-family: sans-serif;
+	background: var(--bg);
+	color: var(--text);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--table-header-text);
+}
+
+.survived-1 { background-color: var(--survived-1); }
+.survived-2 { background-color: var(--survived-2); }
+.survived-3 { background-color: var(--survived-3); }
+
+.killed { background-color: var(--killed); }
+
+.legend {
+    border: 1px solid #ccc;
+    background: #fafafa;
+    padding: 10px;
+    margin: 15px 0;
+    font-size: 0.9em;
+}
+
+.legend pre {
+    background: #f4f4f4;
+    padding: 5px;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 20px;
+    vertical-align: middle;
+    border: 1px solid var(--border);
+}
+
+/* White box for non-mutated lines */
+.legend-box.none {
+	background-color: var(--bg);
+}
+
+/* --------------------------------------------------
+   Suggested Test Box Styling
+   Theme-aware and readable in light & dark modes
+-------------------------------------------------- */
+
+.suggested-test {
+    margin-top: 6px;
+    margin-bottom: 12px;
+
+    /* Use theme variables instead of hardcoded colors */
+    background: var(--bg);
+    color: var(--text);
+
+    padding: 8px;
+    border-radius: 4px;
+
+    /* Subtle border for visual separation */
+    border: 1px solid var(--border);
+}
+
+/* Label styling */
+.suggest-label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+/* Ensure the test code block inherits readable colors */
+.suggested-test pre {
+    background: transparent;   /* Prevent nested dark blocks */
+    color: inherit;            /* Match theme text color */
+    margin: 0;
+    font-family: monospace;
+}
+
+pre { line-height: 1.4; }
+
+pre > details {
+    margin: 0.2em 0;
+}
+
+pre > details:first-child {
+    margin-top: 0;
+}
+
+pre > details:last-child {
+    margin-bottom: 0;
+}
+
+pre details,
+pre summary,
+pre ul,
+pre li {
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+}
+
+.nav { margin-bottom: 1em; }
+
+.toggle {
+    float: right;
+    cursor: pointer;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+/* Tooltip container */
+.tooltip {
+	position: relative;
+	cursor: help;
+}
+
+/* Tooltip bubble */
+.tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background: var(--table-header);
+    color: var(--table-header-text);
+    padding: 6px 10px;
+    white-space: normal;
+    max-width: 300px;
+    min-width: 30ch;
+    font-size: 12px;
+    border-radius: 6px;
+    z-index: 1000;
+    margin-left: 10ch;   /* move tooltip ~10 characters to the right */
+}
+
+.mutant-details {
+	margin-left: 2em;
+	font-size: 0.9em;
+}
+
+/* Indent the list of mutations that displays when expanding by 8 characters */
+pre details.mutant-details ul {
+	padding-left: 8ch;
+	margin: 0.2em 0;
+}
+
+.mutant-details summary {
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.lcsaj-dot {
+    color: #5555ff;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-dot-uncovered {
+    color: #cc4444;
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+.lcsaj-tip {
+	position: relative;
+	display: inline-block;
+}
+
+.lcsaj-tip .lcsaj-tip-text {
+	visibility: hidden;
+	background-color: #333;
+	color: #fff;
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	white-space: nowrap;
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+}
+
+.lcsaj-tip:hover .lcsaj-tip-text {
+	visibility: visible;
+}
+
+.cpd-dot {
+    color: #cc8800;
+    font-size: 10px;
+    margin-right: 3px;
+    cursor: help;
+    text-decoration: none;
+}
+a.cpd-dot { cursor: pointer; }
+a.cpd-dot:hover { color: #ff8800; }
+
+.cpd-tip {
+    position: relative;
+    display: inline-block;
+}
+
+.cpd-tip .cpd-tip-text {
+    visibility: hidden;
+    background-color: #333;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.cpd-tip:hover .cpd-tip-text {
+    visibility: visible;
+}
+
+/* CPD drill-down page styles */
+.dup-line { background-color: #fff3cd; display: block; }
+.dup-line:hover { background-color: #ffe082; }
+.intra-dot { color: #9944cc; margin-right: 4px; cursor: help; text-decoration: none; }
+a.intra-dot { cursor: pointer; }
+a.intra-dot:hover { color: #7700bb; }
+.cpd-legend {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    display: inline-block;
+    padding: 6px 10px;
+    margin-bottom: 1em;
+    font-size: 0.9em;
+}
+
+</style>
+</head>
+<body>
+<button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+<h1>lib/Web/VWF/Throttle.pm</h1>
+<div class="nav"><a href="Utils.pm.html">⬅ Previous</a> <a href="../../../../index.html">Index</a>
+ <a href="Allow.pm.html">Next ➡</a></div><div class='summary'>
+<strong>Structural Coverage (Approximate)</strong><p>
+TER1 (Statement): 100.00%<br>
+TER2 (Branch): 93.33%<br>
+TER3 (LCSAJ): 100.0% (1/1)<br>
+Approximate LCSAJ segments: 31<br>
+</div>
+
+    <div class="legend">
+        <h3>LCSAJ Legend</h3>
+
+        <p>
+        <span class="lcsaj-dot">●</span>
+        <b>Covered</b> — this LCSAJ path was executed during testing.
+        </p>
+
+        <p>
+        <span class="lcsaj-dot-uncovered">●</span>
+        <b>Not covered</b> — this LCSAJ path was never executed. These are the paths to focus on.
+        </p>
+
+        <p>
+        Multiple dots on a line indicate that multiple control-flow paths begin at that line.
+        Hovering over any dot shows:
+        </p>
+
+        <pre>
+        start → end → jump
+        </pre>
+
+        <ul>
+        <li><b>start</b> – first line of the linear sequence</li>
+        <li><b>end</b> – last line before control flow changes</li>
+        <li><b>jump</b> – line execution jumps to next</li>
+        </ul>
+
+        <p>
+        Uncovered paths show <b>[NOT COVERED]</b> in the tooltip.
+	</p>
+    </div>
+
+		<div class="legend">
+			<h3>Mutant Testing Legend</h3>
+			<span class="legend-box survived-1"></span> Survived (tests missed this)
+			<span class="legend-box killed"></span> Killed (tests detected this)
+			<span class="legend-box none"></span> No mutation
+		</div>
+	<pre>
+<span class="">    1: package Web::VWF::Throttle;
+</span><span class="">    2: 
+</span><span class="">    3: # A Data::Throttler backend that keeps the throttle store intact where file
+</span><span class="">    4: # locks are mandatory.
+</span><span class="">    5: #
+</span><span class="">    6: # Data::Throttler&#39;s own YAML backend locks the store, then reads and rewrites it
+</span><span class="">    7: # by file name, opening a fresh handle for each of those.  Unix locks are
+</span><span class="">    8: # advisory, so a second handle is unaffected and the store round-trips.  Windows
+</span><span class="">    9: # locks are mandatory: as the documentation for LockFileEx puts it, &quot;if the
+</span><span class="">   10: # locking process opens the file a second time, it cannot access the specified
+</span><span class="">   11: # region through this second handle&quot;.  Every read and every write through the
+</span><span class="">   12: # new handle therefore fails there, Web::VWF::Display catches the exception and
+</span><span class="">   13: # removes the store it thinks is corrupt, and throttling quietly stops working -
+</span><span class="">   14: # which is a security feature turning itself off on one platform, silently.
+</span><span class="">   15: #
+</span><span class="">   16: # Nothing in Data::Throttler is wrong on its own terms: it uses a plain file as
+</span><span class="">   17: # a lock, and the file is meant to be rewritten.  The two together are what
+</span><span class="">   18: # Windows cannot do, so this backend keeps the store and the YAML format, and
+</span><span class="">   19: # does both the reading and the writing through the one handle that already
+</span><span class="">   20: # holds the lock.
+</span><span class="">   21: 
+</span><span class="">   22: use strict;
+</span><span class="">   23: use warnings;
+</span><span class="">   24: use autodie qw(:all);
+</span><span class="">   25: 
+</span><span class="">   26: use Data::Throttler ();	# For Data::Throttler::Backend::YAML, which this extends
+</span><span class="">   27: use File::Spec;
+</span><span class="">   28: use Params::Get;
+</span><span class="">   29: use Readonly;
+</span><span class="">   30: 
+</span><span class="">   31: use version; our $VERSION = version-&gt;declare(&#39;0.006.2&#39;);
+</span><span class="">   32: 
+</span><span class="">   33: # What a site gets when its configuration has no throttle settings
+</span><span class="">   34: Readonly::Scalar our $DEFAULT_MAX_ITEMS =&gt; 30;
+</span><span class="">   35: Readonly::Scalar our $DEFAULT_INTERVAL =&gt; 90;	# seconds
+</span><span class="">   36: 
+</span><span class="">   37: =encoding utf8
+</span><span class="">   38: 
+</span><span class="">   39: =head1 NAME
+</span><span class="">   40: 
+</span><span class="">   41: Web::VWF::Throttle - persistent request throttling that works on Windows too
+</span><span class="">   42: 
+</span><span class="">   43: =head1 VERSION
+</span><span class="">   44: 
+</span><span class="">   45: Version 0.006.2
+</span><span class="">   46: 
+</span><span class="">   47: =head1 SYNOPSIS
+</span><span class="">   48: 
+</span><span class="">   49: 	use Data::Throttler;
+</span><span class="">   50: 	use Web::VWF::Throttle;	# Defines the &#39;VWF&#39; backend
+</span><span class="">   51: 
+</span><span class="">   52: 	if(Web::VWF::Throttle::over_limit(config =&gt; $config, info =&gt; $info, key =&gt; $ENV{&#39;REMOTE_ADDR&#39;})) {
+</span><span class="">   53: 		# refuse the request
+</span><span class="">   54: 	}
+</span><span class="">   55: 
+</span><span class="">   56: 	# or use the backend directly
+</span><span class="">   57: 	my $throttler = Data::Throttler-&gt;new(
+</span><span class="">   58: 		max_items =&gt; 30,
+</span><span class="">   59: 		interval =&gt; 90,
+</span><span class="">   60: 		backend =&gt; &#39;VWF&#39;,
+</span><span class="">   61: 		backend_options =&gt; { db_file =&gt; &#39;/path/to/throttle&#39; },
+</span><span class="">   62: 	);
+</span><span class="">   63: 
+</span><span class="">   64: =head1 DESCRIPTION
+</span><span class="">   65: 
+</span><span class="">   66: C&lt;Data::Throttler&gt; builds its backend class name from the C&lt;backend&gt; option, so
+</span><span class="">   67: requesting C&lt;&lt; backend =&gt; &#39;VWF&#39; &gt;&gt; asks for C&lt;Data::Throttler::Backend::VWF&gt;.
+</span><span class="">   68: This module provides that class, inheriting everything from
+</span><span class="">   69: C&lt;Data::Throttler::Backend::YAML&gt; except the two methods that touch the store.
+</span><span class="">   70: The package is deliberately in Data::Throttler&#39;s namespace, because that is where
+</span><span class="">   71: Data::Throttler looks, so it is not indexed by PAUSE as part of this distribution
+</span><span class="">   72: (see C&lt;no_index&gt; in F&lt;Makefile.PL&gt;) and nothing else here should be added to it.
+</span><span class="">   73: 
+</span><span class="">   74: The YAML backend locks the store and then opens it again by name to read it and
+</span><span class="">   75: to rewrite it.  That is fine where locks are advisory, which is what they are on
+</span><span class="">   76: Unix.  Windows locks are mandatory: a process that opens the file a second time
+</span><span class="">   77: cannot read or write the locked region through that second handle, so the store
+</span><span class="">   78: can be neither loaded nor saved, and a caller that treats a broken store as a
+</span><span class="">   79: reason to carry on unthrottled will never throttle anyone.  Both methods here
+</span><span class="">   80: use the handle that holds the lock instead, which is allowed to read and write
+</span><span class="">   81: its own locked region on every platform.
+</span><span class="">   82: 
+</span><span class="">   83: The file keeps the YAML format and layout that C&lt;Data::Throttler&gt; writes, so an
+</span><span class="">   84: existing store carries on being used, and it can still be read by the backend it
+</span><span class="">   85: came from.
+</span><span class="">   86: 
+</span><span class="">   87: =head1 WHEN THE STORE CANNOT BE USED
+</span><span class="">   88: 
+</span><span class="">   89: A store that cannot be opened, locked or written leaves the framework unable to
+</span><span class="">   90: throttle anybody.  The request is then served unthrottled, which is a decision
+</span><span class="">   91: rather than an accident:
+</span><span class="">   92: 
+</span><span class="">   93: =over 4
+</span><span class="">   94: 
+</span><span class="">   95: =item * Throttling protects capacity, not privilege
+</span><span class="">   96: 
+</span><span class="">   97: It grants access to nothing and hides nothing.  A request served while the
+</span><span class="">   98: store is unusable is still subject to the country blacklist, to the intrusion
+</span><span class="">   99: detection beside it in the same block, and to every check the caller makes
+</span><span class="">  100: afterwards.
+</span><span class="">  101: 
+</span><span class="">  102: =item * The failure is this machine&#39;s, not the client&#39;s
+</span><span class="">  103: 
+</span><span class="">  104: Failing closed would answer every visitor with C&lt;429&gt; for a fault of the
+</span><span class="">  105: server.  The store normally lives in the site&#39;s temporary directory, so a
+</span><span class="">  106: filesystem that is full, mounted read-only or left with the wrong ownership
+</span><span class="">  107: would take the whole site down - and the throttle, whose purpose is to keep the
+</span><span class="">  108: site serving, would be what brought it down.
+</span><span class="">  109: 
+</span><span class="">  110: =item * It is not quiet
+</span><span class="">  111: 
+</span><span class="">  112: The failure is reported at error level on each request that meets it, because a
+</span><span class="">  113: site that has stopped throttling anybody is a security problem rather than a
+</span><span class="">  114: warning.  A store that cannot be I&lt;parsed&gt; is a different case and heals itself:
+</span><span class="">  115: C&lt;load()&gt; returns an empty store, C&lt;backend_store_ok()&gt; says so, and the caller
+</span><span class="">  116: rebuilds the bucket chain over the unusable file.  A store that parses but holds
+</span><span class="">  117: no bucket chain parameters is healed the same way, and just as quietly - see
+</span><span class="">  118: L&lt;/_chain_is_usable&gt;.
+</span><span class="">  119: 
+</span><span class="">  120: =item * And nothing is deleted
+</span><span class="">  121: 
+</span><span class="">  122: The store belongs to every client, so deleting it discards their counters, and a
+</span><span class="">  123: backend that cannot be used is not repaired by removing its file.
+</span><span class="">  124: 
+</span><span class="">  125: =back
+</span><span class="">  126: 
+</span><span class="">  127: A site that needs a hard limit even while the store is unusable needs a check
+</span><span class="">  128: that does not depend on the store: at the form or the page that has to be
+</span><span class="">  129: protected, rather than here.
+</span><span class="">  130: 
+</span><span class="">  131: =head1 FUNCTIONS
+</span><span class="">  132: 
+</span><span class="">  133: =head2 over_limit
+</span><span class="">  134: 
+</span><span class="">  135: Purpose: count a request and say whether its client is over the limit.  This is
+</span><span class="">  136: what L&lt;Web::VWF::Allow&gt; and L&lt;Web::VWF::Display&gt; call, each with a key of its
+</span><span class="">  137: own so that one request is not counted twice against the same limit.
+</span><span class="">  138: 
+</span><span class="">  139: Args: C&lt;info&gt; (a L&lt;CGI::Info&gt;, for the temporary directory) and C&lt;key&gt; (who is
+</span><span class="">  140: being counted), both required; C&lt;config&gt;, whose C&lt;throttle&gt; settings give
+</span><span class="">  141: C&lt;max_items&gt;, C&lt;interval&gt; and C&lt;file&gt;; and C&lt;logger&gt;.
+</span><span class="">  142: 
+</span><span class="">  143: Returns: 1 if the client is over the limit, else 0.  It is also 0 when the store
+</span><span class="">  144: cannot be used, which is logged at error level.
+</span><span class="">  145: 
+</span><span class="">  146: Side Effects: records the request in the store.
+</span><span class="">  147: 
+</span><span class="">  148: =head3 EXAMPLE
+</span><span class="">  149: 
+</span><span class="">  150: 	my $refuse = Web::VWF::Throttle::over_limit(
+</span><span class="">  151: 		config =&gt; { throttle =&gt; { max_items =&gt; 5, interval =&gt; 60 } },
+</span><span class="">  152: 		info =&gt; CGI::Info-&gt;new(),
+</span><span class="">  153: 		key =&gt; &#39;192.0.2.1&#39;,
+</span><span class="">  154: 	);
+</span><span class="">  155: 
+</span><span class="">  156: =head3 API SPECIFICATION
+</span><span class="">  157: 
+</span><span class="">  158: =head4 INPUT
+</span><span class="">  159: 
+</span><span class="">  160: 	{
+</span><span class="">  161: 		info =&gt; { type =&gt; &#39;object&#39; },
+</span><span class="">  162: 		key =&gt; { type =&gt; &#39;string&#39;, min =&gt; 1 },
+</span><span class="">  163: 		config =&gt; { type =&gt; &#39;hashref&#39;, optional =&gt; 1 },
+</span><span class="">  164: 		logger =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  165: 	}
+</span><span class="">  166: 
+</span><span class="">  167: =head4 OUTPUT
+</span><span class="">  168: 
+</span><span class="">  169: 	{ type =&gt; &#39;boolean&#39; }
+</span><span class="">  170: 
+</span><span class="">  171: =head3 MESSAGES
+</span><span class="">  172: 
+</span><span class="">  173: 	Message                              Meaning                    Resolution
+</span><span class="">  174: 	Not throttling: can&#39;t use FILE: ...  The store failed, so the   Check the file&#39;s
+</span><span class="">  175: 	                                     request is let through     owner and the disc
+</span><span class="">  176: 
+</span><span class="">  177: The message is logged at error level, and only when a C&lt;logger&gt; is given.  The
+</span><span class="">  178: defaults, with no C&lt;throttle&gt; setting, are C&lt;$DEFAULT_MAX_ITEMS&gt; (30) in
+</span><span class="">  179: C&lt;$DEFAULT_INTERVAL&gt; (90) seconds.  C&lt;over_limit&gt; leaves C&lt;$@&gt;, C&lt;$_&gt; and any
+</span><span class="">  180: pending C&lt;alarm&gt; as it found them.
+</span><span class="">  181: 
+</span><span class="">  182: =head3 FORMAL SPECIFICATION
+</span><span class="">  183: 
+</span><span class="">  184: 	OverLimit
+</span><span class="">  185: 	  key? : STRING ; r! : {0, 1} ; count : STRING &acirc;&#134;&#146; &acirc;&#132;&#149; (within the last interval)
+</span><span class="">  186: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  187: 	  store usable &acirc;&#135;&#146; count&#39; key? = count key? + 1 &acirc;&#136;&sect; (r! = 1 &acirc;&#135;&#148; count&#39; key? &gt; max_items)
+</span><span class="">  188: 	  store not usable &acirc;&#135;&#146; r! = 0
+</span><span class="">  189: 
+</span><span class="">  190: =cut
+</span><span class="">  191: 
+</span><span class="">  192: sub over_limit
+</span><span class="">  193: {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">194 → 212 → 217</span></span>  194: 	my $args = Params::Get::get_params(undef, @_);
+</span><span class="">  195: 
+</span><span class="">  196: 	my $settings = ($args-&gt;{&#39;config&#39;} &amp;&amp; $args-&gt;{&#39;config&#39;}-&gt;{&#39;throttle&#39;}) || {};
+</span><span class="">  197: 	my $db_file = $settings-&gt;{&#39;file&#39;} // File::Spec-&gt;catfile($args-&gt;{&#39;info&#39;}-&gt;tmpdir(), &#39;throttle&#39;);
+</span><span class="">  198: 
+</span><span class="">  199: 	# The eval only finds out whether the client is over the limit; a store that
+</span><span class="">  200: 	# cannot be used lets the request through (see WHEN THE STORE CANNOT BE USED).
+</span><span class="">  201: 	# It must not overwrite the caller&#39;s $@.
+</span><span class="">  202: 	local $@;
+</span><span class="">  203: 	my $over = eval {
+</span><span class="">  204: 		my $throttler = Data::Throttler-&gt;new(
+</span><span class="">  205: 			max_items =&gt; $settings-&gt;{&#39;max_items&#39;} // $DEFAULT_MAX_ITEMS,
+</span><span class="">  206: 			interval =&gt; $settings-&gt;{&#39;interval&#39;} // $DEFAULT_INTERVAL,
+</span><span class="">  207: 			backend =&gt; &#39;VWF&#39;,
+</span><span class="">  208: 			backend_options =&gt; { db_file =&gt; $db_file },
+</span><span class="">  209: 		);
+</span><span class="">  210: 		$throttler &amp;&amp; !$throttler-&gt;try_push(key =&gt; $args-&gt;{&#39;key&#39;});
+</span><span class="">  211: 	};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  212: 	if(my $error = $@) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  213: 		$args-&gt;{&#39;logger&#39;}-&gt;error(&quot;Not throttling: can&#39;t use $db_file: $error&quot;) if($args-&gt;{&#39;logger&#39;});
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  214: 		return 0;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  215: 	}
+</span><span class="">  216: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  217: 	return $over ? 1 : 0;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  218: }
+</span><span class="">  219: 
+</span><span class="">  220: =head1 METHODS
+</span><span class="">  221: 
+</span><span class="">  222: These are the methods of C&lt;Data::Throttler::Backend::VWF&gt;, not of
+</span><span class="">  223: C&lt;Web::VWF::Throttle&gt;.
+</span><span class="">  224: 
+</span><span class="">  225: =head2 load
+</span><span class="">  226: 
+</span><span class="">  227: Purpose: read the store, through the locked handle when there is one.
+</span><span class="">  228: 
+</span><span class="">  229: A store whose chain carries no bucket chain parameters comes back without that
+</span><span class="">  230: chain, so that the caller rebuilds it silently rather than after comparing two
+</span><span class="">  231: undefined values with the ones it was given - see L&lt;/_chain_is_usable&gt;.
+</span><span class="">  232: 
+</span><span class="">  233: Returns: the throttler&#39;s data, with its bucket chain restored.  A store that
+</span><span class="">  234: cannot be parsed, is not a hash, or has a chain without C&lt;max_items&gt; and
+</span><span class="">  235: C&lt;interval&gt; gives a hash without a C&lt;chain&gt;, silently.  The input record
+</span><span class="">  236: separator and C&lt;$_&gt; are left as they were.
+</span><span class="">  237: 
+</span><span class="">  238: =head3 FORMAL SPECIFICATION
+</span><span class="">  239: 
+</span><span class="">  240: 	Load
+</span><span class="">  241: 	  store : STRING ; r! : DATA
+</span><span class="">  242: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  243: 	  usable(store) &acirc;&#135;&#146; r! = parse(store)
+</span><span class="">  244: 	  &Acirc;&not; usable(store) &acirc;&#135;&#146; chain &acirc;&#136;&#137; dom r!
+</span><span class="">  245: 
+</span><span class="">  246: =head3 API SPECIFICATION
+</span><span class="">  247: 
+</span><span class="">  248: =head4 INPUT
+</span><span class="">  249: 
+</span><span class="">  250: 	{}	# no arguments
+</span><span class="">  251: 
+</span><span class="">  252: =head4 OUTPUT
+</span><span class="">  253: 
+</span><span class="">  254: 	{ type =&gt; &#39;hashref&#39; }
+</span><span class="">  255: 
+</span><span class="">  256: =cut
+</span><span class="">  257: 
+</span><span class="">  258: # Deliberately outside the Web::VWF:: namespace: Data::Throttler looks its backends up
+</span><span class="">  259: # as Data::Throttler::Backend::&lt;name&gt;.  Makefile.PL&#39;s no_index keeps it out of PAUSE.
+</span><span class="">  260: package Data::Throttler::Backend::VWF;
+</span><span class="">  261: 
+</span><span class="">  262: use Carp qw(croak);
+</span><span class="">  263: 
+</span><span class="">  264: use base &#39;Data::Throttler::Backend::YAML&#39;;
+</span><span class="">  265: 
+</span><span class="">  266: sub load
+</span><span class="">  267: {
+</span><span class="">  268: 	my $self = shift;
+</span><span class="">  269: 
+</span><span class="">  270: 	# Nothing is locked while the store is being created, so the parent&#39;s
+</span><span class="">  271: 	# by-name read is both correct and the only thing that can work
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  272: 	return $self-&gt;SUPER::load() unless $self-&gt;{&#39;fh&#39;};
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  273: 
+</span><span class="">  274: 	my $fh = $self-&gt;{&#39;fh&#39;};
+</span><span class="">  275: 
+</span><span class="">  276: 	# A seek flushes anything written by the previous save and puts the
+</span><span class="">  277: 	# read position back at the start of the file
+</span><span class="">  278: 	seek($fh, 0, 0) or return $self-&gt;SUPER::load();
+</span><span class="">  279: 
+</span><span class="">  280: 	my $yaml = do {
+</span><span class="">  281: 		local $/;
+</span><span class="">  282: 		&lt;$fh&gt;;
+</span><span class="">  283: 	};
+</span><span class="">  284: 
+</span><span class="">  285: 	# A store that cannot be parsed is no longer deleted by the caller, which
+</span><span class="">  286: 	# now leaves it alone and reports the failure, so it has to be rebuilt
+</span><span class="">  287: 	# here instead.  Reporting nothing is what asks for that: backend_store_ok()
+</span><span class="">  288: 	# below sees no bucket chain, Data::Throttler creates a fresh one and saves
+</span><span class="">  289: 	# it over the unusable file.
+</span><span class="">  290: 	# YAML warns its way through garbage before it dies; the store is about to
+</span><span class="">  291: 	# be rebuilt, so that noise would only fill the error log
+</span><span class="">  292: 	my $data = eval { local $SIG{__WARN__} = sub { }; YAML::Load($yaml) };
+</span><span class="">  293: 	$data = {} if($@ || ref($data) ne &#39;HASH&#39;);
+</span><span class="">  294: 	$self-&gt;native_classes_restore($data);
+</span><span class="">  295: 
+</span><span class="">  296: 	# A store that parses but holds no bucket chain parameters is the one case
+</span><span class="">  297: 	# Data::Throttler cannot rebuild quietly.  native_classes_restore() has
+</span><span class="">  298: 	# just blessed its chain into a bucket chain, so backend_store_ok() would
+</span><span class="">  299: 	# call the store usable, and Data::Throttler then compares that chain&#39;s
+</span><span class="">  300: 	# max_items and interval - both undef - with the ones it was given.  That
+</span><span class="">  301: 	# comparison warns once per value and then reports the parameters as
+</span><span class="">  302: 	# changed, discarding a chain that was never usable to begin with.
+</span><span class="">  303: 	#
+</span><span class="">  304: 	# A store handed back without that chain never reaches the comparison: the
+</span><span class="">  305: 	# `if($data-&gt;{chain} and ...)` in Data::Throttler&#39;s new() is false, and
+</span><span class="">  306: 	# backend_store_ok() below says the chain cannot be reused, which is what
+</span><span class="">  307: 	# makes it build a chain - with the parameters it was given - and save the
+</span><span class="">  308: 	# store.  The repair is the one that happened before, minus the warnings.
+</span><span class="">  309: 	delete $data-&gt;{&#39;chain&#39;} unless($self-&gt;_chain_is_usable($data-&gt;{&#39;chain&#39;}));
+</span><span class="">  310: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  311: 	return $data;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  312: }
+</span><span class="">  313: 
+</span><span class="">  314: =head2 backend_store_ok
+</span><span class="">  315: 
+</span><span class="">  316: Purpose: whether the store holds a bucket chain that can be reused.
+</span><span class="">  317: 
+</span><span class="">  318: An unreadable or unparsable store used to be deleted by C&lt;Web::VWF::Display&gt;
+</span><span class="">  319: so that the next request would write a fresh one.  That deletion is gone, so the
+</span><span class="">  320: rebuild happens here: a false return makes C&lt;Data::Throttler&gt; create the chain
+</span><span class="">  321: again and save it over the unusable file, without a moment in which another
+</span><span class="">  322: request can find no store at all.
+</span><span class="">  323: 
+</span><span class="">  324: Returns: true if the store can be reused.  A store that does not exist yet can;
+</span><span class="">  325: one that cannot be parsed, or whose chain lacks its parameters, cannot.
+</span><span class="">  326: 
+</span><span class="">  327: =head3 FORMAL SPECIFICATION
+</span><span class="">  328: 
+</span><span class="">  329: 	BackendStoreOk
+</span><span class="">  330: 	  r! : &eth;&#157;&#148;&sup1;
+</span><span class="">  331: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  332: 	  r! &acirc;&#135;&#148; (&Acirc;&not; exists(db_file) &acirc;&#136;&uml; usable(parse(db_file)))
+</span><span class="">  333: 
+</span><span class="">  334: =head3 API SPECIFICATION
+</span><span class="">  335: 
+</span><span class="">  336: =head4 INPUT
+</span><span class="">  337: 
+</span><span class="">  338: 	{}	# no arguments
+</span><span class="">  339: 
+</span><span class="">  340: =head4 OUTPUT
+</span><span class="">  341: 
+</span><span class="">  342: 	{ type =&gt; &#39;boolean&#39; }
+</span><span class="">  343: 
+</span><span class="">  344: =cut
+</span><span class="">  345: 
+</span><span class="">  346: sub backend_store_ok
+</span><span class="">  347: {
+</span><span class="">  348: 	my $self = shift;
+</span><span class="">  349: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  350: 	return 1 unless(-f $self-&gt;{&#39;db_file&#39;});
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  351: 
+</span><span class="">  352: 	my $data = eval { $self-&gt;load() };
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  353: 	return 0 if($@ || ref($data) ne &#39;HASH&#39;);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  354: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  355: 	return $self-&gt;_chain_is_usable($data-&gt;{&#39;chain&#39;});
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  356: }
+</span><span class="">  357: 
+</span><span class="">  358: =head2 _chain_is_usable
+</span><span class="">  359: 
+</span><span class="">  360: Purpose: whether a chain loaded from the store carries the parameters
+</span><span class="">  361: C&lt;Data::Throttler&gt; compares a store against.
+</span><span class="">  362: 
+</span><span class="">  363: A chain is usable when it is a bucket chain that knows the C&lt;max_items&gt; and
+</span><span class="">  364: C&lt;interval&gt; it was built with.  C&lt;chain: {}&gt; in a store is the case this
+</span><span class="">  365: catches: it parses, it restores to a bucket chain, and it has neither parameter
+</span><span class="">  366: on it - so C&lt;Data::Throttler&gt; would compare two undefined values against the
+</span><span class="">  367: configured ones, and rebuild the chain after reporting the change.
+</span><span class="">  368: 
+</span><span class="">  369: Returns: true if the chain can be reused as it stands.
+</span><span class="">  370: 
+</span><span class="">  371: =head3 API SPECIFICATION
+</span><span class="">  372: 
+</span><span class="">  373: =head4 INPUT
+</span><span class="">  374: 
+</span><span class="">  375: 	{ chain =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 } }	# positional; anything is accepted
+</span><span class="">  376: 
+</span><span class="">  377: =head4 OUTPUT
+</span><span class="">  378: 
+</span><span class="">  379: 	{ type =&gt; &#39;boolean&#39; }
+</span><span class="">  380: 
+</span><span class="">  381: =cut
+</span><span class="">  382: 
+</span><span class="">  383: sub _chain_is_usable
+</span><span class="">  384: {
+</span><span class="">  385: 	# No invocant to use: the only thing this reads is the chain it is handed
+</span><span class="">  386: 	my(undef, $chain) = @_;
+</span><span class="">  387: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  388: 	return 0 unless(ref($chain) eq &#39;Data::Throttler::BucketChain&#39;);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  389: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  390: 	return defined($chain-&gt;{&#39;max_items&#39;}) &amp;&amp; defined($chain-&gt;{&#39;interval&#39;});
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  391: }
+</span><span class="">  392: 
+</span><span class="">  393: =head2 save
+</span><span class="">  394: 
+</span><span class="">  395: Purpose: write the store, through the locked handle when there is one.
+</span><span class="">  396: 
+</span><span class="">  397: Returns: true.  Dies when the store cannot be rewound, truncated or written
+</span><span class="">  398: through the locked handle, with one of:
+</span><span class="">  399: 
+</span><span class="">  400: 	Can&#39;t rewind FILE: REASON
+</span><span class="">  401: 	Can&#39;t truncate FILE: REASON
+</span><span class="">  402: 	Can&#39;t write FILE: REASON
+</span><span class="">  403: 
+</span><span class="">  404: Without a locked handle (the store is being created) the parent class writes it.
+</span><span class="">  405: 
+</span><span class="">  406: =head3 FORMAL SPECIFICATION
+</span><span class="">  407: 
+</span><span class="">  408: 	Save
+</span><span class="">  409: 	  data? : DATA
+</span><span class="">  410: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  411: 	  contents(db_file&#39;) = dump(data?)   (nothing of the old contents is left)
+</span><span class="">  412: 
+</span><span class="">  413: =head3 API SPECIFICATION
+</span><span class="">  414: 
+</span><span class="">  415: =head4 INPUT
+</span><span class="">  416: 
+</span><span class="">  417: 	{ data =&gt; { type =&gt; &#39;hashref&#39; } }	# positional
+</span><span class="">  418: 
+</span><span class="">  419: =head4 OUTPUT
+</span><span class="">  420: 
+</span><span class="">  421: 	{ type =&gt; &#39;boolean&#39; }
+</span><span class="">  422: 
+</span><span class="">  423: =cut
+</span><span class="">  424: 
+</span><span class="">  425: sub save
+</span><span class="">  426: {
+</span><span class="">  427: 	my($self, $data) = @_;
+</span><span class="">  428: 
+</span><span class="">  429: 	# Before the first lock the store is being created - see load() above
+</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  430: 	return $self-&gt;SUPER::save($data) unless $self-&gt;{&#39;fh&#39;};
+</span>
+					<details class="mutant-details">
+					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
+					<ul>
+				<li><b>BOOL_NEGATE_430_2: Negate boolean return expression</b><br>MEDIUM: Add tests asserting both true and false outcomes
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Boolean branch test suggestion
+ok( !func(INPUT), &#39;Verify boolean branch behaviour&#39; );
+</pre>
+								</div>
+							</li><li><b>RETURN_UNDEF_430_2: Replace return expression with undef</b><br>LOW: Mutation survived, but impact may be minor
+
+								<div class="suggested-test">
+								<div class="suggest-label">🧪 Suggested Test</div>
+								<pre># Return value assertion
+is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
+</pre>
+								</div>
+							</li></ul></details>
+<span class="">  431: 
+</span><span class="">  432: 	my $fh = $self-&gt;{&#39;fh&#39;};
+</span><span class="">  433: 
+</span><span class="">  434: 	# Rewrite in place through the handle that owns the lock, rather than
+</span><span class="">  435: 	# opening a second one: that is the whole point of this module
+</span><span class="">  436: 	seek($fh, 0, 0) or croak &quot;Can&#39;t rewind $self-&gt;{&#39;db_file&#39;}: $!&quot;;
+</span><span class="">  437: 	truncate($fh, 0) or croak &quot;Can&#39;t truncate $self-&gt;{&#39;db_file&#39;}: $!&quot;;
+</span><span class="">  438: 	print {$fh} YAML::Dump($data) or croak &quot;Can&#39;t write $self-&gt;{&#39;db_file&#39;}: $!&quot;;
+</span><span class="">  439: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  440: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  441: }
+</span><span class="">  442: 
+</span><span class="">  443: 1;
+</span><span class="">  444: 
+</span><span class="">  445: =head1 AUTHOR
+</span><span class="">  446: 
+</span><span class="">  447: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  448: 
+</span><span class="">  449: =head1 LICENCE AND COPYRIGHT
+</span><span class="">  450: 
+</span><span class="">  451: Copyright 2010-2026 Nigel Horne.
+</span><span class="">  452: 
+</span><span class="">  453: Usage is subject to the GPL2 licence terms.
+</span><span class="">  454: If you use it,
+</span><span class="">  455: please let me know.
+</span><span class="">  456: 
+</span><span class="">  457: =cut
+</span></pre>
+
+<script>
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+}
+
+(function() {
+    const saved = localStorage.getItem('theme');
+    if(saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+    }
+})();
+
+document.addEventListener("mousemove", function(e) {
+	document.querySelectorAll(".lcsaj-tip-text, .cpd-tip-text").forEach(function(tip) {
+		tip.style.left = (e.clientX + 12) + "px";
+		tip.style.top  = (e.clientY + 12) + "px";
+	});
+});
+</script>
+</body>
+</html>
+	

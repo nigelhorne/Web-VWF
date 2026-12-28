@@ -291,10 +291,10 @@ a.intra-dot:hover { color: #7700bb; }
 <button class="toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
 <h1>lib/Web/VWF/Utils.pm</h1>
 <div class="nav"><a href="../VWF.pm.html">⬅ Previous</a> <a href="../../../../index.html">Index</a>
- <a href="Display/table.pm.html">Next ➡</a></div><div class='summary'>
+ <a href="Throttle.pm.html">Next ➡</a></div><div class='summary'>
 <strong>Structural Coverage (Approximate)</strong><p>
 TER1 (Statement): 91.28%<br>
-TER2 (Branch): 83.80%<br>
+TER2 (Branch): 84.51%<br>
 TER3 (LCSAJ): 91.3% (21/23)<br>
 Approximate LCSAJ segments: 143<br>
 </div>
@@ -386,7 +386,7 @@ Approximate LCSAJ segments: 143<br>
 </span><span class="">   45: 
 </span><span class="">   46: =head1 VERSION
 </span><span class="">   47: 
-</span><span class="">   48: Version 0.006.1
+</span><span class="">   48: Version 0.006.2
 </span><span class="">   49: 
 </span><span class="survived-1 tooltip" data-tooltip="Mutation survived. Add targeted tests to validate this branch.">   50: =cut
 </span>
@@ -396,7 +396,7 @@ Approximate LCSAJ segments: 143<br>
 				<li><b>COND_INV_50_2: Invert condition if to unless</b><br>MEDIUM: Add tests asserting both true and false outcomes
 </li></ul></details>
 <span class="">   51: 
-</span><span class="">   52: use version; our $VERSION = version-&gt;declare(&#39;0.006.1&#39;);
+</span><span class="">   52: use version; our $VERSION = version-&gt;declare(&#39;0.006.2&#39;);
 </span><span class="">   53: 
 </span><span class="">   54: use v5.20;
 </span><span class="">   55: use strict;
@@ -609,142 +609,142 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </span><span class="">  217: 
 </span><span class="">  218: 	{ type =&gt; &#39;object&#39; }
 </span><span class="">  219: 
-</span><span class="">  220: =cut
+</span><span class="">  220: =head3 SIDE EFFECTS, MESSAGES
 </span><span class="">  221: 
-</span><span class="">  222: sub create_disc_cache {
-</span><span class="">  223: 	my $args = Params::Get::get_params(undef, @_);
-</span><span class="">  224: 	return _create_cache(&#39;disc_cache&#39;, $args);
-</span><span class="">  225: }
+</span><span class="">  222: The CACHEDIR directory is created when it is missing.  An unavailable driver
+</span><span class="">  223: falls back (File for the disc cache, Memory for the memory one), logging at warn
+</span><span class="">  224: C&lt;CHI driver X not available, falling back to Y&gt;.  A missing driver is logged at
+</span><span class="">  225: info: C&lt;No driver specified for E&lt;lt&gt;cache_typeE&lt;gt&gt;, using X&gt;.  Exceptions:
 </span><span class="">  226: 
-</span><span class="">  227: =head2 create_memory_cache
-</span><span class="">  228: 
-</span><span class="">  229: Initialize a memory-based cache using the CHI module.
-</span><span class="">  230: Supports multiple cache drivers, including SharedMem, Memory, and Redis.
-</span><span class="">  231: 
-</span><span class="">  232: Parameters:
-</span><span class="">  233: - config: Configuration hash reference (required)
-</span><span class="">  234: - logger: Logger object (optional)
-</span><span class="">  235: - namespace: Cache namespace (optional)
-</span><span class="">  236: - root_dir: Root directory override (optional)
-</span><span class="">  237: 
-</span><span class="">  238: Returns: CHI cache object
-</span><span class="">  239: 
-</span><span class="">  240: =head3 API SPECIFICATION
+</span><span class="">  227: 	config is not optional                                  (Error::Simple)
+</span><span class="">  228: 	Failed to create &lt;cache_type&gt; cache with driver X: ...  (Error::Simple; also logged at error)
+</span><span class="">  229: 	Cache configuration must be a hash reference
+</span><span class="">  230: 	Invalid driver &#39;X&#39;. Valid drivers: Memory, BerkeleyDB, DBI, Redis, Memcached, SharedMem, File, Null
+</span><span class="">  231: 	port must be a positive integer                         (also shm_size, max_size)
+</span><span class="">  232: 	Port must be between 1 and 65535
+</span><span class="">  233: 	Memory cache cannot have both global and datastore
+</span><span class="">  234: 	File-based cache drivers require &#39;root_dir&#39; parameter
+</span><span class="">  235: 	Root directory &#39;X&#39; does not exist or is not writable
+</span><span class="">  236: 	DBI driver requires &#39;connect&#39; parameter
+</span><span class="">  237: 	SharedMem driver requires &#39;shm_key&#39; parameter
+</span><span class="">  238: 	Port not specified for server &#39;X&#39;
+</span><span class="">  239: 	Invalid server format: &#39;X&#39; (expected host:port)
+</span><span class="">  240: 	Invalid port number: N
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  241: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  242: =head4 INPUT
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  242: =head3 FORMAL SPECIFICATION
 </span><span class="">  243: 
-</span><span class="">  244: 	{
-</span><span class="">  245: 		config =&gt; { type =&gt; &#39;hashref&#39; },
-</span><span class="">  246: 		logger =&gt; { type =&gt; &#39;object&#39;, can =&gt; &#39;debug&#39;, optional =&gt; 1 },
-</span><span class="">  247: 		namespace =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
-</span><span class="">  248: 		root_dir =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
-</span><span class="">  249: 	}
+</span><span class="">  244: 	CreateCache
+</span><span class="">  245: 	  config? : CONFIG ; r! : CHI
+</span><span class="">  246: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  247: 	  config? &acirc;&#137;&nbsp; &acirc;&#138;&yen; &acirc;&#136;&sect; driver(config?) &acirc;&#136;&#136; DRIVERS &acirc;&#136;&sect; r! = CHI.new(driver&#39;)
+</span><span class="">  248: 
+</span><span class="">  249: =cut
 </span><span class="">  250: 
-</span><span class="">  251: =head4 OUTPUT
-</span><span class="">  252: 
-</span><span class="">  253: 	{ type =&gt; &#39;object&#39; }
-</span><span class="">  254: 
-</span><span class="">  255: =cut
-</span><span class="">  256: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  257: sub create_memory_cache {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  258: 	my $args = Params::Get::get_params(undef, @_);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  259: 	return _create_cache(&#39;memory_cache&#39;, $args);
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  260: }
-</span><span class="">  261: 
-</span><span class="">  262: # Private helper functions
-</span><span class="">  263: 
-</span><span class="">  264: sub _create_cache($cache_type, $args) {
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">265 → 275 → 283</span></span>  265: 	my $config = $args-&gt;{&#39;config&#39;};
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  266: 	throw Error::Simple(&#39;config is not optional&#39;) unless($config);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  267: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  268: 	_validate_cache_config($config, $cache_type);
-</span><span class="">  269: 
-</span><span class="">  270: 	my $logger = $args-&gt;{&#39;logger&#39;};
-</span><span class="">  271: 	my $cache_config = $config-&gt;{$cache_type} || {};
-</span><span class="">  272: 	my $driver = $cache_config-&gt;{driver};
-</span><span class="">  273: 
-</span><span class="">  274: 	# Set default driver with fallback strategy
-</span><span class="">  275: 	unless (defined $driver) {
-</span><span class="">  276: 		$driver = _get_default_driver($cache_type, $logger);
-</span><span class="">  277: 		if ($logger) {
-</span><span class="">  278: 			$logger-&gt;info(&quot;No driver specified for $cache_type, using $driver&quot;);
-</span><span class="">  279: 		}
-</span><span class="">  280: 	}
+</span><span class="">  251: sub create_disc_cache {
+</span><span class="">  252: 	my $args = Params::Get::get_params(undef, @_);
+</span><span class="">  253: 	return _create_cache(&#39;disc_cache&#39;, $args);
+</span><span class="">  254: }
+</span><span class="">  255: 
+</span><span class="">  256: =head2 create_memory_cache
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  257: 
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  258: Initialize a memory-based cache using the CHI module.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  259: Supports multiple cache drivers, including SharedMem, Memory, and Redis.
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  260: 
+</span><span class="">  261: Parameters:
+</span><span class="">  262: - config: Configuration hash reference (required)
+</span><span class="">  263: - logger: Logger object (optional)
+</span><span class="">  264: - namespace: Cache namespace (optional)
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  265: - root_dir: Root directory override (optional)
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  266: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  267: Returns: CHI cache object
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  268: 
+</span><span class="">  269: =head3 API SPECIFICATION
+</span><span class="">  270: 
+</span><span class="">  271: =head4 INPUT
+</span><span class="">  272: 
+</span><span class="">  273: 	{
+</span><span class="">  274: 		config =&gt; { type =&gt; &#39;hashref&#39; },
+</span><span class="">  275: 		logger =&gt; { type =&gt; &#39;object&#39;, can =&gt; &#39;debug&#39;, optional =&gt; 1 },
+</span><span class="">  276: 		namespace =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  277: 		root_dir =&gt; { type =&gt; &#39;string&#39;, optional =&gt; 1 },
+</span><span class="">  278: 	}
+</span><span class="">  279: 
+</span><span class="">  280: =head4 OUTPUT
 </span><span class="">  281: 
-</span><span class="">  282: 	# Validate driver is available
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">283 → 283 → 292</span></span>  283: 	unless (_is_driver_available($driver)) {
-</span><span class="">  284: 		my $fallback = _get_fallback_driver($cache_type);
-</span><span class="">  285: 		if ($logger) {
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  286: 			$logger-&gt;warn(&quot;CHI driver $driver not available, falling back to $fallback&quot;);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  287: 		}
-</span><span class="">  288: 		$driver = $fallback;
-</span><span class="">  289: 	}
+</span><span class="">  282: 	{ type =&gt; &#39;object&#39; }
+</span><span class="">  283: 
+</span><span class="">  284: =cut
+</span><span class="">  285: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  286: sub create_memory_cache {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  287: 	my $args = Params::Get::get_params(undef, @_);
+</span><span class="">  288: 	return _create_cache(&#39;memory_cache&#39;, $args);
+</span><span class="">  289: }
 </span><span class="">  290: 
-</span><span class="">  291: 	# Build CHI arguments
-</span><span class="">  292: 	my %chi_args = _build_chi_args($driver, $cache_config, $args, $logger, $cache_type);
-</span><span class="">  293: 
-</span><span class="">  294: 	# Create cache with error handling
-</span><span class="">  295: 	my $cache;
-</span><span class="">  296: 	try {
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  297: 		$cache = CHI-&gt;new(%chi_args);
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  298: 	} catch {
-</span><span class="">  299: 		my $error = &quot;Failed to create $cache_type cache with driver $driver: $_&quot;;
-</span><span class="">  300: 		$logger-&gt;error($error) if $logger;
-</span><span class="">  301: 		throw Error::Simple($error);
-</span><span class="">  302: 	};
-</span><span class="">  303: 
-</span><span class="">  304: 	return $cache;
-</span><span class="">  305: }
-</span><span class="">  306: 
-</span><span class="">  307: sub _validate_cache_config($config, $cache_type) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">308 → 315 → 323</span></span>  308: 	return unless exists $config-&gt;{$cache_type};
-</span><span class="">  309: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  310: 	my $cache_config = $config-&gt;{$cache_type};
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  311: 	croak(&#39;Cache configuration must be a hash reference&#39;)
-</span><span class="">  312: 		unless ref($cache_config) eq &#39;HASH&#39;;
-</span><span class="">  313: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  314: 	# Validate driver if specified
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  315: 	if (exists $cache_config-&gt;{driver}) {
-</span><span class="">  316: 		my $driver = $cache_config-&gt;{driver};
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  317: 		my @valid_drivers = qw(Memory BerkeleyDB DBI Redis Memcached SharedMem File Null);
-</span><p> <b> Mutants (Total: 6, Killed: 6, Survived: 0)</b><p><span class="">  318: 		croak &quot;Invalid driver &#39;$driver&#39;. Valid drivers: &quot; . join(&#39;, &#39;, @valid_drivers)
-</span><span class="">  319: 			unless grep { $_ eq $driver } @valid_drivers;
-</span><span class="">  320: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  321: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  322: 	# Validate numeric parameters
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">323 → 323 → 332</span></span>  323: 	for my $param (qw(port shm_size max_size)) {
-</span><span class="">  324: 		next unless exists $cache_config-&gt;{$param};
-</span><span class="">  325: 		my $value = $cache_config-&gt;{$param};
-</span><span class="">  326: 		# \z rather than $: &quot;80\n&quot; must not pass as a number
-</span><span class="">  327: 		croak &quot;$param must be a positive integer&quot;
-</span><span class="">  328: 			unless defined $value &amp;&amp; $value =~ /\A\d+\z/ &amp;&amp; $value &gt; 0;
-</span><span class="">  329: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  330: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  331: 	# Validate port range
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">332 → 332 → 339</span></span>  332: 	if (exists $cache_config-&gt;{port}) {
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  333: 		my $port = $cache_config-&gt;{port};
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  334: 		croak(&#39;Port must be between 1 and 65535&#39;)
-</span><span class="">  335: 			unless $port &gt;= 1 &amp;&amp; $port &lt;= 65535;
-</span><span class="">  336: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  337: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  338: 	# Validate memory parameters
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">339 → 339 → 0</span></span>  339: 	if(exists($cache_config-&gt;{&#39;datastore&#39;}) &amp;&amp; exists($cache_config-&gt;{&#39;global&#39;}) &amp;&amp; $cache_config-&gt;{&#39;driver&#39;}) {
-</span><span class="">  340: 		# CHI catches this as well, but putting it here helps to track the error
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  341: 		croak(&#39;Memory cache cannot have both global and datastore&#39;);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  342: 	}
-</span><span class="">  343: }
-</span><span class="">  344: 
-</span><span class="">  345: sub _get_default_driver($cache_type, $logger) {
-</span><span class="">  346: 	# Allow override for testing
-</span><span class="">  347: 	my $env_var = &#39;TEST_&#39; . uc($cache_type) . &#39;_DRIVER&#39;;
-</span><span class="">  348: 	return $ENV{$env_var} if $ENV{$env_var};
-</span><span class="">  349: 
-</span><span class="">  350: 	# Production defaults
-</span><span class="">  351: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;BerkeleyDB&#39; : &#39;Memory&#39;;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  352: }
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  353: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  354: sub _get_fallback_driver($cache_type) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  355: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;File&#39; : &#39;Memory&#39;;
+</span><span class="">  291: # Private helper functions
+</span><span class="">  292: 
+</span><span class="">  293: sub _create_cache($cache_type, $args) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">294 → 304 → 312</span></span>  294: 	my $config = $args-&gt;{&#39;config&#39;};
+</span><span class="">  295: 	throw Error::Simple(&#39;config is not optional&#39;) unless($config);
+</span><span class="">  296: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  297: 	_validate_cache_config($config, $cache_type);
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  298: 
+</span><span class="">  299: 	my $logger = $args-&gt;{&#39;logger&#39;};
+</span><span class="">  300: 	my $cache_config = $config-&gt;{$cache_type} || {};
+</span><span class="">  301: 	my $driver = $cache_config-&gt;{driver};
+</span><span class="">  302: 
+</span><span class="">  303: 	# Set default driver with fallback strategy
+</span><span class="">  304: 	unless (defined $driver) {
+</span><span class="">  305: 		$driver = _get_default_driver($cache_type, $logger);
+</span><span class="">  306: 		if ($logger) {
+</span><span class="">  307: 			$logger-&gt;info(&quot;No driver specified for $cache_type, using $driver&quot;);
+</span><span class="">  308: 		}
+</span><span class="">  309: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  310: 
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  311: 	# Validate driver is available
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">312 → 312 → 321</span></span>  312: 	unless (_is_driver_available($driver)) {
+</span><span class="">  313: 		my $fallback = _get_fallback_driver($cache_type);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  314: 		if ($logger) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  315: 			$logger-&gt;warn(&quot;CHI driver $driver not available, falling back to $fallback&quot;);
+</span><span class="">  316: 		}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  317: 		$driver = $fallback;
+</span><p> <b> Mutants (Total: 6, Killed: 6, Survived: 0)</b><p><span class="">  318: 	}
+</span><span class="">  319: 
+</span><span class="">  320: 	# Build CHI arguments
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  321: 	my %chi_args = _build_chi_args($driver, $cache_config, $args, $logger, $cache_type);
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  322: 
+</span><span class="">  323: 	# Create cache with error handling
+</span><span class="">  324: 	my $cache;
+</span><span class="">  325: 	try {
+</span><span class="">  326: 		$cache = CHI-&gt;new(%chi_args);
+</span><span class="">  327: 	} catch {
+</span><span class="">  328: 		my $error = &quot;Failed to create $cache_type cache with driver $driver: $_&quot;;
+</span><span class="">  329: 		$logger-&gt;error($error) if $logger;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  330: 		throw Error::Simple($error);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  331: 	};
+</span><span class="">  332: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  333: 	return $cache;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  334: }
+</span><span class="">  335: 
+</span><span class="">  336: sub _validate_cache_config($config, $cache_type) {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">337 → 344 → 352</span></span>  337: 	return unless exists $config-&gt;{$cache_type};
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  338: 
+</span><span class="">  339: 	my $cache_config = $config-&gt;{$cache_type};
+</span><span class="">  340: 	croak(&#39;Cache configuration must be a hash reference&#39;)
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  341: 		unless ref($cache_config) eq &#39;HASH&#39;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  342: 
+</span><span class="">  343: 	# Validate driver if specified
+</span><span class="">  344: 	if (exists $cache_config-&gt;{driver}) {
+</span><span class="">  345: 		my $driver = $cache_config-&gt;{driver};
+</span><span class="">  346: 		my @valid_drivers = qw(Memory BerkeleyDB DBI Redis Memcached SharedMem File Null);
+</span><span class="">  347: 		croak &quot;Invalid driver &#39;$driver&#39;. Valid drivers: &quot; . join(&#39;, &#39;, @valid_drivers)
+</span><span class="">  348: 			unless grep { $_ eq $driver } @valid_drivers;
+</span><span class="">  349: 	}
+</span><span class="">  350: 
+</span><span class="">  351: 	# Validate numeric parameters
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">352 → 352 → 361</span></span>  352: 	for my $param (qw(port shm_size max_size)) {
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  353: 		next unless exists $cache_config-&gt;{$param};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  354: 		my $value = $cache_config-&gt;{$param};
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  355: 		# \z rather than $: &quot;80\n&quot; must not pass as a number
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
@@ -766,276 +766,276 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class="">  356: }
-</span><span class="">  357: 
-</span><span class="">  358: sub _is_driver_available($driver) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">359 → 372 → 380</span></span>  359: 	return 1 if $driver =~ /^(Memory|Null)$/;
-</span><span class="">  360: 
-</span><span class="">  361: 	my %driver_modules = (
-</span><span class="">  362: 		&#39;DBI&#39; =&gt; &#39;CHI::Driver::DBI&#39;,
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  363: 		&#39;BerkeleyDB&#39; =&gt; &#39;CHI::Driver::BerkeleyDB&#39;,
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  364: 		&#39;File&#39; =&gt; &#39;CHI::Driver::File&#39;,
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  365: 		&#39;Memcached&#39; =&gt; &#39;CHI::Driver::Memcached&#39;,
-</span><span class="">  366: 		&#39;SharedMem&#39; =&gt; &#39;CHI::Driver::SharedMem&#39;,
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  367: 		&#39;Redis&#39; =&gt; &#39;CHI::Driver::Redis&#39;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  368: 	);
-</span><span class="">  369: 
-</span><span class="">  370: 	return 1 unless exists $driver_modules{$driver};
-</span><span class="">  371: 
-</span><span class="">  372: 	if($driver_modules{$driver}-&gt;can(&#39;new&#39;)) {
-</span><span class="">  373: 		return 1;
-</span><span class="">  374: 	}
-</span><span class="">  375: 	# SECURITY - string-eval elimination:
-</span><span class="">  376: 	#   eval &quot;require $module_name&quot; is a string eval; if $driver ever escaped
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  377: 	#   the hash-key whitelist (e.g. through a future regression in the caller),
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  378: 	#   it could execute arbitrary code.  A block eval with require_module() is
-</span><span class="">  379: 	#   semantically identical but has no string-eval surface.
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">380 → 381 → 384</span></span>  380: 	eval { require_module($driver_modules{$driver}) };
-</span><span class="">  381: 	if($@) {
-</span><span class="">  382: 		return 0;
-</span><span class="">  383: 	}
-</span><span class="">  384: 	$driver_modules{$driver}-&gt;import();
-</span><span class="">  385: 	return 1;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  386: }
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  387: 
-</span><span class="">  388: sub _build_chi_args($driver, $cache_config, $args, $logger, $cache_type) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">389 → 395 → 404</span></span>  389: 	my %chi_args = (
-</span><span class="">  390: 		driver =&gt; $driver,
-</span><span class="">  391: 		namespace =&gt; $args-&gt;{&#39;namespace&#39;} || &#39;default&#39;
-</span><span class="">  392: 	);
-</span><span class="">  393: 
-</span><span class="">  394: 	# Configure error handling
-</span><span class="">  395: 	if ($logger &amp;&amp; $logger-&gt;can(&#39;error&#39;)) {
-</span><span class="">  396: 		$chi_args{on_get_error} = sub { $logger-&gt;warn(&quot;Cache get error: $_[0]&quot;) };
-</span><span class="">  397: 		$chi_args{on_set_error} = sub { $logger-&gt;error(&quot;Cache set error: $_[0]&quot;) };
-</span><span class="">  398: 	} else {
-</span><span class="">  399: 		$chi_args{on_get_error} = &#39;warn&#39;;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  400: 		$chi_args{on_set_error} = &#39;die&#39;;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  401: 	}
-</span><span class="">  402: 
-</span><span class="">  403: 	# Driver-specific configuration
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">404 → 404 → 418</span></span>  404: 	if ($driver eq &#39;Redis&#39;) {
-</span><span class="">  405: 		_configure_redis(\%chi_args, $cache_config, $args, $logger);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  406: 	} elsif ($driver eq &#39;DBI&#39;) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  407: 		_configure_dbi(\%chi_args, $cache_config, $args, $logger);
-</span><span class="">  408: 	} elsif ($driver eq &#39;SharedMem&#39;) {
-</span><span class="">  409: 		_configure_shared_memory(\%chi_args, $cache_config, $args);
-</span><span class="">  410: 	} elsif ($driver eq &#39;Memory&#39;) {
-</span><span class="">  411: 		_configure_memory(\%chi_args, $cache_config);
-</span><span class="">  412: 	} elsif ($driver eq &#39;Memcached&#39;) {
-</span><span class="">  413: 		_configure_memcached(\%chi_args, $cache_config, $args, $logger);
-</span><span class="">  414: 	} elsif ($driver !~ /^(Null)$/) {
-</span><span class="">  415: 		_configure_file_based(\%chi_args, $cache_config, $args);
-</span><span class="">  416: 	}
-</span><span class="">  417: 
-</span><span class="">  418: 	return %chi_args;
-</span><span class="">  419: }
-</span><span class="">  420: 
-</span><span class="">  421: sub _configure_redis($chi_args, $config, $args, $logger) {
-</span><span class="">  422: 	# Parse server configuration
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">423 → 424 → 430</span></span>  423: 	my @servers = _parse_server_config($config, $logger);
-</span><span class="">  424: 	if (@servers) {
-</span><span class="">  425: 		$chi_args-&gt;{servers} = \@servers;
-</span><span class="">  426: 		$chi_args-&gt;{server} = $servers[0];	# Primary server
-</span><span class="">  427: 	}
-</span><span class="">  428: 
-</span><span class="">  429: 	# Redis-specific options with sensible defaults
-</span><span class="">  430: 	$chi_args-&gt;{redis_options} = {
-</span><span class="">  431: 		reconnect =&gt; $config-&gt;{reconnect} || 60,
-</span><span class="">  432: 		every =&gt; $config-&gt;{every} || 1_000_000,
-</span><span class="">  433: 		encoding =&gt; $config-&gt;{encoding} || &#39;utf8&#39;,
-</span><span class="">  434: 		%{$config-&gt;{redis_options} || {}}
-</span><span class="">  435: 	};
-</span><span class="">  436: }
-</span><span class="">  437: 
-</span><span class="">  438: sub _configure_dbi($chi_args, $config, $args, $logger) {
-</span><span class="">  439: 	my $connect_string = $config-&gt;{connect};
-</span><span class="">  440: 	croak &quot;DBI driver requires &#39;connect&#39; parameter&quot; unless $connect_string;
-</span><span class="">  441: 
-</span><span class="">  442: 	my $dbh;
-</span><span class="">  443: 	try {
-</span><span class="">  444: 		$dbh = DBI-&gt;connect($connect_string, &#39;&#39;, &#39;&#39;, {
-</span><span class="">  445: 			RaiseError =&gt; 1,
-</span><span class="">  446: 			PrintError =&gt; 0,
-</span><span class="">  447: 			AutoCommit =&gt; 1
-</span><span class="">  448: 		});
-</span><span class="">  449: 	} catch {
-</span><span class="">  450: 		my $error = &quot;Failed to connect to database: $_&quot;;
-</span><span class="">  451: 		$logger-&gt;error($error) if $logger;
-</span><span class="">  452: 		croak $error;
-</span><span class="">  453: 	};
-</span><span class="">  454: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  455: 	# CHI::Driver::DBI uses the namespace in the table&#39;s name.
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  456: 	# Keep to letters, digits and underscores, otherwise tools such as
-</span><span class="">  457: 	# Database::BI can&#39;t open it
-</span><span class="">  458: 	$chi_args-&gt;{namespace} =~ s/\W/_/g;
-</span><span class="">  459: 	$chi_args-&gt;{dbh} = $dbh;
-</span><span class="">  460: 	$chi_args-&gt;{create_table} = $config-&gt;{create_table} // 1;
-</span><span class="">  461: }
-</span><span class="">  462: 
-</span><span class="">  463: sub _configure_shared_memory($chi_args, $config, $args) {
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  464: 	$chi_args-&gt;{shm_key} = $args-&gt;{&#39;shm_key&#39;} || $config-&gt;{shm_key}
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  465: 		|| croak &quot;SharedMem driver requires &#39;shm_key&#39; parameter&quot;;
+<span class="">  356: 		croak &quot;$param must be a positive integer&quot;
+</span><span class="">  357: 			unless defined $value &amp;&amp; $value =~ /\A\d+\z/ &amp;&amp; $value &gt; 0;
+</span><span class="">  358: 	}
+</span><span class="">  359: 
+</span><span class="">  360: 	# Validate port range
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">361 → 361 → 368</span></span>  361: 	if (exists $cache_config-&gt;{port}) {
+</span><span class="">  362: 		my $port = $cache_config-&gt;{port};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  363: 		croak(&#39;Port must be between 1 and 65535&#39;)
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  364: 			unless $port &gt;= 1 &amp;&amp; $port &lt;= 65535;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  365: 	}
+</span><span class="">  366: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  367: 	# Validate memory parameters
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">368 → 368 → 0</span></span>  368: 	if(exists($cache_config-&gt;{&#39;datastore&#39;}) &amp;&amp; exists($cache_config-&gt;{&#39;global&#39;}) &amp;&amp; $cache_config-&gt;{&#39;driver&#39;}) {
+</span><span class="">  369: 		# CHI catches this as well, but putting it here helps to track the error
+</span><span class="">  370: 		croak(&#39;Memory cache cannot have both global and datastore&#39;);
+</span><span class="">  371: 	}
+</span><span class="">  372: }
+</span><span class="">  373: 
+</span><span class="">  374: sub _get_default_driver($cache_type, $logger) {
+</span><span class="">  375: 	# Allow override for testing
+</span><span class="">  376: 	my $env_var = &#39;TEST_&#39; . uc($cache_type) . &#39;_DRIVER&#39;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  377: 	return $ENV{$env_var} if $ENV{$env_var};
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  378: 
+</span><span class="">  379: 	# Production defaults
+</span><span class="">  380: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;BerkeleyDB&#39; : &#39;Memory&#39;;
+</span><span class="">  381: }
+</span><span class="">  382: 
+</span><span class="">  383: sub _get_fallback_driver($cache_type) {
+</span><span class="">  384: 	return $cache_type eq &#39;disc_cache&#39; ? &#39;File&#39; : &#39;Memory&#39;;
+</span><span class="">  385: }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  386: 
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  387: sub _is_driver_available($driver) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">388 → 401 → 409</span></span>  388: 	return 1 if $driver =~ /^(Memory|Null)$/;
+</span><span class="">  389: 
+</span><span class="">  390: 	my %driver_modules = (
+</span><span class="">  391: 		&#39;DBI&#39; =&gt; &#39;CHI::Driver::DBI&#39;,
+</span><span class="">  392: 		&#39;BerkeleyDB&#39; =&gt; &#39;CHI::Driver::BerkeleyDB&#39;,
+</span><span class="">  393: 		&#39;File&#39; =&gt; &#39;CHI::Driver::File&#39;,
+</span><span class="">  394: 		&#39;Memcached&#39; =&gt; &#39;CHI::Driver::Memcached&#39;,
+</span><span class="">  395: 		&#39;SharedMem&#39; =&gt; &#39;CHI::Driver::SharedMem&#39;,
+</span><span class="">  396: 		&#39;Redis&#39; =&gt; &#39;CHI::Driver::Redis&#39;
+</span><span class="">  397: 	);
+</span><span class="">  398: 
+</span><span class="">  399: 	return 1 unless exists $driver_modules{$driver};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  400: 
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  401: 	if($driver_modules{$driver}-&gt;can(&#39;new&#39;)) {
+</span><span class="">  402: 		return 1;
+</span><span class="">  403: 	}
+</span><span class="">  404: 	# SECURITY - string-eval elimination:
+</span><span class="">  405: 	#   eval &quot;require $module_name&quot; is a string eval; if $driver ever escaped
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  406: 	#   the hash-key whitelist (e.g. through a future regression in the caller),
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  407: 	#   it could execute arbitrary code.  A block eval with require_module() is
+</span><span class="">  408: 	#   semantically identical but has no string-eval surface.
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">409 → 410 → 413</span></span>  409: 	eval { require_module($driver_modules{$driver}) };
+</span><span class="">  410: 	if($@) {
+</span><span class="">  411: 		return 0;
+</span><span class="">  412: 	}
+</span><span class="">  413: 	$driver_modules{$driver}-&gt;import();
+</span><span class="">  414: 	return 1;
+</span><span class="">  415: }
+</span><span class="">  416: 
+</span><span class="">  417: sub _build_chi_args($driver, $cache_config, $args, $logger, $cache_type) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">418 → 424 → 433</span></span>  418: 	my %chi_args = (
+</span><span class="">  419: 		driver =&gt; $driver,
+</span><span class="">  420: 		namespace =&gt; $args-&gt;{&#39;namespace&#39;} || &#39;default&#39;
+</span><span class="">  421: 	);
+</span><span class="">  422: 
+</span><span class="">  423: 	# Configure error handling
+</span><span class="">  424: 	if ($logger &amp;&amp; $logger-&gt;can(&#39;error&#39;)) {
+</span><span class="">  425: 		$chi_args{on_get_error} = sub { $logger-&gt;warn(&quot;Cache get error: $_[0]&quot;) };
+</span><span class="">  426: 		$chi_args{on_set_error} = sub { $logger-&gt;error(&quot;Cache set error: $_[0]&quot;) };
+</span><span class="">  427: 	} else {
+</span><span class="">  428: 		$chi_args{on_get_error} = &#39;warn&#39;;
+</span><span class="">  429: 		$chi_args{on_set_error} = &#39;die&#39;;
+</span><span class="">  430: 	}
+</span><span class="">  431: 
+</span><span class="">  432: 	# Driver-specific configuration
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">433 → 433 → 447</span></span>  433: 	if ($driver eq &#39;Redis&#39;) {
+</span><span class="">  434: 		_configure_redis(\%chi_args, $cache_config, $args, $logger);
+</span><span class="">  435: 	} elsif ($driver eq &#39;DBI&#39;) {
+</span><span class="">  436: 		_configure_dbi(\%chi_args, $cache_config, $args, $logger);
+</span><span class="">  437: 	} elsif ($driver eq &#39;SharedMem&#39;) {
+</span><span class="">  438: 		_configure_shared_memory(\%chi_args, $cache_config, $args);
+</span><span class="">  439: 	} elsif ($driver eq &#39;Memory&#39;) {
+</span><span class="">  440: 		_configure_memory(\%chi_args, $cache_config);
+</span><span class="">  441: 	} elsif ($driver eq &#39;Memcached&#39;) {
+</span><span class="">  442: 		_configure_memcached(\%chi_args, $cache_config, $args, $logger);
+</span><span class="">  443: 	} elsif ($driver !~ /^(Null)$/) {
+</span><span class="">  444: 		_configure_file_based(\%chi_args, $cache_config, $args);
+</span><span class="">  445: 	}
+</span><span class="">  446: 
+</span><span class="">  447: 	return %chi_args;
+</span><span class="">  448: }
+</span><span class="">  449: 
+</span><span class="">  450: sub _configure_redis($chi_args, $config, $args, $logger) {
+</span><span class="">  451: 	# Parse server configuration
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">452 → 453 → 459</span></span>  452: 	my @servers = _parse_server_config($config, $logger);
+</span><span class="">  453: 	if (@servers) {
+</span><span class="">  454: 		$chi_args-&gt;{servers} = \@servers;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  455: 		$chi_args-&gt;{server} = $servers[0];	# Primary server
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  456: 	}
+</span><span class="">  457: 
+</span><span class="">  458: 	# Redis-specific options with sensible defaults
+</span><span class="">  459: 	$chi_args-&gt;{redis_options} = {
+</span><span class="">  460: 		reconnect =&gt; $config-&gt;{reconnect} || 60,
+</span><span class="">  461: 		every =&gt; $config-&gt;{every} || 1_000_000,
+</span><span class="">  462: 		encoding =&gt; $config-&gt;{encoding} || &#39;utf8&#39;,
+</span><span class="">  463: 		%{$config-&gt;{redis_options} || {}}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  464: 	};
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  465: }
 </span><span class="">  466: 
-</span><span class="">  467: 	$chi_args-&gt;{shm_size} = $args-&gt;{&#39;shm_size&#39;} || $config-&gt;{shm_size} || 16 * 1024;
-</span><span class="">  468: 	$chi_args-&gt;{max_size} = $args-&gt;{&#39;max_size&#39;} || $config-&gt;{max_size} || 1024;
-</span><span class="">  469: }
+</span><span class="">  467: sub _configure_dbi($chi_args, $config, $args, $logger) {
+</span><span class="">  468: 	my $connect_string = $config-&gt;{connect};
+</span><span class="">  469: 	croak &quot;DBI driver requires &#39;connect&#39; parameter&quot; unless $connect_string;
 </span><span class="">  470: 
-</span><span class="">  471: sub _configure_memory($chi_args, $config)
-</span><span class="">  472: {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">473 → 473 → 0</span></span>  473: 	if(exists $config-&gt;{&#39;global&#39;}) {
-</span><span class="">  474: 		$chi_args-&gt;{&#39;global&#39;} = $config-&gt;{&#39;global&#39;};
-</span><span class="">  475: 	} else {
-</span><span class="">  476: 		$chi_args-&gt;{&#39;datastore&#39;} = {};
-</span><span class="">  477: 	}
-</span><span class="">  478: }
-</span><span class="">  479: 
-</span><span class="">  480: sub _configure_memcached($chi_args, $config, $args, $logger) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">481 → 482 → 0</span></span>  481: 	my @servers = _parse_server_config($config, $logger);
-</span><span class="">  482: 	if (@servers) {
-</span><span class="">  483: 		$chi_args-&gt;{servers} = \@servers;
-</span><span class="">  484: 	} else {
-</span><span class="">  485: 		# Default to localhost
-</span><span class="">  486: 		$chi_args-&gt;{servers} = [&#39;127.0.0.1:11211&#39;];
-</span><span class="">  487: 		$logger-&gt;debug(&#39;Using default Memcached server: 127.0.0.1:11211&#39;) if $logger;
-</span><span class="">  488: 	}
-</span><span class="">  489: }
-</span><span class="">  490: 
-</span><span class="">  491: =head2 env_cache_dir
-</span><span class="">  492: 
-</span><span class="">  493: The directory that the environment says the caches are to be kept in: the value
-</span><span class="">  494: of C&lt;$CACHEDIR&gt; or, if that is unset or empty, of C&lt;$CACHE_DIR&gt;.  Returns undef
-</span><span class="">  495: when neither is set.  File-based cache drivers use it in preference to
-</span><span class="">  496: C&lt;root_dir&gt;, which lets an administrator keep the caches outside the site; it is
-</span><span class="">  497: created if it does not exist.  It is exported on request.
-</span><span class="">  498: 
-</span><span class="">  499: 	use Web::VWF::Utils qw(env_cache_dir);
-</span><span class="">  500: 	my $dir = env_cache_dir();
-</span><span class="">  501: 
-</span><span class="">  502: =head3 API SPECIFICATION
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  503: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  504: =head4 INPUT
-</span><span class="">  505: 
-</span><span class="">  506: 	{}
-</span><span class="">  507: 
-</span><span class="">  508: =head4 OUTPUT
-</span><span class="">  509: 
-</span><span class="">  510: 	{ type =&gt; &#39;string&#39;, optional =&gt; 1 }
-</span><span class="">  511: 
-</span><span class="">  512: =cut
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  513: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  514: # Where the environment says the caches go: $CACHEDIR, or failing that
-</span><span class="">  515: # $CACHE_DIR, so that an administrator can put them somewhere better than the
-</span><span class="">  516: # site&#39;s own directory without editing any configuration.  Undef when neither
-</span><span class="">  517: # is set, or when they are empty.
-</span><span class="">  518: sub env_cache_dir() {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">519 → 519 → 523</span></span>  519: 	foreach my $name (qw(CACHEDIR CACHE_DIR)) {
-</span><span class="">  520: 		my $dir = $ENV{$name};
-</span><span class="">  521: 		return $dir if(defined($dir) &amp;&amp; length($dir));
-</span><span class="">  522: 	}
-</span><span class="">  523: 	return;
-</span><span class="">  524: }
-</span><span class="">  525: 
-</span><span class="">  526: sub _configure_file_based($chi_args, $config, $args) {
-</span><span class="">  527: 	# $CACHEDIR / $CACHE_DIR come first: they are set deliberately for the
-</span><span class="">  528: 	# cache, whereas $root_dir names the whole site and so used to drag the
-</span><span class="">  529: 	# caches (Berkeley DB files and all) into the site&#39;s own directory.
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">530 → 531 → 536</span></span>  530: 	my $env_dir = env_cache_dir();
-</span><span class="">  531: 	if(defined($env_dir)) {
-</span><span class="">  532: 		# Unlike the other sources this directory is not expected to have been
-</span><span class="">  533: 		# made already: it is the one an administrator chose for the purpose
-</span><span class="">  534: 		make_path($env_dir) unless(-d $env_dir);
-</span><span class="">  535: 	}
-</span><span class="">  536: 	my $root_dir = $env_dir || $ENV{&#39;root_dir&#39;} || $args-&gt;{&#39;root_dir&#39;} || $config-&gt;{root_dir} || $args-&gt;{&#39;config&#39;}-&gt;{root_dir};
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  537: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  538: 	croak &quot;File-based cache drivers require &#39;root_dir&#39; parameter&quot; unless $root_dir;
-</span><span class="">  539: 	croak &quot;Root directory &#39;$root_dir&#39; does not exist or is not writable&quot;
-</span><span class="">  540: 		unless -d $root_dir &amp;&amp; -w $root_dir;
-</span><span class="">  541: 
-</span><span class="">  542: 	$chi_args-&gt;{root_dir} = $root_dir;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  543: }
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  544: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  545: sub _parse_server_config($config, $logger) {
-</span><p> <b> Mutants (Total: 6, Killed: 6, Survived: 0)</b><p><span class="">  546: 	# Handle host/server naming inconsistency
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">547 → 551 → 571</span></span>  547: 	my $server_config = $config-&gt;{server} || $config-&gt;{host};
-</span><span class="">  548: 	return () unless $server_config;
-</span><span class="">  549: 
-</span><span class="">  550: 	my @servers;
-</span><span class="">  551: 	for my $server_entry (split /,/, $server_config) {
-</span><span class="">  552: 		$server_entry =~ s/^\s+|\s+$//g;	# trim whitespace
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  553: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  554: 		# If no port specified, add default port
-</span><span class="">  555: 		unless ($server_entry =~ /:/) {
-</span><span class="">  556: 			my $port = $config-&gt;{port} || croak &quot;Port not specified for server &#39;$server_entry&#39;&quot;;
-</span><span class="">  557: 			$server_entry .= &quot;:$port&quot;;
-</span><span class="">  558: 		}
-</span><span class="">  559: 
-</span><span class="">  560: 		# Validate server format
-</span><span class="">  561: 		if ($server_entry =~ /\A([a-zA-Z0-9.-]+):(\d+)\z/) {
-</span><span class="">  562: 			my $port = $2;
-</span><span class="">  563: 			croak &quot;Invalid port number: $port&quot; unless $port &gt; 0 &amp;&amp; $port &lt;= 65535;
-</span><span class="">  564: 			push @servers, $server_entry;
-</span><span class="">  565: 			$logger-&gt;debug(&quot;Added server: $server_entry&quot;) if $logger;
-</span><span class="">  566: 		} else {
-</span><span class="">  567: 			croak &quot;Invalid server format: &#39;$server_entry&#39; (expected host:port)&quot;;
-</span><span class="">  568: 		}
-</span><span class="">  569: 	}
+</span><span class="">  471: 	my $dbh;
+</span><span class="">  472: 	try {
+</span><span class="">  473: 		$dbh = DBI-&gt;connect($connect_string, &#39;&#39;, &#39;&#39;, {
+</span><span class="">  474: 			RaiseError =&gt; 1,
+</span><span class="">  475: 			PrintError =&gt; 0,
+</span><span class="">  476: 			AutoCommit =&gt; 1
+</span><span class="">  477: 		});
+</span><span class="">  478: 	} catch {
+</span><span class="">  479: 		my $error = &quot;Failed to connect to database: $_&quot;;
+</span><span class="">  480: 		$logger-&gt;error($error) if $logger;
+</span><span class="">  481: 		croak $error;
+</span><span class="">  482: 	};
+</span><span class="">  483: 
+</span><span class="">  484: 	# CHI::Driver::DBI uses the namespace in the table&#39;s name.
+</span><span class="">  485: 	# Keep to letters, digits and underscores, otherwise tools such as
+</span><span class="">  486: 	# Database::BI can&#39;t open it
+</span><span class="">  487: 	$chi_args-&gt;{namespace} =~ s/\W/_/g;
+</span><span class="">  488: 	$chi_args-&gt;{dbh} = $dbh;
+</span><span class="">  489: 	$chi_args-&gt;{create_table} = $config-&gt;{create_table} // 1;
+</span><span class="">  490: }
+</span><span class="">  491: 
+</span><span class="">  492: sub _configure_shared_memory($chi_args, $config, $args) {
+</span><span class="">  493: 	$chi_args-&gt;{shm_key} = $args-&gt;{&#39;shm_key&#39;} || $config-&gt;{shm_key}
+</span><span class="">  494: 		|| croak &quot;SharedMem driver requires &#39;shm_key&#39; parameter&quot;;
+</span><span class="">  495: 
+</span><span class="">  496: 	$chi_args-&gt;{shm_size} = $args-&gt;{&#39;shm_size&#39;} || $config-&gt;{shm_size} || 16 * 1024;
+</span><span class="">  497: 	$chi_args-&gt;{max_size} = $args-&gt;{&#39;max_size&#39;} || $config-&gt;{max_size} || 1024;
+</span><span class="">  498: }
+</span><span class="">  499: 
+</span><span class="">  500: sub _configure_memory($chi_args, $config)
+</span><span class="">  501: {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">502 → 502 → 0</span></span>  502: 	if(exists $config-&gt;{&#39;global&#39;}) {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  503: 		$chi_args-&gt;{&#39;global&#39;} = $config-&gt;{&#39;global&#39;};
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  504: 	} else {
+</span><span class="">  505: 		$chi_args-&gt;{&#39;datastore&#39;} = {};
+</span><span class="">  506: 	}
+</span><span class="">  507: }
+</span><span class="">  508: 
+</span><span class="">  509: sub _configure_memcached($chi_args, $config, $args, $logger) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">510 → 511 → 0</span></span>  510: 	my @servers = _parse_server_config($config, $logger);
+</span><span class="">  511: 	if (@servers) {
+</span><span class="">  512: 		$chi_args-&gt;{servers} = \@servers;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  513: 	} else {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  514: 		# Default to localhost
+</span><span class="">  515: 		$chi_args-&gt;{servers} = [&#39;127.0.0.1:11211&#39;];
+</span><span class="">  516: 		$logger-&gt;debug(&#39;Using default Memcached server: 127.0.0.1:11211&#39;) if $logger;
+</span><span class="">  517: 	}
+</span><span class="">  518: }
+</span><span class="">  519: 
+</span><span class="">  520: =head2 env_cache_dir
+</span><span class="">  521: 
+</span><span class="">  522: The directory that the environment says the caches are to be kept in: the value
+</span><span class="">  523: of C&lt;$CACHEDIR&gt; or, if that is unset or empty, of C&lt;$CACHE_DIR&gt;.  Returns undef
+</span><span class="">  524: when neither is set.  File-based cache drivers use it in preference to
+</span><span class="">  525: C&lt;root_dir&gt;, which lets an administrator keep the caches outside the site; it is
+</span><span class="">  526: created if it does not exist.  It is exported on request.
+</span><span class="">  527: 
+</span><span class="">  528: 	use Web::VWF::Utils qw(env_cache_dir);
+</span><span class="">  529: 	my $dir = env_cache_dir();
+</span><span class="">  530: 
+</span><span class="">  531: =head3 API SPECIFICATION
+</span><span class="">  532: 
+</span><span class="">  533: =head4 INPUT
+</span><span class="">  534: 
+</span><span class="">  535: 	{}
+</span><span class="">  536: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  537: =head4 OUTPUT
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  538: 
+</span><span class="">  539: 	{ type =&gt; &#39;string&#39;, optional =&gt; 1 }
+</span><span class="">  540: 
+</span><span class="">  541: =cut
+</span><span class="">  542: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  543: # Where the environment says the caches go: $CACHEDIR, or failing that
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  544: # $CACHE_DIR, so that an administrator can put them somewhere better than the
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  545: # site&#39;s own directory without editing any configuration.  Undef when neither
+</span><p> <b> Mutants (Total: 6, Killed: 6, Survived: 0)</b><p><span class="">  546: # is set, or when they are empty.
+</span><span class="">  547: sub env_cache_dir() {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">548 → 548 → 552</span></span>  548: 	foreach my $name (qw(CACHEDIR CACHE_DIR)) {
+</span><span class="">  549: 		my $dir = $ENV{$name};
+</span><span class="">  550: 		return $dir if(defined($dir) &amp;&amp; length($dir));
+</span><span class="">  551: 	}
+</span><span class="">  552: 	return;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  553: }
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  554: 
+</span><span class="">  555: sub _configure_file_based($chi_args, $config, $args) {
+</span><span class="">  556: 	# $CACHEDIR / $CACHE_DIR come first: they are set deliberately for the
+</span><span class="">  557: 	# cache, whereas $root_dir names the whole site and so used to drag the
+</span><span class="">  558: 	# caches (Berkeley DB files and all) into the site&#39;s own directory.
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">559 → 560 → 565</span></span>  559: 	my $env_dir = env_cache_dir();
+</span><span class="">  560: 	if(defined($env_dir)) {
+</span><span class="">  561: 		# Unlike the other sources this directory is not expected to have been
+</span><span class="">  562: 		# made already: it is the one an administrator chose for the purpose
+</span><span class="">  563: 		make_path($env_dir) unless(-d $env_dir);
+</span><span class="">  564: 	}
+</span><span class="">  565: 	my $root_dir = $env_dir || $ENV{&#39;root_dir&#39;} || $args-&gt;{&#39;root_dir&#39;} || $config-&gt;{root_dir} || $args-&gt;{&#39;config&#39;}-&gt;{root_dir};
+</span><span class="">  566: 
+</span><span class="">  567: 	croak &quot;File-based cache drivers require &#39;root_dir&#39; parameter&quot; unless $root_dir;
+</span><span class="">  568: 	croak &quot;Root directory &#39;$root_dir&#39; does not exist or is not writable&quot;
+</span><span class="">  569: 		unless -d $root_dir &amp;&amp; -w $root_dir;
 </span><span class="">  570: 
-</span><span class="">  571: 	return @servers;
+</span><span class="">  571: 	$chi_args-&gt;{root_dir} = $root_dir;
 </span><span class="">  572: }
 </span><span class="">  573: 
-</span><span class="">  574: =head2 ids_threshold
-</span><span class="">  575: 
-</span><span class="">  576: The L&lt;CGI::IDS&gt; impact above which a request is refused: the C&lt;security.ids_threshold&gt;
-</span><span class="">  577: setting, or 8 when it is missing or is not a number of zero or more.  Both
-</span><span class="">  578: L&lt;Web::VWF::Allow&gt; and L&lt;Web::VWF::Display&gt; use it, so that the setting means one
-</span><span class="">  579: thing.
-</span><span class="">  580: 
-</span><span class="">  581: The default is low on purpose.  Ordinary queries, even those with URLs,
-</span><span class="">  582: apostrophes, punctuation and prose in them, score 0.  A single SQL keyword, a
-</span><span class="">  583: script tag, a traversal or a command injection scores 15 or more, and a quote or
-</span><span class="">  584: a line break on its own scores less than 10.  A tool that fuzzes a site with
-</span><span class="">  585: malformed or hostile parameters scores in the range between them, so a high
-</span><span class="">  586: threshold lets it through.  Raise the setting for a site whose visitors
-</span><span class="">  587: legitimately submit code, and lower it to 0 to refuse everything that
-</span><span class="">  588: L&lt;CGI::IDS&gt; notices.
-</span><span class="">  589: 
-</span><span class="">  590: An invalid value falls back to the default and is not an error, so a typing
-</span><span class="">  591: mistake in a configuration file makes the check stricter, not off.
-</span><span class="">  592: 
-</span><span class="">  593: =head3 API SPECIFICATION
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  594: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  595: =head4 INPUT
-</span><p> <b> Mutants (Total: 5, Killed: 5, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  596: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  597: 	{ config =&gt; { type =&gt; [ &#39;hashref&#39;, &#39;undef&#39; ], optional =&gt; 1 } }
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  598: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  599: =head4 OUTPUT
-</span><span class="">  600: 
-</span><span class="">  601: 	{ type =&gt; &#39;number&#39;, min =&gt; 0 }
+</span><span class="">  574: sub _parse_server_config($config, $logger) {
+</span><span class="">  575: 	# Handle host/server naming inconsistency
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">576 → 580 → 600</span></span>  576: 	my $server_config = $config-&gt;{server} || $config-&gt;{host};
+</span><span class="">  577: 	return () unless $server_config;
+</span><span class="">  578: 
+</span><span class="">  579: 	my @servers;
+</span><span class="">  580: 	for my $server_entry (split /,/, $server_config) {
+</span><span class="">  581: 		$server_entry =~ s/^\s+|\s+$//g;	# trim whitespace
+</span><span class="">  582: 
+</span><span class="">  583: 		# If no port specified, add default port
+</span><span class="">  584: 		unless ($server_entry =~ /:/) {
+</span><span class="">  585: 			my $port = $config-&gt;{port} || croak &quot;Port not specified for server &#39;$server_entry&#39;&quot;;
+</span><span class="">  586: 			$server_entry .= &quot;:$port&quot;;
+</span><span class="">  587: 		}
+</span><span class="">  588: 
+</span><span class="">  589: 		# Validate server format
+</span><span class="">  590: 		if ($server_entry =~ /\A([a-zA-Z0-9.-]+):(\d+)\z/) {
+</span><span class="">  591: 			my $port = $2;
+</span><span class="">  592: 			croak &quot;Invalid port number: $port&quot; unless $port &gt; 0 &amp;&amp; $port &lt;= 65535;
+</span><span class="">  593: 			push @servers, $server_entry;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  594: 			$logger-&gt;debug(&quot;Added server: $server_entry&quot;) if $logger;
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  595: 		} else {
+</span><p> <b> Mutants (Total: 5, Killed: 5, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  596: 			croak &quot;Invalid server format: &#39;$server_entry&#39; (expected host:port)&quot;;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  597: 		}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  598: 	}
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  599: 
+</span><span class="">  600: 	return @servers;
+</span><span class="">  601: }
 </span><span class="">  602: 
-</span><span class="">  603: =cut
+</span><span class="">  603: =head2 ids_threshold
 </span><span class="">  604: 
-</span><span class="">  605: Readonly::Scalar my $DEFAULT_IDS_THRESHOLD =&gt; 8;
-</span><span class="">  606: 
-</span><span class="">  607: sub ids_threshold($config = undef) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">608 → 612 → 616</span></span>  608: 	my $security = (ref($config) &amp;&amp; (reftype($config) // &#39;&#39;) eq &#39;HASH&#39;) ? $config-&gt;{&#39;security&#39;} : undef;
-</span><span class="">  609: 	my $threshold = (ref($security) &amp;&amp; (reftype($security) // &#39;&#39;) eq &#39;HASH&#39;) ? $security-&gt;{&#39;ids_threshold&#39;} : undef;
-</span><span class="">  610: 
-</span><span class="">  611: 	# looks_like_number accepts &#39;Inf&#39; and &#39;NaN&#39;, which are not thresholds
-</span><span class="">  612: 	if(defined($threshold) &amp;&amp; !ref($threshold) &amp;&amp; looks_like_number($threshold) &amp;&amp;
-</span><span class="">  613: 	   ($threshold == $threshold) &amp;&amp; ($threshold != 9**9**9) &amp;&amp; ($threshold &gt;= 0)) {
-</span><span class="">  614: 		return $threshold + 0;
-</span><span class="">  615: 	}
-</span><span class="">  616: 	return $DEFAULT_IDS_THRESHOLD;
-</span><span class="">  617: }
+</span><span class="">  605: The L&lt;CGI::IDS&gt; impact above which a request is refused: the C&lt;security.ids_threshold&gt;
+</span><span class="">  606: setting, or 8 when it is missing or is not a number of zero or more.  Both
+</span><span class="">  607: L&lt;Web::VWF::Allow&gt; and L&lt;Web::VWF::Display&gt; use it, so that the setting means one
+</span><span class="">  608: thing.
+</span><span class="">  609: 
+</span><span class="">  610: The default is low on purpose.  Ordinary queries, even those with URLs,
+</span><span class="">  611: apostrophes, punctuation and prose in them, score 0.  A single SQL keyword, a
+</span><span class="">  612: script tag, a traversal or a command injection scores 15 or more, and a quote or
+</span><span class="">  613: a line break on its own scores less than 10.  A tool that fuzzes a site with
+</span><span class="">  614: malformed or hostile parameters scores in the range between them, so a high
+</span><span class="">  615: threshold lets it through.  Raise the setting for a site whose visitors
+</span><span class="">  616: legitimately submit code, and lower it to 0 to refuse everything that
+</span><span class="">  617: L&lt;CGI::IDS&gt; notices.
 </span><span class="">  618: 
-</span><span class="">  619: =head2 redact_config
-</span><span class="">  620: 
-</span><span class="">  621: A copy of a configuration, safe to write to a log: the value of any key whose
-</span><span class="">  622: name contains C&lt;secret&gt;, C&lt;password&gt;, C&lt;passwd&gt;, C&lt;key&gt;, C&lt;token&gt;,
-</span><span class="">  623: C&lt;credential&gt;, C&lt;cookie&gt; or C&lt;authorization&gt; is replaced by C&lt;[REDACTED]&gt;, at any depth.  The original is not
-</span><span class="">  624: changed.  Debug logs get pasted into bug reports, and the configuration holds
-</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  625: the CSRF secret, the reCAPTCHA secret and the DKIM key path.
+</span><span class="">  619: An invalid value falls back to the default and is not an error, so a typing
+</span><span class="">  620: mistake in a configuration file makes the check stricter, not off.
+</span><span class="">  621: 
+</span><span class="">  622: =head3 API SPECIFICATION
+</span><span class="">  623: 
+</span><span class="">  624: =head4 INPUT
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  625: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 5, Killed: 3, Survived: 2)</summary>
@@ -1057,92 +1057,92 @@ is( func(INPUT), EXPECTED, &#39;Verify correct return value&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class="">  626: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  627: =head3 API SPECIFICATION
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  628: 
-</span><span class="">  629: =head4 INPUT
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  630: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  631: 	{ config =&gt; { type =&gt; [ &#39;hashref&#39;, &#39;arrayref&#39;, &#39;string&#39;, &#39;undef&#39; ] } }
-</span><span class="">  632: 
-</span><span class="">  633: =head4 OUTPUT
-</span><span class="">  634: 
-</span><span class="">  635: 	{ type =&gt; [ &#39;hashref&#39;, &#39;arrayref&#39;, &#39;string&#39;, &#39;undef&#39; ] }	# a plain, unblessed copy
-</span><span class="">  636: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  637: =cut
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  638: 
-</span><span class="">  639: Readonly::Scalar my $REDACTED =&gt; &#39;[REDACTED]&#39;;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  640: Readonly::Scalar my $MAX_REDACT_DEPTH =&gt; 20;	# Stops a self-referencing configuration looping forever
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  641: 
-</span><span class="">  642: sub redact_config($config, $depth = 0) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">643 → 645 → 648</span></span>  643: 	return &#39;[TOO DEEP]&#39; if($depth &gt; $MAX_REDACT_DEPTH);
-</span><span class="">  644: 
-</span><span class="">  645: 	if(ref($config) eq &#39;ARRAY&#39;) {
-</span><span class="">  646: 		return [ map { redact_config($_, $depth + 1) } @{$config} ];
-</span><span class="">  647: 	}
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">648 → 648 → 658</span></span>  648: 	if((reftype($config) // &#39;&#39;) eq &#39;HASH&#39;) {
-</span><span class="">  649: 		my %copy;
-</span><span class="">  650: 		foreach my $key (keys %{$config}) {
-</span><span class="">  651: 			$copy{$key} = ($key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/i)
-</span><span class="">  652: 				? $REDACTED
-</span><span class="">  653: 				: redact_config($config-&gt;{$key}, $depth + 1);
-</span><span class="">  654: 		}
-</span><span class="">  655: 		return \%copy;
-</span><span class="">  656: 	}
+<span class="">  626: 	{ config =&gt; { type =&gt; [ &#39;hashref&#39;, &#39;undef&#39; ], optional =&gt; 1 } }
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  627: 
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  628: =head4 OUTPUT
+</span><span class="">  629: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  630: 	{ type =&gt; &#39;number&#39;, min =&gt; 0 }
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  631: 
+</span><span class="">  632: =cut
+</span><span class="">  633: 
+</span><span class="">  634: Readonly::Scalar my $DEFAULT_IDS_THRESHOLD =&gt; 8;
+</span><span class="">  635: 
+</span><span class="">  636: sub ids_threshold($config = undef) {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">637 → 641 → 645</span></span>  637: 	my $security = (ref($config) &amp;&amp; (reftype($config) // &#39;&#39;) eq &#39;HASH&#39;) ? $config-&gt;{&#39;security&#39;} : undef;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  638: 	my $threshold = (ref($security) &amp;&amp; (reftype($security) // &#39;&#39;) eq &#39;HASH&#39;) ? $security-&gt;{&#39;ids_threshold&#39;} : undef;
+</span><span class="">  639: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  640: 	# looks_like_number accepts &#39;Inf&#39; and &#39;NaN&#39;, which are not thresholds
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  641: 	if(defined($threshold) &amp;&amp; !ref($threshold) &amp;&amp; looks_like_number($threshold) &amp;&amp;
+</span><span class="">  642: 	   ($threshold == $threshold) &amp;&amp; ($threshold != 9**9**9) &amp;&amp; ($threshold &gt;= 0)) {
+</span><span class="">  643: 		return $threshold + 0;
+</span><span class="">  644: 	}
+</span><span class="">  645: 	return $DEFAULT_IDS_THRESHOLD;
+</span><span class="">  646: }
+</span><span class="">  647: 
+</span><span class="">  648: =head2 redact_config
+</span><span class="">  649: 
+</span><span class="">  650: A copy of a configuration, safe to write to a log: the value of any key whose
+</span><span class="">  651: name contains C&lt;secret&gt;, C&lt;password&gt;, C&lt;passwd&gt;, C&lt;key&gt;, C&lt;token&gt;,
+</span><span class="">  652: C&lt;credential&gt;, C&lt;cookie&gt; or C&lt;authorization&gt; is replaced by C&lt;[REDACTED]&gt;, at any depth.  The original is not
+</span><span class="">  653: changed.  Debug logs get pasted into bug reports, and the configuration holds
+</span><span class="">  654: the CSRF secret, the reCAPTCHA secret and the DKIM key path.
+</span><span class="">  655: 
+</span><span class="">  656: =head3 API SPECIFICATION
 </span><span class="">  657: 
-</span><span class="">  658: 	return $config;
-</span><span class="">  659: }
-</span><span class="">  660: 
-</span><span class="">  661: =head2 log_environment
-</span><span class="">  662: 
-</span><span class="">  663: Writes the environment to a logger at debug level, one C&lt;NAME=value&gt; line for
-</span><span class="">  664: each variable in name order, with the values that L&lt;/redact_config&gt; would hide
-</span><span class="">  665: replaced.  It is exported on request.  Only the name of a variable is looked at,
-</span><span class="">  666: so a secret held in a variable with an innocent name is still written.
+</span><span class="">  658: =head4 INPUT
+</span><span class="">  659: 
+</span><span class="">  660: 	{ config =&gt; { type =&gt; [ &#39;hashref&#39;, &#39;arrayref&#39;, &#39;string&#39;, &#39;undef&#39; ] } }
+</span><span class="">  661: 
+</span><span class="">  662: =head4 OUTPUT
+</span><span class="">  663: 
+</span><span class="">  664: 	{ type =&gt; [ &#39;hashref&#39;, &#39;arrayref&#39;, &#39;string&#39;, &#39;undef&#39; ] }	# a plain, unblessed copy
+</span><span class="">  665: 
+</span><span class="">  666: =cut
 </span><span class="">  667: 
-</span><span class="">  668: 	use Web::VWF::Utils qw(log_environment);
-</span><span class="">  669: 	log_environment($logger);
+</span><span class="">  668: Readonly::Scalar my $REDACTED =&gt; &#39;[REDACTED]&#39;;
+</span><span class="">  669: Readonly::Scalar my $MAX_REDACT_DEPTH =&gt; 20;	# Stops a self-referencing configuration looping forever
 </span><span class="">  670: 
-</span><span class="">  671: =head3 API SPECIFICATION
-</span><span class="">  672: 
-</span><span class="">  673: =head4 INPUT
-</span><span class="">  674: 
-</span><span class="">  675: 	{ logger =&gt; { type =&gt; &#39;object&#39; } }	# with a debug() method
-</span><span class="">  676: 
-</span><span class="">  677: =head4 OUTPUT
-</span><span class="">  678: 
-</span><span class="">  679: 	{ type =&gt; &#39;undef&#39; }
-</span><span class="">  680: 
-</span><span class="">  681: =cut
-</span><span class="">  682: 
-</span><span class="">  683: sub log_environment($logger) {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">684 → 686 → 689</span></span>  684: 	my $env = redact_config(\%ENV);
-</span><span class="">  685: 
-</span><span class="">  686: 	foreach my $name (sort keys %{$env}) {
-</span><span class="">  687: 		$logger-&gt;debug(&quot;$name=&quot;, $env-&gt;{$name} // &#39;&#39;);
-</span><span class="">  688: 	}
-</span><span class="">  689: 	return;
-</span><span class="">  690: }
+</span><span class="">  671: sub redact_config($config, $depth = 0) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">672 → 674 → 677</span></span>  672: 	return &#39;[TOO DEEP]&#39; if($depth &gt; $MAX_REDACT_DEPTH);
+</span><span class="">  673: 
+</span><span class="">  674: 	if(ref($config) eq &#39;ARRAY&#39;) {
+</span><span class="">  675: 		return [ map { redact_config($_, $depth + 1) } @{$config} ];
+</span><span class="">  676: 	}
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">677 → 677 → 687</span></span>  677: 	if((reftype($config) // &#39;&#39;) eq &#39;HASH&#39;) {
+</span><span class="">  678: 		my %copy;
+</span><span class="">  679: 		foreach my $key (keys %{$config}) {
+</span><span class="">  680: 			$copy{$key} = ($key =~ /secret|passw(?:or)?d|key|token|credential|cookie|authorization/i)
+</span><span class="">  681: 				? $REDACTED
+</span><span class="">  682: 				: redact_config($config-&gt;{$key}, $depth + 1);
+</span><span class="">  683: 		}
+</span><span class="">  684: 		return \%copy;
+</span><span class="">  685: 	}
+</span><span class="">  686: 
+</span><span class="">  687: 	return $config;
+</span><span class="">  688: }
+</span><span class="">  689: 
+</span><span class="">  690: =head2 log_environment
 </span><span class="">  691: 
-</span><span class="">  692: =head2 distance
-</span><span class="">  693: 
-</span><span class="">  694: Calculate the great circle distance between two points on Earth using the Haversine formula.
-</span><span class="">  695: More accurate than the original implementation, especially for short distances.
+</span><span class="">  692: Writes the environment to a logger at debug level, one C&lt;NAME=value&gt; line for
+</span><span class="">  693: each variable in name order, with the values that L&lt;/redact_config&gt; would hide
+</span><span class="">  694: replaced.  It is exported on request.  Only the name of a variable is looked at,
+</span><span class="">  695: so a secret held in a variable with an innocent name is still written.
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  696: 
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  697: Parameters:
-</span><span class="">  698: - lat1, lon1: Latitude and longitude of first point (decimal degrees)
-</span><span class="">  699: - lat2, lon2: Latitude and longitude of second point (decimal degrees)
-</span><span class="">  700: - unit: &#39;K&#39; for kilometres, &#39;N&#39; for nautical miles, &#39;M&#39; or undef for statute miles
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  697: 	use Web::VWF::Utils qw(log_environment);
+</span><span class="">  698: 	log_environment($logger);
+</span><span class="">  699: 
+</span><span class="">  700: =head3 API SPECIFICATION
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  701: 
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  702: Returns: Distance in specified units
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  702: =head4 INPUT
 </span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  703: 
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  704: Throws: Error on invalid input parameters
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  704: 	{ logger =&gt; { type =&gt; &#39;object&#39; } }	# with a debug() method
 </span><span class="">  705: 
-</span><span class="">  706: =cut
+</span><span class="">  706: =head4 OUTPUT
 </span><span class="">  707: 
-</span><span class="">  708: sub distance($lat1, $lon1, $lat2, $lon2, $unit = &#39;M&#39;) {
-</span><span class="">  709: 	# Input validation
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">710 → 710 → 718</span></span>  710: 	for my $coord_ref ([\$lat1, &#39;lat1&#39;], [\$lon1, &#39;lon1&#39;], [\$lat2, &#39;lat2&#39;], [\$lon2, &#39;lon2&#39;]) {
-</span><span class="survived-1 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  711: 		my ($coord, $name) = @$coord_ref;
+</span><span class="">  708: 	{ type =&gt; &#39;undef&#39; }
+</span><span class="">  709: 
+</span><span class="">  710: =cut
+</span><span class="survived-1 tooltip" data-tooltip="Boundary mutation survived. Add tests around edge values (e.g. min, max, off-by-one).">  711: 
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 3, Killed: 2, Survived: 1)</summary>
@@ -1156,69 +1156,133 @@ is( func(VALUE_AT_BOUNDARY), EXPECTED, &#39;Test boundary behaviour&#39; );
 </pre>
 								</div>
 							</li></ul></details>
-<span class="">  712: 		croak &quot;$name must be defined&quot; unless defined $$coord;
-</span><span class="">  713: 		# NaN looks like a number but fails every range test, so would slip through
-</span><span class="">  714: 		croak &quot;$name must be numeric&quot; unless looks_like_number($$coord) &amp;&amp; ($$coord == $$coord);
-</span><span class="">  715: 	}
-</span><span class="">  716: 
-</span><span class="">  717: 	# Range validation
-</span><span class="">  718: 	croak(&#39;Latitude must be between -90 and 90 degrees&#39;)
-</span><span class="">  719: 		if abs($lat1) &gt; 90 || abs($lat2) &gt; 90;
-</span><span class="">  720: 	croak(&#39;Longitude must be between -180 and 180 degrees&#39;)
-</span><span class="">  721: 		if abs($lon1) &gt; 180 || abs($lon2) &gt; 180;
+<span class="">  712: sub log_environment($logger) {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">713 → 715 → 718</span></span>  713: 	my $env = redact_config(\%ENV);
+</span><span class="">  714: 
+</span><span class="">  715: 	foreach my $name (sort keys %{$env}) {
+</span><span class="">  716: 		$logger-&gt;debug(&quot;$name=&quot;, $env-&gt;{$name} // &#39;&#39;);
+</span><span class="">  717: 	}
+</span><span class="">  718: 	return;
+</span><span class="">  719: }
+</span><span class="">  720: 
+</span><span class="">  721: =head2 distance
 </span><span class="">  722: 
-</span><span class="">  723: 	# Validate unit before any shortcut, so that a bad unit is always reported
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  724: 	$unit = uc($unit || &#39;M&#39;);
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  725: 	croak &quot;Unknown unit &#39;$unit&#39;. Use &#39;K&#39;, &#39;N&#39;, or &#39;M&#39;&quot;
-</span><span class="">  726: 		unless $unit =~ /\A[KNM]\z/;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  727: 
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  728: 	# Handle identical points
-</span><span class="">  729: 	return 0 if $lat1 == $lat2 &amp;&amp; $lon1 == $lon2;
+</span><span class="">  723: Calculate the great circle distance between two points on Earth using the Haversine formula.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  724: More accurate than the original implementation, especially for short distances.
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  725: 
+</span><span class="">  726: Parameters:
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  727: - lat1, lon1: Latitude and longitude of first point (decimal degrees)
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  728: - lat2, lon2: Latitude and longitude of second point (decimal degrees)
+</span><span class="">  729: - unit: &#39;K&#39; for kilometres, &#39;N&#39; for nautical miles, &#39;M&#39; or undef for statute miles
 </span><span class="">  730: 
-</span><span class="">  731: 	# Use optimized calculation with appropriate radius
-</span><span class="">  732: 	my $radius = $unit eq &#39;K&#39; ? EARTH_RADIUS_KM :
-</span><span class="">  733: 				 $unit eq &#39;N&#39; ? EARTH_RADIUS_NM :
-</span><span class="">  734: 				 EARTH_RADIUS_MILES;
-</span><span class="">  735: 
-</span><span class="">  736: 	# Haversine formula
-</span><span class="">  737: 	my $dlat = deg2rad($lat2 - $lat1);
-</span><span class="">  738: 	my $dlon = deg2rad($lon2 - $lon1);
-</span><span class="">  739: 	my $a = sin($dlat/2)**2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dlon/2)**2;
-</span><span class="">  740: 	# Rounding can push $a fractionally above 1 for near-antipodal points,
-</span><span class="">  741: 	# and Math::Trig::asin() then returns a Math::Complex rather than a number
-</span><span class="">  742: 	$a = 1 if $a &gt; 1;
-</span><span class="">  743: 	my $c = 2 * asin(sqrt($a));
-</span><span class="">  744: 
-</span><span class="">  745: 	return $radius * $c;
-</span><span class="">  746: }
-</span><span class="">  747: 
-</span><span class="">  748: 1;
-</span><span class="">  749: 
-</span><span class="">  750: __END__
-</span><span class="">  751: 
-</span><span class="">  752: =head1 AUTHOR
-</span><span class="">  753: 
-</span><span class="">  754: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
-</span><span class="">  755: 
-</span><span class="">  756: =head1 BUGS
-</span><span class="">  757: 
-</span><span class="">  758: Please report any bugs or feature requests to the author.
-</span><span class="">  759: 
-</span><span class="">  760: =head1 SUPPORT
-</span><span class="">  761: 
-</span><span class="">  762: You can find documentation for this module with the perldoc command.
-</span><span class="">  763: 
-</span><span class="">  764:     perldoc Web::VWF::Utils
-</span><span class="">  765: 
-</span><span class="">  766: =head1 LICENSE AND COPYRIGHT
-</span><span class="">  767: 
-</span><span class="">  768: Usage is subject to the GPL2 licence terms.
+</span><span class="">  731: Returns: Distance in specified units
+</span><span class="">  732: 
+</span><span class="">  733: Throws: Error on invalid input parameters
+</span><span class="">  734: 
+</span><span class="">  735: =head3 API SPECIFICATION
+</span><span class="">  736: 
+</span><span class="">  737: =head4 INPUT
+</span><span class="">  738: 
+</span><span class="">  739: 	{
+</span><span class="">  740: 		lat1 =&gt; { type =&gt; &#39;number&#39;, min =&gt; -90, max =&gt; 90, position =&gt; 0 },
+</span><span class="">  741: 		lon1 =&gt; { type =&gt; &#39;number&#39;, min =&gt; -180, max =&gt; 180, position =&gt; 1 },
+</span><span class="">  742: 		lat2 =&gt; { type =&gt; &#39;number&#39;, min =&gt; -90, max =&gt; 90, position =&gt; 2 },
+</span><span class="">  743: 		lon2 =&gt; { type =&gt; &#39;number&#39;, min =&gt; -180, max =&gt; 180, position =&gt; 3 },
+</span><span class="">  744: 		unit =&gt; { type =&gt; &#39;string&#39;, matches =&gt; qr/\A[KNMknm]\z/, optional =&gt; 1, position =&gt; 4 },
+</span><span class="">  745: 	}
+</span><span class="">  746: 
+</span><span class="">  747: =head4 OUTPUT
+</span><span class="">  748: 
+</span><span class="">  749: 	{ type =&gt; &#39;number&#39;, min =&gt; 0 }
+</span><span class="">  750: 
+</span><span class="">  751: =head3 SIDE EFFECTS, MESSAGES
+</span><span class="">  752: 
+</span><span class="">  753: None.  C&lt;undef&gt; and the empty string for C&lt;unit&gt; mean C&lt;M&gt;.  Exceptions (croak):
+</span><span class="">  754: 
+</span><span class="">  755: 	lat1 must be defined          (also lon1, lat2, lon2)
+</span><span class="">  756: 	lat1 must be numeric          (also lon1, lat2, lon2; NaN is not numeric)
+</span><span class="">  757: 	Latitude must be between -90 and 90 degrees
+</span><span class="">  758: 	Longitude must be between -180 and 180 degrees
+</span><span class="">  759: 	Unknown unit &#39;X&#39;. Use &#39;K&#39;, &#39;N&#39;, or &#39;M&#39;
+</span><span class="">  760: 
+</span><span class="">  761: The unit is checked before the shortcut for identical points, which return 0.
+</span><span class="">  762: 
+</span><span class="">  763: =head3 FORMAL SPECIFICATION
+</span><span class="">  764: 
+</span><span class="">  765: 	Distance
+</span><span class="">  766: 	  p, q : LAT &Atilde;&#151; LON ; u? : {K, N, M} ; r! : &acirc;&#132;&#157;
+</span><span class="">  767: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  768: 	  r! = 2R(u?) &Acirc;&middot; arcsin(&acirc;&#136;&#154;(hav(&Icirc;&#148;lat) + cos lat&acirc;&#130;&#129; &Acirc;&middot; cos lat&acirc;&#130;&#130; &Acirc;&middot; hav(&Icirc;&#148;lon)))
 </span><span class="">  769: 
-</span><span class="">  770: =head1 SEE ALSO
+</span><span class="">  770: =cut
 </span><span class="">  771: 
-</span><span class="">  772: L&lt;CHI&gt;, L&lt;Math::Trig&gt;, L&lt;DBI&gt;
-</span><span class="">  773: 
-</span><span class="">  774: =cut
+</span><span class="">  772: sub distance($lat1, $lon1, $lat2, $lon2, $unit = &#39;M&#39;) {
+</span><span class="">  773: 	# Input validation
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">774 → 774 → 782</span></span>  774: 	for my $coord_ref ([\$lat1, &#39;lat1&#39;], [\$lon1, &#39;lon1&#39;], [\$lat2, &#39;lat2&#39;], [\$lon2, &#39;lon2&#39;]) {
+</span><span class="">  775: 		my ($coord, $name) = @$coord_ref;
+</span><span class="">  776: 		croak &quot;$name must be defined&quot; unless defined $$coord;
+</span><span class="">  777: 		# NaN looks like a number but fails every range test, so would slip through
+</span><span class="">  778: 		croak &quot;$name must be numeric&quot; unless looks_like_number($$coord) &amp;&amp; ($$coord == $$coord);
+</span><span class="">  779: 	}
+</span><span class="">  780: 
+</span><span class="">  781: 	# Range validation
+</span><span class="">  782: 	croak(&#39;Latitude must be between -90 and 90 degrees&#39;)
+</span><span class="">  783: 		if abs($lat1) &gt; 90 || abs($lat2) &gt; 90;
+</span><span class="">  784: 	croak(&#39;Longitude must be between -180 and 180 degrees&#39;)
+</span><span class="">  785: 		if abs($lon1) &gt; 180 || abs($lon2) &gt; 180;
+</span><span class="">  786: 
+</span><span class="">  787: 	# Validate unit before any shortcut, so that a bad unit is always reported
+</span><span class="">  788: 	$unit = uc($unit || &#39;M&#39;);
+</span><span class="">  789: 	croak &quot;Unknown unit &#39;$unit&#39;. Use &#39;K&#39;, &#39;N&#39;, or &#39;M&#39;&quot;
+</span><span class="">  790: 		unless $unit =~ /\A[KNM]\z/;
+</span><span class="">  791: 
+</span><span class="">  792: 	# Handle identical points
+</span><span class="">  793: 	return 0 if $lat1 == $lat2 &amp;&amp; $lon1 == $lon2;
+</span><span class="">  794: 
+</span><span class="">  795: 	# Use optimized calculation with appropriate radius
+</span><span class="">  796: 	my $radius = $unit eq &#39;K&#39; ? EARTH_RADIUS_KM :
+</span><span class="">  797: 				 $unit eq &#39;N&#39; ? EARTH_RADIUS_NM :
+</span><span class="">  798: 				 EARTH_RADIUS_MILES;
+</span><span class="">  799: 
+</span><span class="">  800: 	# Haversine formula
+</span><span class="">  801: 	my $dlat = deg2rad($lat2 - $lat1);
+</span><span class="">  802: 	my $dlon = deg2rad($lon2 - $lon1);
+</span><span class="">  803: 	my $a = sin($dlat/2)**2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dlon/2)**2;
+</span><span class="">  804: 	# Rounding can push $a fractionally above 1 for near-antipodal points,
+</span><span class="">  805: 	# and Math::Trig::asin() then returns a Math::Complex rather than a number
+</span><span class="">  806: 	$a = 1 if $a &gt; 1;
+</span><span class="">  807: 	my $c = 2 * asin(sqrt($a));
+</span><span class="">  808: 
+</span><span class="">  809: 	return $radius * $c;
+</span><span class="">  810: }
+</span><span class="">  811: 
+</span><span class="">  812: 1;
+</span><span class="">  813: 
+</span><span class="">  814: __END__
+</span><span class="">  815: 
+</span><span class="">  816: =head1 AUTHOR
+</span><span class="">  817: 
+</span><span class="">  818: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  819: 
+</span><span class="">  820: =head1 BUGS
+</span><span class="">  821: 
+</span><span class="">  822: Please report any bugs or feature requests to the author.
+</span><span class="">  823: 
+</span><span class="">  824: =head1 SUPPORT
+</span><span class="">  825: 
+</span><span class="">  826: You can find documentation for this module with the perldoc command.
+</span><span class="">  827: 
+</span><span class="">  828:     perldoc Web::VWF::Utils
+</span><span class="">  829: 
+</span><span class="">  830: =head1 LICENSE AND COPYRIGHT
+</span><span class="">  831: 
+</span><span class="">  832: Usage is subject to the GPL2 licence terms.
+</span><span class="">  833: 
+</span><span class="">  834: =head1 SEE ALSO
+</span><span class="">  835: 
+</span><span class="">  836: L&lt;CHI&gt;, L&lt;Math::Trig&gt;, L&lt;DBI&gt;
+</span><span class="">  837: 
+</span><span class="">  838: =cut
 </span></pre>
 
 <script>
