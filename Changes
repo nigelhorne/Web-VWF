@@ -49,6 +49,9 @@ Revision history for Web-VWF
 	(empty when reCAPTCHA is off, so a site that has not set it up is not
 	affected).  A form that sends csrf_token is no longer taken by the framework
 	for an answer to its rate-limit CAPTCHA, so the answer reaches the page.
+	- Log::Abstraction 0.44 or later is required, was any version.  The
+	logger setting signs its error email with DKIM through the sendmail backend
+	of Log::Abstraction, which 0.43 and earlier do not support.
 	- Database::Abstraction 0.58 or later is required, was any version.  With 0.57
 	and earlier the meta_data page dies as soon as the access log has a request in
 	it, which an exception turns into an empty 200 and no access log line.  CI
