@@ -2731,6 +2731,32 @@ subtest 'Web::VWF::Display::meta_data' => sub {
 		is_deeply($display->get_request_rate_24h($log->(), 'x'), { total => [], errors => [], error_pct => [] }, 'empty log');
 	};
 
+	subtest 'get_captcha_metrics' => sub {
+		my $t = $stamp->($minute);
+		my $hour = Time::Piece->strptime($t, '%Y-%m-%d %H:%M:%S')->strftime('%a %H:00');
+		my $rows = $log->(
+			{ time => $t, error => 'Soft rate limit - CAPTCHA shown' },
+			{ time => $t, error => 'Hard rate limit - CAPTCHA shown' },
+			{ time => $t, error => 'CAPTCHA refused; Soft rate limit - CAPTCHA shown' },
+			{ time => $t, error => 'CAPTCHA refused; Hard rate limit' },
+			{ time => $t, error => 'CAPTCHA solved' },
+			{ time => $t, error => 'Soft rate limit - CAPTCHA not shown' },
+			{ time => $t, error => 'Throttled' },
+			{ time => $t },
+			{ time => $stamp->(2 * 86400), error => 'CAPTCHA solved' },
+			'junk',
+		);
+		my $r = $display->get_captcha_metrics($rows, $CONFIG{'domain'});
+		is($r->{'sent'}, 3, 'sent: shown, including the wrong answers that were shown it again');
+		is($r->{'solved'}, 2, 'solved: over the whole log');
+		is($r->{'denied'}, 2, 'denied: even when it could not be shown again');
+		is($r->{'solve_rate_pct'}, 50, 'solve rate, of the answers checked');
+		is_deeply($r->{'by_hour'}, { sent => [[$hour, 3]], solved => [[$hour, 1]], denied => [[$hour, 2]] }, 'by hour: the last day only');
+
+		$r = $display->get_captcha_metrics($log->(), 'x');
+		is_deeply($r, { sent => 0, solved => 0, denied => 0, solve_rate_pct => undef, by_hour => { sent => [], solved => [], denied => [] } }, 'empty log');
+	};
+
 	subtest 'get_latency_24h' => sub {
 		my $t = $stamp->($minute);
 		my $hour = Time::Piece->strptime($t, '%Y-%m-%d %H:%M:%S')->strftime('%a %H:00');

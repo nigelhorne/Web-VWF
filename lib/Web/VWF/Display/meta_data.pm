@@ -9,7 +9,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.2');
+use version; our $VERSION = version->declare('0.007.0');
 
 use parent 'Web::VWF::Display';
 
@@ -61,6 +61,16 @@ Readonly my $NO_REQUESTS => '<p>No requests logged yet.</p>';
 Readonly my $NO_RECENT_REQUESTS => '<p>No requests logged in the last 24 hours.</p>';
 Readonly my $NO_DURATIONS => '<p>No request durations logged in the last 24 hours.</p>';
 Readonly my $NOT_ENOUGH_SAMPLES => '<p>Not enough data yet to rank endpoints.</p>';
+Readonly my $NO_CAPTCHAS => '<p>No CAPTCHAs logged in the last 24 hours.</p>';
+
+# What Web::VWF writes in the error column of the access log about a CAPTCHA.
+# Keep these in step with $CAPTCHA_SOLVED and $CAPTCHA_REFUSED in lib/Web/VWF.pm:
+# a CAPTCHA is sent when the rate limiter shows the page ("... CAPTCHA shown"),
+# solved when the answer was right, and denied when it was wrong ("CAPTCHA
+# refused; ...", which is shown again, so it counts as sent too).
+Readonly my $CAPTCHA_SOLVED => qr/\ACAPTCHA solved\z/;
+Readonly my $CAPTCHA_DENIED => qr/\ACAPTCHA refused; /;
+Readonly my $CAPTCHA_SENT => qr/CAPTCHA shown\z/;
 
 sub html {
 	my $self = shift;
@@ -95,6 +105,7 @@ sub html {
 	my $rate_24h = $self->get_request_rate_24h($vwf_log, $domain_name);
 	my $latency_24h = $self->get_latency_24h($vwf_log, $domain_name);
 	my $slow = $self->get_slow_endpoints_24h($vwf_log, $domain_name);
+	my $captcha = $self->get_captcha_metrics($vwf_log, $domain_name);
 
 	# The charts are built here and the template only places them.  HTML::D3
 	# escapes the labels it writes into the page, so nothing from the access log
@@ -132,7 +143,16 @@ sub html {
 		# Too few requests to rank anything is normal, not an error
 		: $NOT_ENOUGH_SAMPLES;
 
+	my $captcha_chart = scalar(@{$captcha->{'by_hour'}->{'sent'}})
+		? _scoped_snippet($charts->render_multi_series_line_chart_snippet({
+			series_data => _series(['Sent', $captcha->{'by_hour'}->{'sent'}], ['Solved', $captcha->{'by_hour'}->{'solved'}], ['Denied', $captcha->{'by_hour'}->{'denied'}]),
+			id => 'captcha_chart', x_label => 'Hour', y_label => 'CAPTCHAs',
+		}))
+		: $NO_CAPTCHAS;
+
 	return $self->SUPER::html({
+		captcha => $captcha,
+		captcha_chart => $captcha_chart,
 		server => $server_metrics,
 		traffic => $traffic_metrics,
 		browser_chart => $browser_chart,
@@ -259,6 +279,63 @@ sub get_request_rate_24h {
 		errors => \@errors,
 		error_pct => \@error_pct,
 	};
+}
+
+# ------------------------------
+# CAPTCHAs, from the error column of vwf_log
+# ------------------------------
+
+sub get_captcha_metrics {
+	my (undef, $vwf_log, $domain_name) = @_;
+
+	my %total = (sent => 0, solved => 0, denied => 0);
+	foreach my $row ($vwf_log->selectall_array({ domain_name => $domain_name })) {
+		next unless(ref($row) eq 'HASH');
+		my $kind = _captcha_kind($row->{'error'}) or next;
+		$total{$kind}++;
+		$total{'sent'}++ if($kind eq 'denied' && ($row->{'error'} =~ $CAPTCHA_SENT));
+	}
+
+	my %buckets;
+	foreach my $found (@{_rows_since($vwf_log, $domain_name, ONE_DAY)}) {
+		my ($tp, $row) = @{$found};
+		my $kind = _captcha_kind($row->{'error'}) or next;
+
+		my $bucket = _hour_key($tp);
+		$buckets{$bucket}{'label'} = _hour_label($tp);
+		$buckets{$bucket}{$kind}++;
+		$buckets{$bucket}{'sent'}++ if($kind eq 'denied' && ($row->{'error'} =~ $CAPTCHA_SENT));
+	}
+
+	my %by_hour = (sent => [], solved => [], denied => []);
+	foreach my $key (sort keys %buckets) {
+		foreach my $kind (keys %by_hour) {
+			push @{$by_hour{$kind}}, [$buckets{$key}{'label'}, $buckets{$key}{$kind} // 0];
+		}
+	}
+
+	# Of the answers that were checked, how many were right
+	my $answered = $total{'solved'} + $total{'denied'};
+	return {
+		%total,
+		solve_rate_pct => $answered ? 0 + sprintf('%.1f', ($total{'solved'} / $answered) * 100) : undef,
+		by_hour => \%by_hour,
+	};
+}
+
+# Purpose: what, if anything, does this log message say about a CAPTCHA?
+# Entry: the error column, which may be undef.
+# Exit: 'sent', 'solved', 'denied' or undef.  A wrong answer is shown the CAPTCHA
+# again, so the caller counts it as sent too.
+sub _captcha_kind
+{
+	my ($message) = @_;
+
+	return unless(defined($message) && length($message));
+	return 'solved' if($message =~ $CAPTCHA_SOLVED);
+	return 'denied' if($message =~ $CAPTCHA_DENIED);
+	return 'sent' if($message =~ $CAPTCHA_SENT);
+	return;
 }
 
 sub get_latency_24h {
@@ -424,7 +501,7 @@ Web::VWF::Display::meta_data - The status page: the server and its traffic
 
 =head1 VERSION
 
-Version 0.006.2
+Version 0.007.0
 
 =head1 SYNOPSIS
 
@@ -478,6 +555,19 @@ for the last hour.
 Takes the log handle and the domain name.  Returns C<{ total, errors, error_pct }>,
 each a list of C<[ hour, value ]> pairs for the last 24 hours, oldest first.  An
 hour is labelled with its day, such as C<Mon 13:00>.
+
+=head2 get_captcha_metrics
+
+Takes the log handle and the domain name.  Returns C<{ sent, solved, denied,
+solve_rate_pct, by_hour }>.  The counts are over the whole log and come from the
+messages that L<Web::VWF> writes to its C<error> column: a CAPTCHA is I<sent>
+when the rate limiter shows the page, I<solved> when the answer was right, and
+I<denied> when it was wrong (the client is then shown the CAPTCHA again, so a
+denial is counted as sent too).  C<solve_rate_pct> is the percentage of answers
+that were right, or undef if there were none.  C<by_hour> is
+C<{ sent, solved, denied }>, each a list of C<[ hour, count ]> pairs for the last
+24 hours, labelled as for L</get_request_rate_24h>.  A CAPTCHA that guards a
+form (L<Web::VWF::Display/captcha_valid>) is not in the log, so is not counted.
 
 =head2 get_latency_24h
 

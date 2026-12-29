@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie qw(:all);
 
-use version; our $VERSION = version->declare('0.006.2');
+use version; our $VERSION = version->declare('0.007.0');
 use Carp qw(croak);
 use LWP::UserAgent;
 use JSON::MaybeXS;
@@ -80,7 +80,7 @@ Web::VWF::CAPTCHA - Check a Google reCAPTCHA answer
 
 =head1 VERSION
 
-Version 0.006.2
+Version 0.007.0
 
 =head1 SYNOPSIS
 

@@ -1,5 +1,25 @@
 Revision history for Web-VWF
 
+0.007.0
+	[ Enhancements ]
+	- meta_data shows the CAPTCHAs: how many were sent, solved and denied (and the
+	percentage of answers that were right), and a chart of the last 24 hours.
+	The page counts them from the access log, so a CAPTCHA that guards a form
+	(Web::VWF::Display::captcha_valid) is not included.  New method
+	Web::VWF::Display::meta_data::get_captcha_metrics.
+	- The access log now records a right CAPTCHA answer ("CAPTCHA solved", with
+	status 302, which used to leave no line at all) and a wrong one (the line
+	starts "CAPTCHA refused; ").  The page shown by the rate limiter is
+	recorded as before ("... rate limit - CAPTCHA shown").
+	- meta_data.tmpl has a CAPTCHAs panel and a CAPTCHAs chart; copy the new
+	module and template to a site together.
+
+	[ Bug Fixes ]
+	- The page script's logger was configured from the server's host name (for
+	example vps38148) before the first request, which overrode the site's own
+	logger settings with the server's From address and DKIM domain.  It is now
+	configured from the site's domain once the first request is known.
+
 0.006.2	Sun Dec 27 09:57:36 PM EST 2026
 	[ Bug fixes ]
 	- Web::VWF::CAPTCHA::verify, Web::VWF::Mail::close, Web::VWF::Allow::allow and

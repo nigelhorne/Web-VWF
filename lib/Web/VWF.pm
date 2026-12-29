@@ -6,7 +6,7 @@ use strict;
 use warnings;
 # use diagnostics;
 
-use version; our $VERSION = version->declare('0.006.2');
+use version; our $VERSION = version->declare('0.007.0');
 
 BEGIN {
 	# Sanitize environment variables
@@ -110,6 +110,12 @@ my $script_dir;
 my $env_prefix;
 my $config_abstraction;
 my $logger;
+my $logger_domain;	# the domain used to configure $logger
+
+# What the access log says in its error column about a CAPTCHA, which
+# Web::VWF::Display::meta_data counts.  Change them there too.
+Readonly my $CAPTCHA_SOLVED => 'CAPTCHA solved';
+Readonly my $CAPTCHA_REFUSED => 'CAPTCHA refused; ';
 my %failing;	# which writes (vwf.log, syslog) have been reported as failing
 
 # True while run() is executing, so that a nested call can be refused
@@ -200,7 +206,7 @@ Web::VWF - Versatile Web Framework - easily build a website to support different
 
 =head1 VERSION
 
-Version 0.006.2
+Version 0.007.0
 
 =head1 SYNOPSIS
 
@@ -1172,6 +1178,15 @@ sub _init
 	$script_dir = $info->script_dir();
 	$env_prefix = uc($info->host_name()) . '_';
 	$env_prefix =~ tr/\./_/;	# dots in hostnames become underscores in env var names
+
+	# Before the first request CGI::Info has no Host header, so its domain_name()
+	# falls back to the machine's host name (for example vps38148).  That is not
+	# the site's domain: reading the file named for it would mix the server's
+	# settings, such as the logger's From address and DKIM domain, into the site.
+	# Read only the script's own configuration now, and the domain's settings once
+	# the first request says which domain it is - see _doit().
+	$logger_domain = ($ENV{'HTTP_HOST'} || $ENV{'SERVER_NAME'} || $ENV{'SSL_TLS_SNI'}) ? $info->domain_name() : undef;
+
 	# Config::Abstraction returns nothing, rather than an object, when no file
 	# matches the domain: a vhost that has not been given a config file yet, the
 	# command line test in the POD, or CI, where the hostname is a container id.
@@ -1179,12 +1194,12 @@ sub _init
 	# framework carries on with its defaults - dying here would take the site down
 	# over a configuration file that is only there to describe it.  The reason is
 	# reported once rather than on every request.
-	$config_abstraction = Config::Abstraction->new(env_prefix => $env_prefix, flatten => 0, config_file => $info->domain_name(), config_dirs => ["$script_dir/../conf/", "$script_dir/../../conf"]);
+	$config_abstraction = Config::Abstraction->new(env_prefix => $env_prefix, flatten => 0, config_file => $logger_domain, config_dirs => ["$script_dir/../conf/", "$script_dir/../../conf"]);
 	$logger = Log::Abstraction->new($config_abstraction ? $config_abstraction->all() : {});
 	Log::WarnDie->dispatcher($logger);
 
 	unless($config_abstraction) {
-		$logger->warn('No configuration file for ', ($info->domain_name() // '(unknown host)'), " in $script_dir/../conf/ or $script_dir/../../conf; using the defaults");
+		$logger->warn('No configuration file for ', ($logger_domain // '(unknown host)'), " in $script_dir/../conf/ or $script_dir/../../conf; using the defaults");
 	}
 }
 
@@ -1235,6 +1250,8 @@ sub run
 
 			# Replace the production logger with a simple STDOUT printer.
 			$logger = Log::Abstraction->new(logger => sub { print join(', ', @{$_[0]->{'message'}}), "\n" }, level => 'debug');
+			# Keep it: _doit() must not replace it with the site's logger.
+			$logger_domain = '__command_line__';
 			Log::WarnDie->dispatcher($logger);
 			$info->set_logger($logger);
 			$self->_set_data_loggers($logger);
@@ -1389,6 +1406,17 @@ sub _doit
 	}
 	# Rebuild $info now that we have a cache and the domain is known.
 	$info = CGI::Info->new($options);
+
+	# _init() built the logger before any request was accepted, when the site's
+	# domain was not known, so the domain's configuration could not be read then.
+	# Use the configuration resolved for this request's domain now.
+	if(!defined($logger_domain)) {
+		$logger_domain = $info->domain_name() // '';
+		$logger = Log::Abstraction->new({ %{$config} });
+		Log::WarnDie->dispatcher($logger);
+		$info->set_logger($logger);
+		$self->_set_data_loggers($logger);
+	}
 	$logger->debug('In doit - domain is ', $info->domain_name());
 
 	# Lazily initialise the in-memory rate-limit counter store.
@@ -1415,60 +1443,6 @@ sub _doit
 	my $window = _rate_window($rate_limit_cache, $rate_limit_key, duration_seconds($time_window));
 	my $request_count = $window->{'count'};
 	my $retry_after = $window->{'expires'} - time();
-
-	# Check if this is a CAPTCHA verification attempt
-	# A form that has a csrf_token is a page's own, and that page checks the answer:
-	# a reCAPTCHA answer can be checked only once
-	if ($info->param('g-recaptcha-response') && !$info->param('csrf_token')) {
-		unless(Web::VWF::CAPTCHA->can('new')) {
-			require Web::VWF::CAPTCHA;
-			Web::VWF::CAPTCHA->import();
-		}
-
-		my $recaptcha_config = $config->recaptcha();
-		if ($recaptcha_config && $recaptcha_config->{enabled}) {
-			my $captcha = Web::VWF::CAPTCHA->new(
-				site_key => $recaptcha_config->{site_key},
-				secret_key => $recaptcha_config->{secret_key},
-				logger => $logger
-			);
-
-			if ($captcha->verify($info->param('g-recaptcha-response'), $client_ip)) {
-				# CAPTCHA verified - grant bypass
-				my $bypass_duration = $config->{'security'}->{'rate_limiting'}->{'captcha_bypass_duration'} || '300s';
-				$rate_limit_cache->set($captcha_bypass_key, 1, $bypass_duration);
-				$rate_limit_cache->remove($rate_limit_key);	# Reset the counter
-
-				$logger->info("CAPTCHA verified for $client_ip - rate limit bypass granted");
-				$has_captcha_bypass = 1;
-
-				# Redirect the client back to the page they were trying to reach.
-				# SECURITY - CRLF / header-injection defence:
-				#   Both the page name and SCRIPT_NAME are interpolated into the
-				#   Location header.  A raw %0d%0a sequence in either value would
-				#   let an attacker inject arbitrary HTTP response headers
-				#   (response-splitting / header-injection).
-				#   Strip $redirect_page to a strict allowlist (word chars and
-				#   hyphens only), and remove any embedded CR or LF from the
-				#   server-supplied SCRIPT_NAME before building the header.
-				my $redirect_page = $info->param('page') || 'index';
-				$redirect_page =~ s/[^A-Za-z0-9_-]//g;
-
-				# Also sanitize the server variable - it is attacker-influenced
-				# in some reverse-proxy configurations.
-				my $script = $ENV{SCRIPT_NAME} // '/cgi-bin/page.fcgi';
-				$script =~ s/[\r\n]//g;
-
-				$info->status(302);
-				print "Status: 302 Found\r\n",
-					"Location: ${script}?page=${redirect_page}\r\n\r\n";
-				return;
-			} else {
-				$logger->warn("CAPTCHA verification failed for $client_ip");
-				# Fall through to show CAPTCHA again
-			}
-		}
-	}
 
 	$vwflog ||= $config->vwflog() || File::Spec->catfile($info->logdir(), 'vwf.log');
 	# Reader for the CSV access log, used by the meta_data page.
@@ -1497,6 +1471,70 @@ sub _doit
 
 	my $cachedir = Web::VWF::Utils::env_cache_dir() || $params{'cachedir'} || $config->{disc_cache}->{root_dir} || File::Spec->catfile($tmpdir, 'cache');
 
+	# Set when a CAPTCHA answer was sent and was wrong; the access log line of the
+	# request, written by _enforce_rate_limit(), then says so.
+	my $captcha_refused;
+
+	# Check if this is a CAPTCHA verification attempt
+	# A form that has a csrf_token is a page's own, and that page checks the answer:
+	# a reCAPTCHA answer can be checked only once
+	if ($info->param('g-recaptcha-response') && !$info->param('csrf_token')) {
+		unless(Web::VWF::CAPTCHA->can('new')) {
+			require Web::VWF::CAPTCHA;
+			Web::VWF::CAPTCHA->import();
+		}
+
+		my $recaptcha_config = $config->recaptcha();
+		if ($recaptcha_config && $recaptcha_config->{enabled}) {
+			my $captcha = Web::VWF::CAPTCHA->new(
+				site_key => $recaptcha_config->{site_key},
+				secret_key => $recaptcha_config->{secret_key},
+				logger => $logger
+			);
+
+			if ($captcha->verify($info->param('g-recaptcha-response'), $client_ip)) {
+				# CAPTCHA verified - grant bypass
+				my $bypass_duration = $config->{'security'}->{'rate_limiting'}->{'captcha_bypass_duration'} || '300s';
+				$rate_limit_cache->set($captcha_bypass_key, 1, $bypass_duration);
+				$rate_limit_cache->remove($rate_limit_key);	# Reset the counter
+
+				$logger->info("CAPTCHA verified for $client_ip - rate limit bypass granted");
+				$has_captcha_bypass = 1;
+
+				# One access log line for the solve, so that meta_data can count it:
+				# the redirect below ends the request before the normal line is written.
+				# $CAPTCHA_SOLVED is read back by Display::meta_data.
+				$info->status(302);
+				$self->_vwflog($vwflog, $info, $lingua, $syslog, $CAPTCHA_SOLVED, $log, $request_start);
+
+				# Redirect the client back to the page they were trying to reach.
+				# SECURITY - CRLF / header-injection defence:
+				#   Both the page name and SCRIPT_NAME are interpolated into the
+				#   Location header.  A raw %0d%0a sequence in either value would
+				#   let an attacker inject arbitrary HTTP response headers
+				#   (response-splitting / header-injection).
+				#   Strip $redirect_page to a strict allowlist (word chars and
+				#   hyphens only), and remove any embedded CR or LF from the
+				#   server-supplied SCRIPT_NAME before building the header.
+				my $redirect_page = $info->param('page') || 'index';
+				$redirect_page =~ s/[^A-Za-z0-9_-]//g;
+
+				# Also sanitize the server variable - it is attacker-influenced
+				# in some reverse-proxy configurations.
+				my $script = $ENV{SCRIPT_NAME} // '/cgi-bin/page.fcgi';
+				$script =~ s/[\r\n]//g;
+
+				print "Status: 302 Found\r\n",
+					"Location: ${script}?page=${redirect_page}\r\n\r\n";
+				return;
+			} else {
+				$logger->warn("CAPTCHA verification failed for $client_ip");
+				$captcha_refused = 1;
+				# Fall through to show CAPTCHA again
+			}
+		}
+	}
+
 	# Count this request before the limits are applied, because the ones answered
 	# with a CAPTCHA must count too or the hard limit is never reached.
 	# $request_count stays the number before this one.  The expiry is the end of
@@ -1519,6 +1557,7 @@ sub _doit
 			syslog => $syslog,
 			log => $log,
 			request_start => $request_start,
+			captcha_refused => $captcha_refused,
 		));
 	}
 
@@ -1820,7 +1859,8 @@ sub _doit
 # 429, with the CAPTCHA if that can be shown.
 # Entry: what _doit() knows of the request: client_ip, request_count (requests
 # before this one), max_requests, max_requests_hard, retry_after, cachedir,
-# lingua, vwflog, syslog, log and request_start.
+# lingua, vwflog, syslog, log, request_start and captcha_refused (true if the
+# client has just sent a wrong CAPTCHA answer).
 # Exit: 1 if a response has been sent, 0 if the request is to be served.
 # Side effects: prints the response and writes the access log.
 sub _enforce_rate_limit
@@ -1871,11 +1911,11 @@ sub _enforce_rate_limit
 			hard_block => $hard,
 			request_count => $count,
 		});
-		$reason = ($hard ? 'Hard' : 'Soft') . ' rate limit - CAPTCHA shown';
+		$reason = ($request{'captcha_refused'} ? $CAPTCHA_REFUSED : '') . ($hard ? 'Hard' : 'Soft') . ' rate limit - CAPTCHA shown';
 	} else {
 		# Something must still be sent, or the web server reports a 500
 		send_error(status => 429, body => "Too many requests - try again later\n", headers => "Retry-After: $request{retry_after}\n");
-		$reason = $hard ? 'Hard rate limit' : 'Soft rate limit - CAPTCHA not shown';
+		$reason = ($request{'captcha_refused'} ? $CAPTCHA_REFUSED : '') . ($hard ? 'Hard rate limit' : 'Soft rate limit - CAPTCHA not shown');
 	}
 
 	$self->_vwflog($request{'vwflog'}, $info, $request{'lingua'}, $request{'syslog'}, $reason, $request{'log'}, $request{'request_start'});
@@ -2737,8 +2777,11 @@ Every request a site handles is one line in its access log (the C<vwflog>
 setting; see L</Other settings>): the site's name, the time, the client's
 address and country, the kind of client (C<web>, C<mobile>, C<search>,
 C<robot>), the language, the HTTP status, the template used, the arguments, any
-messages or error, and how long the request took in milliseconds.  The
-C<meta_data> page shows a few counts.  To see more - who the visitors are, when
+messages or error, and how long the request took in milliseconds.  When
+reCAPTCHA is on, the error column also says what became of a CAPTCHA: C<... rate
+limit - CAPTCHA shown> for one that was sent, C<CAPTCHA solved> for a right
+answer (status 302), and a line that starts C<CAPTCHA refused; > for a wrong one.
+The C<meta_data> page shows a few counts, including those of the CAPTCHAs.  To see more - who the visitors are, when
 they come, which pages they read, where in the world they are, and which of them
 look like people - read the log with L<Database::BI> (0.028.0 or later), a web
 application that turns data files into charts, tables and maps.

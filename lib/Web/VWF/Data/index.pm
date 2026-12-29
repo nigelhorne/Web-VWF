@@ -8,7 +8,7 @@ use autodie qw(:all);
 
 use Database::Abstraction;
 
-use version; our $VERSION = version->declare('0.006.2');
+use version; our $VERSION = version->declare('0.007.0');
 
 our @ISA = ('Database::Abstraction');
 
@@ -22,7 +22,7 @@ Web::VWF::Data::index - The database behind the index page
 
 =head1 VERSION
 
-Version 0.006.2
+Version 0.007.0
 
 =head1 SYNOPSIS
 

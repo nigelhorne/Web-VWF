@@ -364,6 +364,8 @@ SKIP: {
 	local $ENV{'SCRIPT_FILENAME'} = $script;	# or the databases are not found
 	delete local @ENV{qw(HTTP_REFERER HTTP_USER_AGENT)};
 
+	# Extra switches for perl, for the one test that needs a CAPTCHA to be right
+	my @perl_switches;
 	my $request = sub {
 		my (%env) = @_;
 		my $body = delete $env{'body'};
@@ -374,7 +376,7 @@ SKIP: {
 		close($post);
 		open(my $stdin, '<&', \*STDIN) or die "dup: $!";
 		open(STDIN, '<', $in) or die "$in: $!";
-		open(my $fh, '-|', $^X, '-I' . File::Spec->catdir($root, 'lib'), $script) or die "$script: $!";
+		open(my $fh, '-|', $^X, '-I' . File::Spec->catdir($root, 'lib'), @perl_switches, $script) or die "$script: $!";
 		my $output = do { local $/; <$fh> } // '';
 		close($fh);
 		open(STDIN, '<&', $stdin) or die "dup: $!";
@@ -391,6 +393,42 @@ SKIP: {
 		if($limit eq 'hard') {
 			like($output, qr/^Status: 429/m, 'with a 429');
 		}
+	}
+
+	# The dashboard counts CAPTCHAs from what the access log says about them: one
+	# that was sent, and a wrong and a right answer.  A bad answer is refused with
+	# or without a network, because Google refuses it too.
+	{
+		my $log = File::Spec->catfile($dir, 'vwf.log');
+		my $logged = sub {
+			open(my $in, '<', $log) or die "$log: $!";
+			my @lines = <$in>;
+			close($in);
+			return join('', @lines);
+		};
+		like($logged->(), qr/Soft rate limit - CAPTCHA shown/, 'a CAPTCHA that was sent is in the access log');
+		like($logged->(), qr/Hard rate limit - CAPTCHA shown/, 'a hard one too');
+		unlike($logged->(), qr/CAPTCHA (?:solved|refused)/, 'and no answers yet');
+
+		my $wrong = '203.0.113.22';
+		$cache->set("page:rate_limit:$wrong", { count => 10, expires => time() + 30 });
+		my $output = $request->(REMOTE_ADDR => $wrong, REQUEST_METHOD => 'GET', QUERY_STRING => 'page=index&g-recaptcha-response=wrong');
+		like($output, qr/captcha-form/, 'a wrong answer is shown the CAPTCHA again');
+		like($logged->(), qr/,"CAPTCHA refused; Soft rate limit - CAPTCHA shown",/, 'and the log says it was refused');
+
+		# A right answer: stand in for Google, in a module that perl loads first
+		my $mocks = File::Spec->catdir($dir, 'mocks');
+		File::Path::make_path($mocks);
+		open(my $mock, '>', File::Spec->catfile($mocks, 'RightCaptcha.pm')) or die "mock: $!";
+		print $mock "package RightCaptcha; use Web::VWF::CAPTCHA; { no warnings 'redefine'; *Web::VWF::CAPTCHA::verify = sub { 1 }; } 1;\n";
+		close($mock);
+		my $right = '203.0.113.23';
+		$cache->set("page:rate_limit:$right", { count => 10, expires => time() + 30 });
+		@perl_switches = ('-I' . $mocks, '-MRightCaptcha');
+		$output = $request->(REMOTE_ADDR => $right, REQUEST_METHOD => 'GET', QUERY_STRING => 'page=index&g-recaptcha-response=right');
+		@perl_switches = ();
+		like($output, qr/^Status: 302/m, 'a right answer is redirected');
+		like($logged->(), qr/,302,"[^"]*","[^"]*","[^"]*","CAPTCHA solved",/, 'and the log says it was solved, with the 302');
 	}
 
 	# The page's throttle and Web::VWF::Allow's count separately, so a client

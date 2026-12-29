@@ -32,13 +32,14 @@ use lib File::Spec->catdir($Bin, File::Spec->updir(), 'lib');
 use Web::VWF::Display;
 use Web::VWF::Display::meta_data;
 
-Readonly my @CHARTS => qw(browser_chart status_chart rate_chart latency_chart slow_chart);
+Readonly my @CHARTS => qw(browser_chart status_chart rate_chart captcha_chart latency_chart slow_chart);
 
 # Every empty panel must say why it is empty; a blank one looks like a bug
 Readonly my %EMPTY_TEXT => (
 	browser_chart => 'No requests logged yet',
 	status_chart => 'No requests logged yet',
 	rate_chart => 'No requests logged in the last 24 hours',
+	captcha_chart => 'No CAPTCHAs logged in the last 24 hours',
 	latency_chart => 'No request durations logged in the last 24 hours',
 	slow_chart => 'Not enough data yet to rank endpoints',
 );
@@ -154,6 +155,9 @@ my @rows = (
 	{ time => $when, IP => '10.0.2.1', type => 'search', http_code => 500, duration_ms => 50 },
 	{ time => $when, IP => '10.0.2.2', type => 'robot', http_code => 200, duration_ms => 50 },
 	{ time => $when, IP => '10.0.2.3', type => 'ai', http_code => 200, duration_ms => 50 },
+	{ time => $when, IP => '10.0.2.4', type => 'web', http_code => 429, duration_ms => 50, error => 'Soft rate limit - CAPTCHA shown' },
+	{ time => $when, IP => '10.0.2.4', type => 'web', http_code => 302, duration_ms => 50, error => 'CAPTCHA solved' },
+	{ time => $when, IP => '10.0.2.5', type => 'web', http_code => 429, duration_ms => 50, error => 'CAPTCHA refused; Hard rate limit' },
 );
 
 my $display = bless {
@@ -280,6 +284,7 @@ subtest 'a two-request log draws four charts and one placeholder' => sub {
 		like($output, qr/<svg id="\Q$id\E"/, "$id draws in the page");
 		unlike($output, qr/\Q$EMPTY_TEXT{$id}\E/, "$id is not a placeholder");
 	}
+	like($output, qr/\Q$EMPTY_TEXT{'captcha_chart'}\E/, 'the CAPTCHA panel explains why it is empty');
 	like($output, qr/\Q$EMPTY_TEXT{'slow_chart'}\E/, 'the slow panel explains why it is empty');
 	unlike($output, qr/<svg id="slow_chart"/, 'the slow panel has no empty frame');
 };
@@ -294,6 +299,8 @@ subtest 'a five-request log from one endpoint fills every panel' => sub {
 			duration_ms => 100 + ($_ * 50), template => '/srv/templates/web/index.tmpl',
 		}
 	} 1 .. 5;
+	# The CAPTCHA chart needs a CAPTCHA to have been sent
+	push @same, { time => $when, IP => '10.0.4.9', type => 'web', http_code => 429, error => 'Soft rate limit - CAPTCHA shown' };
 
 	%chart = ();
 	$display->html(vwf_log => Local::VwfLog->new(@same));
