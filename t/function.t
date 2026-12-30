@@ -1728,8 +1728,39 @@ subtest 'Web::VWF::Allow' => sub {
 		local $ENV{'REMOTE_ADDR'} = $next_ip->();
 		mock 'LWP::Simple::WithCache::get' => sub { return '<sources><data>' };
 		$cache = Local::Cache->new();
-		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $cache), 1, 'malformed XML ignored');
-		is_deeply($cache->{'sets'}, [], 'nothing cached');
+		warning_like { is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $cache), 1, 'malformed XML ignored') }
+			qr/\ACouldn't parse the DShield feed from https:\/\/secure\.dshield\.org\/\S+: XML::PP: XML Parsing Error: /, 'one warning, from the first error';
+		is_deeply($cache->{'sets'}, [["$today failed", 1, '15 minutes']], 'only the failure cached');
+		restore_all();
+
+		# An HTML page sent with a 200 is not parsed at all, and XML::PP prints nothing
+		$setup->(fetch => 1);
+		local $ENV{'REMOTE_ADDR'} = $next_ip->();
+		my $fetches = 0;
+		mock 'LWP::Simple::WithCache::get' => sub { $fetches++; return "<!doctype html>\n<html><head><meta charset=\"utf-8\"></head><body>&nbsp;<br></body></html>" };
+		$cache = Local::Cache->new();
+		{
+			my $stderr = '';
+			local *STDERR;
+			open(STDERR, '>', \$stderr) or die "STDERR: $!";
+			warning_like { is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $cache), 1, 'HTML page ignored') }
+				qr/\ADShield sent something other than its feed from https:\/\/secure\.dshield\.org\//, 'one warning';
+			is($stderr, '', 'nothing printed to STDERR');
+		}
+		is_deeply($cache->{'sets'}, [["$today failed", 1, '15 minutes']], 'the failure cached');
+
+		# While the failure is remembered, a new address does not download again
+		local $ENV{'REMOTE_ADDR'} = $next_ip->();
+		is(Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => $cache), 1, 'next address allowed');
+		is($fetches, 1, 'without another download');
+		restore_all();
+
+		# A feed with comments and a declaration before <sources> is still the feed
+		$setup->(fetch => 1);
+		local $ENV{'REMOTE_ADDR'} = '192.0.2.7';
+		mock 'LWP::Simple::WithCache::get' => sub { return qq{<?xml version="1.0" encoding="UTF-8"?>\n<!-- THIS IS NOT A BLOCKLIST -->\n<sources>\n<data><ip>192.000.002.007</ip></data></sources>\n} };
+		error_text_is(sub { Web::VWF::Allow::allow(info => Local::Info->new(tmpdir => $dir), cache => Local::Cache->new()) },
+			'Dshield blocked connexion from 192.0.2.7', 'the real feed has a declaration and a comment');
 		restore_all();
 
 		# Without a logger the failure goes to STDERR, and is still survived

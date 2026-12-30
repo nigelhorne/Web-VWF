@@ -15,6 +15,12 @@ Revision history for Web-VWF
 	module and template to a site together.
 
 	[ Bug Fixes ]
+	- When DShield sent an HTML page in place of its feed, XML::PP printed one
+	"XML Parsing Error" line to STDERR for each fault in it, which a site that
+	mails its errors sent as an alert.  Web::VWF::Allow now only parses what
+	looks like the feed, and stops at the first error, so a bad download gives
+	one line at warn.  A failure is also remembered for 15 minutes: before,
+	every new address downloaded the list again.
 	- The page script's logger was configured from the server's host name (for
 	example vps38148) before the first request, which overrode the site's own
 	logger settings with the server's From address and DKIM domain.  It is now

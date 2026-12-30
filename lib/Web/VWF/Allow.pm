@@ -20,6 +20,8 @@ use Readonly;
 
 Readonly::Scalar my $DSHIELD_BASE => 'https://secure.dshield.org/api/sources/attacks/100/';
 Readonly::Scalar my $DSHIELD_CACHE_TIME => '1 day';
+# After a failed download, how long to wait before trying again
+Readonly::Scalar my $DSHIELD_RETRY_TIME => '15 minutes';
 Readonly::Scalar my $STATUS_TTL => 300;	# seconds; lets throttle windows expire
 # A request that CGI::IDS scores above this is refused
 
@@ -285,7 +287,8 @@ sub _check_dshield {
 # Purpose: today's list of attacking addresses.
 # Entry: the cache to keep it in and the optional logger.
 # Exit: a reference to the list, empty if it cannot be had.
-# Side effects: downloads and caches the list when the cache has none.
+# Side effects: downloads and caches the list when the cache has none; after a
+# failure, caches that for $DSHIELD_RETRY_TIME so that it is not tried again sooner.
 sub _dshield_list {
 	my ($cache, $logger) = @_;
 
@@ -304,6 +307,13 @@ sub _dshield_list {
 		$logger->debug("Can't find $today in the cache");
 	}
 
+	# Its own key, because an empty list under $today is deleted when it is read
+	my $failed_key = "$today failed";
+	if($cache->get($failed_key)) {
+		$logger->debug("DShield failed recently, not trying again yet") if($logger);
+		return [];
+	}
+
 	require LWP::Simple::WithCache;
 	LWP::Simple::WithCache->import();
 	require XML::PP;
@@ -313,22 +323,37 @@ sub _dshield_list {
 	# A download that fails or cannot be parsed must not take the site down.  The
 	# eval must not overwrite the caller's $@.
 	my @ips;
+	my $url = $DSHIELD_BASE . $today;
+	my $problem;
 	local $@;
 	eval {
-		my $url = $DSHIELD_BASE . $today;
-		if(my $string = LWP::Simple::WithCache::get($url)) {
-			push @ips, map { _normalise_ip($_) } _dshield_addresses(XML::PP->new()->parse($string));
-		} elsif($logger) {
-			$logger->warn("Couldn't download $url");
+		my $string = LWP::Simple::WithCache::get($url);
+		if(!$string) {
+			$problem = "Couldn't download $url";
+		} elsif($string !~ /\A\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--.*?-->\s*)*<sources\b/s) {
+			# DShield has sent an HTML error page with a 200, which is not worth parsing
+			$problem = "DShield sent something other than its feed from $url";
 		} else {
-			carp("Couldn't download $url");
+			# Strict, so that the first error dies here.  Otherwise XML::PP prints
+			# every error to STDERR itself, where a site's handler mails each line.
+			push @ips, map { _normalise_ip($_) } _dshield_addresses(XML::PP->new(strict => 1)->parse($string));
 		}
+		1;
+	} or do {
+		($problem = "Couldn't parse the DShield feed from $url: $@") =~ s/\s+\z//;
 	};
 
 	if(@ips) {
 		my $list = join(',', @ips);
 		$logger->info("Setting DShield cache for $today to $list") if($logger);
 		$cache->set($today, $list, $DSHIELD_CACHE_TIME);
+	} elsif($problem) {
+		if($logger) {
+			$logger->warn($problem);
+		} else {
+			carp($problem);
+		}
+		$cache->set($failed_key, 1, $DSHIELD_RETRY_TIME);
 	}
 	return \@ips;
 }
@@ -435,9 +460,10 @@ and throws L<Error::Simple> when the client is refused.
 =head3 SIDE EFFECTS
 
 Counts the request against the throttle, may download and cache the DShield list
-(for a day), sets C<< $info->status >> to 429 or 403 when it refuses, removes
-C<fbclid> from C<< $info->params >>, and remembers its verdict per address.  It
-leaves C<$@>, C<$_> and any pending C<alarm> as it found them.
+(for a day, or a failure to get it for 15 minutes), sets C<< $info->status >>
+to 429 or 403 when it refuses, removes C<fbclid> from C<< $info->params >>,
+and remembers its verdict per address.  It leaves C<$@>, C<$_> and any
+pending C<alarm> as it found them.
 
 =head3 MESSAGES
 
@@ -460,7 +486,10 @@ Not exceptions: a request for C</etc/passwd> in a GET parameter returns 0 with
 status 403 (logged at warn); a request that C<CGI::IDS> scores above 0 but not
 above the threshold is allowed and logged at info; C<Info not given> is logged
 at warn (or carped without a logger) and the client is allowed; C<Couldn't
-download URL> is logged at warn (or carped) and the client is allowed.
+download URL>, C<DShield sent something other than its feed from URL> and
+C<Couldn't parse the DShield feed from URL: ERROR> are logged at warn (or
+carped) and the client is allowed; the download is then not tried again for 15
+minutes.
 
 =head3 FORMAL SPECIFICATION
 
@@ -485,8 +514,8 @@ L<Web::VWF::Display> uses (see C<ids_threshold> in L<Web::VWF::Utils>).  Without
 it, requests are refused above 8.  Only a C<GET> is scanned here; Display
 scans the parameters of any request.
 
-=item * When the DShield list cannot be downloaded, every new address tries again
-and waits for it.
+=item * When the DShield list cannot be had, every address is allowed past that
+check, and the download is not tried again for 15 minutes.
 
 =item * A remembered verdict is only forgotten when the same address returns, so
 a long-lived worker's memory grows with the number of addresses seen.

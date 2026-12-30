@@ -210,6 +210,9 @@ my %LEDGER = map { $_ => 1 } (
 	'Allow::allow: Dshield list from the cache',
 	'Allow::allow: Dshield empty cache entry is reread',
 	'Allow::allow: Couldn\'t download',
+	'Allow::allow: DShield sent something other than its feed',
+	'Allow::allow: Couldn\'t parse the DShield feed',
+	'Allow::allow: DShield failure is remembered',
 	'Allow::allow: Blocking possible jqic',
 	'Allow::allow: search engines skip the crawler checks',
 	'Throttle::over_limit: 0 under the limit',
@@ -1640,6 +1643,29 @@ subtest 'Web::VWF::Allow' => sub {
 		}
 		$FEED = '<sources><other/></sources>';
 		is($call->($addr->(), cache => Local::Cache->new())->{result}, 1, 'a feed of another shape: allowed');
+
+		# An HTML error page sent with a 200, as DShield did once
+		$FEED = "<!doctype html>\n<html><head><link rel=\"x\"></head><body>&comma;&nbsp;<br></body></html>";
+		$logger = Local::Logger->new();
+		my $failed = Local::Cache->new();
+		is($call->($addr->(), cache => $failed, logger => $logger)->{result}, 1, 'an HTML page: allowed');
+		is_deeply([$logger->messages('warn')], ["DShield sent something other than its feed from $url"], 'one line, logged at warn');
+		is_deeply($failed->{sets}, [[$today->() . ' failed', 1, '15 minutes']], 'the failure is remembered for 15 minutes');
+		seen('Allow::allow: DShield sent something other than its feed');
+
+		@DOWNLOADS = ();
+		is($call->($addr->(), cache => $failed)->{result}, 1, 'the next address is allowed');
+		is_deeply(\@DOWNLOADS, [], 'without a download');
+		seen('Allow::allow: DShield failure is remembered');
+
+		# A feed that starts well and then breaks gives one message, not one per error
+		$FEED = '<?xml version="1.0"?><sources><data><ip>192.0.2.1</ip></data><data></sources>';
+		$logger = Local::Logger->new();
+		is($call->($addr->(), cache => Local::Cache->new(), logger => $logger)->{result}, 1, 'a broken feed: allowed');
+		my @warned = $logger->messages('warn');
+		is(scalar(@warned), 1, 'one message');
+		like($warned[0], qr/\ACouldn't parse the DShield feed from \Q$url\E: XML::PP: XML Parsing Error: /, 'saying why');
+		seen("Allow::allow: Couldn't parse the DShield feed");
 		$FEED = '<?xml version="1.0"?><sources><data><ip>192.000.002.099</ip><count>5</count></data></sources>';
 	};
 
