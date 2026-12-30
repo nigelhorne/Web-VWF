@@ -294,9 +294,9 @@ a.intra-dot:hover { color: #7700bb; }
  <a href="Display/table.pm.html">Next ➡</a></div><div class='summary'>
 <strong>Structural Coverage (Approximate)</strong><p>
 TER1 (Statement): 100.00%<br>
-TER2 (Branch): 97.96%<br>
-TER3 (LCSAJ): 100.0% (17/17)<br>
-Approximate LCSAJ segments: 99<br>
+TER2 (Branch): 98.15%<br>
+TER3 (LCSAJ): 100.0% (18/18)<br>
+Approximate LCSAJ segments: 109<br>
 </div>
 
     <div class="legend">
@@ -353,7 +353,7 @@ Approximate LCSAJ segments: 99<br>
 </span><span class="">   12: use warnings;
 </span><span class="">   13: use autodie qw(:all);
 </span><span class="">   14: 
-</span><span class="">   15: use version; our $VERSION = version-&gt;declare(&#39;0.006.2&#39;);
+</span><span class="">   15: use version; our $VERSION = version-&gt;declare(&#39;0.007.0&#39;);
 </span><span class="">   16: use Carp;
 </span><span class="">   17: use Error;
 </span><span class="">   18: use List::Util qw(first);
@@ -361,492 +361,521 @@ Approximate LCSAJ segments: 99<br>
 </span><span class="">   20: 
 </span><span class="">   21: Readonly::Scalar my $DSHIELD_BASE =&gt; &#39;https://secure.dshield.org/api/sources/attacks/100/&#39;;
 </span><span class="">   22: Readonly::Scalar my $DSHIELD_CACHE_TIME =&gt; &#39;1 day&#39;;
-</span><span class="">   23: Readonly::Scalar my $STATUS_TTL =&gt; 300;	# seconds; lets throttle windows expire
-</span><span class="">   24: # A request that CGI::IDS scores above this is refused
-</span><span class="">   25: 
-</span><span class="">   26: # Robots that are not wanted: a part of the user agent, and what to call it
-</span><span class="">   27: my %blacklist_agents = (
-</span><span class="">   28: 	&#39;Barkrowler&#39; =&gt; &#39;Barkrowler&#39;,
-</span><span class="">   29: 	&#39;masscan&#39; =&gt; &#39;Masscan&#39;,
-</span><span class="">   30: 	&#39;WBSearchBot&#39; =&gt; &#39;Warebay&#39;,
-</span><span class="">   31: 	&#39;MJ12&#39; =&gt; &#39;Majestic&#39;,
-</span><span class="">   32: 	&#39;Mozilla/4.0 (compatible; Vagabondo/4.0; webcrawler at wise-guys dot nl; http://webagent.wise-guys.nl/; http://www.wise-guys.nl/)&#39; =&gt; &#39;wise-guys&#39;,
-</span><span class="">   33: 	&#39;Mozilla/5.0 zgrab/0.x&#39; =&gt; &#39;zgrab&#39;,
-</span><span class="">   34: 	&#39;Mozilla/5.0 (compatible; IODC-Odysseus Survey 21796-100-051215155936-107; +https://iodc.co.uk)&#39; =&gt; &#39;iodc&#39;,
-</span><span class="">   35: 	&#39;Mozilla/5.0 (compatible; adscanner/)&#39; =&gt; &#39;adscanner&#39;,
-</span><span class="">   36: 	&#39;Mozilla/5.0 (compatible; SemrushBot/6~bl; +http://www.semrush.com/bot.html)&#39; =&gt; &#39;SemrushBot&#39;,
-</span><span class="">   37: 	&#39;ZoominfoBot (zoominfobot at zoominfo dot com)&#39; =&gt; &#39;zoominfobot&#39;,
-</span><span class="">   38: );
-</span><span class="">   39: 
-</span><span class="">   40: # Verdict, expiry time and the HTTP status to answer with, for each address
-</span><span class="">   41: # already judged by this worker
-</span><span class="">   42: my %status;
-</span><span class="">   43: 
-</span><span class="">   44: # Purpose: remember the verdict on an address.
-</span><span class="">   45: # Entry: the address and 1 (allowed) or 0 (refused), and optionally how long to
-</span><span class="">   46: # remember it, in seconds, and the HTTP status that a refusal is answered with.
-</span><span class="">   47: # Exit: nothing useful.
-</span><span class="">   48: # Side effects: updates %status.
-</span><span class="">   49: sub _set_status {
-</span><span class="">   50: 	my ($addr, $val, $ttl, $http_status) = @_;
-</span><span class="">   51: 	$status{$addr} = [$val, time() + ($ttl // $STATUS_TTL), $http_status];
-</span><span class="">   52: }
-</span><span class="">   53: 
-</span><span class="">   54: # Purpose: refuse a client.
-</span><span class="">   55: # Entry: the address, the message to throw, and optionally what to log, the
-</span><span class="">   56: # logger, an HTTP status to record in CGI::Info, and how long to remember the
-</span><span class="">   57: # refusal (default five minutes).
-</span><span class="">   58: # Exit: never returns; throws Error::Simple.
-</span><span class="">   59: # Side effects: remembers the refusal, so later requests are answered quickly,
-</span><span class="">   60: # with the same status.
-</span><span class="">   61: sub _refuse {
-</span><span class="">   62: 	my %args = @_;
-</span><span class="">   63: 
-</span><span class="">   64: 	$args{&#39;logger&#39;}-&gt;warn($args{&#39;log&#39;}) if($args{&#39;logger&#39;} &amp;&amp; defined($args{&#39;log&#39;}));
-</span><span class="">   65: 	_set_status($args{&#39;addr&#39;}, 0, $args{&#39;ttl&#39;}, $args{&#39;status&#39;});
-</span><span class="">   66: 	$args{&#39;info&#39;}-&gt;status($args{&#39;status&#39;}) if($args{&#39;status&#39;});
-</span><span class="">   67: 	throw Error::Simple($args{&#39;error&#39;});
-</span><span class="">   68: }
-</span><span class="">   69: 
-</span><span class="">   70: sub allow {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">71 → 80 → 91</span></span>   71: 	my $addr = $ENV{&#39;REMOTE_ADDR&#39;};
-</span><span class="">   72: 
-</span><span class="">   73: 	# Not running as a CGI
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   74: 	return 1 unless(defined($addr));
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">   75: 
-</span><span class="">   76: 	my %args = (ref($_[0]) eq &#39;HASH&#39;) ? %{$_[0]} : @_;
-</span><span class="">   77: 	my $logger = $args{&#39;logger&#39;};
-</span><span class="">   78: 
-</span><span class="">   79: 	# An address judged recently is not judged again
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   80: 	if(defined($status{$addr})) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">   81: 		my ($val, $expires, $http_status) = @{$status{$addr}};
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   82: 		if(time() &lt; $expires) {
-</span><p> <b> Mutants (Total: 4, Killed: 4, Survived: 0)</b><p><span class="">   83: 			$logger-&gt;debug(&quot;$addr: cached value $val&quot;) if($logger);
-</span><span class="">   84: 			# A throttled client is still told to wait, not that it is forbidden
-</span><span class="">   85: 			$args{&#39;info&#39;}-&gt;status($http_status) if($http_status &amp;&amp; $args{&#39;info&#39;});
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   86: 			return $val;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">   87: 		}
-</span><span class="">   88: 		delete $status{$addr};
-</span><span class="">   89: 	}
-</span><span class="">   90: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">91 → 96 → 107</span></span>   91: 	$logger-&gt;trace(&#39;In &#39;, __PACKAGE__) if($logger);
+</span><span class="">   23: # After a failed download, how long to wait before trying again
+</span><span class="">   24: Readonly::Scalar my $DSHIELD_RETRY_TIME =&gt; &#39;15 minutes&#39;;
+</span><span class="">   25: Readonly::Scalar my $STATUS_TTL =&gt; 300;	# seconds; lets throttle windows expire
+</span><span class="">   26: # A request that CGI::IDS scores above this is refused
+</span><span class="">   27: 
+</span><span class="">   28: # Robots that are not wanted: a part of the user agent, and what to call it
+</span><span class="">   29: my %blacklist_agents = (
+</span><span class="">   30: 	&#39;Barkrowler&#39; =&gt; &#39;Barkrowler&#39;,
+</span><span class="">   31: 	&#39;masscan&#39; =&gt; &#39;Masscan&#39;,
+</span><span class="">   32: 	&#39;WBSearchBot&#39; =&gt; &#39;Warebay&#39;,
+</span><span class="">   33: 	&#39;MJ12&#39; =&gt; &#39;Majestic&#39;,
+</span><span class="">   34: 	&#39;Mozilla/4.0 (compatible; Vagabondo/4.0; webcrawler at wise-guys dot nl; http://webagent.wise-guys.nl/; http://www.wise-guys.nl/)&#39; =&gt; &#39;wise-guys&#39;,
+</span><span class="">   35: 	&#39;Mozilla/5.0 zgrab/0.x&#39; =&gt; &#39;zgrab&#39;,
+</span><span class="">   36: 	&#39;Mozilla/5.0 (compatible; IODC-Odysseus Survey 21796-100-051215155936-107; +https://iodc.co.uk)&#39; =&gt; &#39;iodc&#39;,
+</span><span class="">   37: 	&#39;Mozilla/5.0 (compatible; adscanner/)&#39; =&gt; &#39;adscanner&#39;,
+</span><span class="">   38: 	&#39;Mozilla/5.0 (compatible; SemrushBot/6~bl; +http://www.semrush.com/bot.html)&#39; =&gt; &#39;SemrushBot&#39;,
+</span><span class="">   39: 	&#39;ZoominfoBot (zoominfobot at zoominfo dot com)&#39; =&gt; &#39;zoominfobot&#39;,
+</span><span class="">   40: );
+</span><span class="">   41: 
+</span><span class="">   42: # Verdict, expiry time and the HTTP status to answer with, for each address
+</span><span class="">   43: # already judged by this worker
+</span><span class="">   44: my %status;
+</span><span class="">   45: 
+</span><span class="">   46: # Purpose: remember the verdict on an address.
+</span><span class="">   47: # Entry: the address and 1 (allowed) or 0 (refused), and optionally how long to
+</span><span class="">   48: # remember it, in seconds, and the HTTP status that a refusal is answered with.
+</span><span class="">   49: # Exit: nothing useful.
+</span><span class="">   50: # Side effects: updates %status.
+</span><span class="">   51: sub _set_status {
+</span><span class="">   52: 	my ($addr, $val, $ttl, $http_status) = @_;
+</span><span class="">   53: 	$status{$addr} = [$val, time() + ($ttl // $STATUS_TTL), $http_status];
+</span><span class="">   54: }
+</span><span class="">   55: 
+</span><span class="">   56: # Purpose: refuse a client.
+</span><span class="">   57: # Entry: the address, the message to throw, and optionally what to log, the
+</span><span class="">   58: # logger, an HTTP status to record in CGI::Info, and how long to remember the
+</span><span class="">   59: # refusal (default five minutes).
+</span><span class="">   60: # Exit: never returns; throws Error::Simple.
+</span><span class="">   61: # Side effects: remembers the refusal, so later requests are answered quickly,
+</span><span class="">   62: # with the same status.
+</span><span class="">   63: sub _refuse {
+</span><span class="">   64: 	my %args = @_;
+</span><span class="">   65: 
+</span><span class="">   66: 	$args{&#39;logger&#39;}-&gt;warn($args{&#39;log&#39;}) if($args{&#39;logger&#39;} &amp;&amp; defined($args{&#39;log&#39;}));
+</span><span class="">   67: 	_set_status($args{&#39;addr&#39;}, 0, $args{&#39;ttl&#39;}, $args{&#39;status&#39;});
+</span><span class="">   68: 	$args{&#39;info&#39;}-&gt;status($args{&#39;status&#39;}) if($args{&#39;status&#39;});
+</span><span class="">   69: 	throw Error::Simple($args{&#39;error&#39;});
+</span><span class="">   70: }
+</span><span class="">   71: 
+</span><span class="">   72: sub allow {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">73 → 82 → 93</span></span>   73: 	my $addr = $ENV{&#39;REMOTE_ADDR&#39;};
+</span><span class="">   74: 
+</span><span class="">   75: 	# Not running as a CGI
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   76: 	return 1 unless(defined($addr));
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">   77: 
+</span><span class="">   78: 	my %args = (ref($_[0]) eq &#39;HASH&#39;) ? %{$_[0]} : @_;
+</span><span class="">   79: 	my $logger = $args{&#39;logger&#39;};
+</span><span class="">   80: 
+</span><span class="">   81: 	# An address judged recently is not judged again
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   82: 	if(defined($status{$addr})) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">   83: 		my ($val, $expires, $http_status) = @{$status{$addr}};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   84: 		if(time() &lt; $expires) {
+</span><p> <b> Mutants (Total: 4, Killed: 4, Survived: 0)</b><p><span class="">   85: 			$logger-&gt;debug(&quot;$addr: cached value $val&quot;) if($logger);
+</span><span class="">   86: 			# A throttled client is still told to wait, not that it is forbidden
+</span><span class="">   87: 			$args{&#39;info&#39;}-&gt;status($http_status) if($http_status &amp;&amp; $args{&#39;info&#39;});
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   88: 			return $val;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">   89: 		}
+</span><span class="">   90: 		delete $status{$addr};
+</span><span class="">   91: 	}
 </span><span class="">   92: 
-</span><span class="">   93: 	_check_user_agent($addr, $logger);
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">93 → 98 → 109</span></span>   93: 	$logger-&gt;trace(&#39;In &#39;, __PACKAGE__) if($logger);
 </span><span class="">   94: 
-</span><span class="">   95: 	my $info = $args{&#39;info&#39;};
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   96: 	if(!defined($info)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   97: 		if($logger) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">   98: 			$logger-&gt;warn(&#39;Info not given&#39;);
-</span><span class="">   99: 		} else {
-</span><span class="">  100: 			carp(&#39;Info not given&#39;);
-</span><span class="">  101: 		}
-</span><span class="">  102: 		_set_status($addr, 1);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  103: 		return 1;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  104: 	}
-</span><span class="">  105: 
-</span><span class="">  106: 	# Search engines are let off the checks that a crawler would trip
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">107 → 107 → 115</span></span>  107: 	unless($info-&gt;is_search_engine()) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  108: 		_check_throttle($addr, $info, $logger, $args{&#39;config&#39;});
-</span><span class="">  109: 		_check_country($addr, $info, $logger, $args{&#39;lingua&#39;}, $args{&#39;config&#39;});
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  110: 		return 0 unless(_check_parameters($addr, $info, $logger, $args{&#39;config&#39;}));
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  111: 		_check_referer($addr, $logger);
-</span><span class="">  112: 		_check_script_uri($addr, $logger);
-</span><span class="">  113: 	}
-</span><span class="">  114: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">115 → 118 → 122</span></span>  115: 	_check_dshield($addr, $logger, $args{&#39;cache&#39;}, $args{&#39;config&#39;});
+</span><span class="">   95: 	_check_user_agent($addr, $logger);
+</span><span class="">   96: 
+</span><span class="">   97: 	my $info = $args{&#39;info&#39;};
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   98: 	if(!defined($info)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">   99: 		if($logger) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  100: 			$logger-&gt;warn(&#39;Info not given&#39;);
+</span><span class="">  101: 		} else {
+</span><span class="">  102: 			carp(&#39;Info not given&#39;);
+</span><span class="">  103: 		}
+</span><span class="">  104: 		_set_status($addr, 1);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  105: 		return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  106: 	}
+</span><span class="">  107: 
+</span><span class="">  108: 	# Search engines are let off the checks that a crawler would trip
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">109 → 109 → 117</span></span>  109: 	unless($info-&gt;is_search_engine()) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  110: 		_check_throttle($addr, $info, $logger, $args{&#39;config&#39;});
+</span><span class="">  111: 		_check_country($addr, $info, $logger, $args{&#39;lingua&#39;}, $args{&#39;config&#39;});
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  112: 		return 0 unless(_check_parameters($addr, $info, $logger, $args{&#39;config&#39;}));
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  113: 		_check_referer($addr, $logger);
+</span><span class="">  114: 		_check_script_uri($addr, $logger);
+</span><span class="">  115: 	}
 </span><span class="">  116: 
-</span><span class="">  117: 	# A cookie that one kind of scanner sets
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  118: 	if($info-&gt;get_cookie(cookie_name =&gt; &#39;mycustomtrackid&#39;)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  119: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &#39;Blocking possible jqic&#39;, error =&gt; &#39;Blocking possible jqic&#39;);
-</span><span class="">  120: 	}
-</span><span class="">  121: 
-</span><span class="">  122: 	$logger-&gt;trace(&quot;Allowing connexion from $addr&quot;) if($logger);
-</span><span class="">  123: 	_set_status($addr, 1);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  124: 	return 1;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  125: }
-</span><span class="">  126: 
-</span><span class="">  127: # Purpose: refuse the robots listed in %blacklist_agents.
-</span><span class="">  128: # Entry: the address and the optional logger.
-</span><span class="">  129: # Exit: returns if the user agent is acceptable, else throws.
-</span><span class="">  130: # Side effects: those of _refuse().
-</span><span class="">  131: sub _check_user_agent {
-</span><span class="">  132: 	my ($addr, $logger) = @_;
-</span><span class="">  133: 
-</span><span class="">  134: 	my $agent = $ENV{&#39;HTTP_USER_AGENT&#39;};
-</span><span class="">  135: 	return unless($agent);
-</span><span class="">  136: 
-</span><span class="">  137: 	# A real user agent has a version and a URL around the robot&#39;s name
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  138: 	my $match = first { index($agent, $_) &gt;= 0 } sort keys %blacklist_agents;
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  139: 	return unless(defined($match));
-</span><span class="">  140: 
-</span><span class="">  141: 	my $blocked = $blacklist_agents{$match};
-</span><span class="">  142: 	$logger-&gt;info(&quot;$blocked blacklisted&quot;) if($logger);
-</span><span class="">  143: 	_refuse(addr =&gt; $addr, error =&gt; &quot;$addr: $blocked is blacklisted&quot;);
-</span><span class="">  144: }
-</span><span class="">  145: 
-</span><span class="">  146: # Purpose: refuse an address that asks too often.
-</span><span class="">  147: # Entry: the address, CGI::Info, the optional logger and configuration.
-</span><span class="">  148: # Exit: returns if under the limit, else throws.
-</span><span class="">  149: # Side effects: counts the request; sets status 429 when refusing.
-</span><span class="">  150: sub _check_throttle {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">151 → 153 → 0</span></span>  151: 	my ($addr, $info, $logger, $config) = @_;
-</span><span class="">  152: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  153: 	if(Web::VWF::Throttle::over_limit(config =&gt; $config, info =&gt; $info, logger =&gt; $logger, key =&gt; $addr)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  154: 		# Remembered only for as long as the window that the client overran, so
-</span><span class="">  155: 		# that it is served again once it has waited, rather than for the
-</span><span class="">  156: 		# five minutes that other refusals are remembered
-</span><span class="">  157: 		my $interval = ($config &amp;&amp; $config-&gt;{&#39;throttle&#39;} &amp;&amp; $config-&gt;{&#39;throttle&#39;}-&gt;{&#39;interval&#39;}) // $Web::VWF::Throttle::DEFAULT_INTERVAL;
-</span><span class="">  158: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr has been throttled&quot;,
-</span><span class="">  159: 			info =&gt; $info, status =&gt; 429, ttl =&gt; $interval, error =&gt; &quot;$addr has been throttled&quot;);
-</span><span class="">  160: 	}
-</span><span class="">  161: }
-</span><span class="">  162: 
-</span><span class="">  163: # Purpose: refuse the blacklisted countries.
-</span><span class="">  164: # Entry: the address, CGI::Info, and the optional logger, CGI::Lingua and configuration.
-</span><span class="">  165: # Exit: returns if allowed, else throws.
-</span><span class="">  166: # Side effects: sets status 403 when refusing.
-</span><span class="">  167: sub _check_country {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">168 → 174 → 0</span></span>  168: 	my ($addr, $info, $logger, $lingua, $config) = @_;
-</span><span class="">  169: 
-</span><span class="">  170: 	# The local network has no country, and Baidu is wanted though it is in China
-</span><span class="">  171: 	return if(($addr =~ /^192\.168\./) || $info-&gt;baidu() || !defined($lingua));
-</span><span class="">  172: 
-</span><span class="">  173: 	my $countries = $config ? $config-&gt;{&#39;blacklist_countries&#39;} : undef;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  174: 	if(Web::VWF::Blacklist-&gt;new(countries =&gt; $countries)-&gt;is_blocked($lingua-&gt;country())) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  175: 		my $country = $lingua-&gt;country();
-</span><span class="">  176: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr blocked connexion from $country&quot;,
-</span><span class="">  177: 			info =&gt; $info, status =&gt; 403, error =&gt; &quot;$addr: blocked connexion from $country&quot;);
-</span><span class="">  178: 	}
-</span><span class="">  179: }
-</span><span class="">  180: 
-</span><span class="">  181: # Purpose: run CGI::IDS over the parameters of a GET.
-</span><span class="">  182: # Entry: the address, CGI::Info and the optional logger and configuration.
-</span><span class="">  183: # Exit: 0 for a request for /etc/passwd, 1 if acceptable; throws for an attack.
-</span><span class="">  184: # Side effects: removes fbclid from the parameters; sets status 403 when refusing.
-</span><span class="">  185: sub _check_parameters {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">186 → 206 → 212</span></span>  186: 	my ($addr, $info, $logger, $config) = @_;
-</span><span class="">  187: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  188: 	return 1 unless(($ENV{&#39;REQUEST_METHOD&#39;} // &#39;&#39;) eq &#39;GET&#39;);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  189: 
-</span><span class="">  190: 	my $params = $info-&gt;params();
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  191: 	return 1 unless(defined($params) &amp;&amp; scalar(%{$params}));
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  192: 
-</span><span class="">  193: 	require CGI::IDS;
-</span><span class="">  194: 	CGI::IDS-&gt;import();
-</span><span class="">  195: 
-</span><span class="">  196: 	my $ids = CGI::IDS-&gt;new();
-</span><span class="">  197: 	$ids-&gt;set_scan_keys(scan_keys =&gt; 1);
-</span><span class="">  198: 	delete($params-&gt;{&#39;fbclid&#39;});	# Facebook key is OK
-</span><span class="">  199: 	my $impact = $ids-&gt;detect_attacks(request =&gt; $params);
-</span><span class="">  200: 
-</span><span class="">  201: 	# Anything suspicious is logged, but only a high score is refused.  A refusal
-</span><span class="">  202: 	# is a warning, which the site&#39;s logging may e-mail to the administrator; a
-</span><span class="">  203: 	# request that scored but is allowed (a subject with [brackets] scores 7) is
-</span><span class="">  204: 	# only information, and must not say &quot;blocked&quot;, which it was not.
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  205: 	my $refuse = ($impact &gt; Web::VWF::Utils::ids_threshold($config));
-</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  206: 	if(($impact &gt; 0) &amp;&amp; $logger) {
-</span><p> <b> Mutants (Total: 4, Killed: 4, Survived: 0)</b><p><span class="">  207: 		my $level = $refuse ? &#39;warn&#39; : &#39;info&#39;;
-</span><span class="">  208: 		$logger-&gt;$level(&quot;$addr: IDS &quot;, ($refuse ? &#39;blocked&#39; : &#39;noticed but allowed&#39;), &#39; connexion for &#39;, $info-&gt;as_string(), &quot; impact = $impact&quot;);
-</span><span class="">  209: 		require Data::Dumper;
-</span><span class="">  210: 		$logger-&gt;$level(Data::Dumper-&gt;new([$ids-&gt;get_attacks()])-&gt;Dump());
-</span><span class="">  211: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">212 → 212 → 217</span></span>  212: 	if($refuse) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  213: 		_refuse(addr =&gt; $addr, info =&gt; $info, status =&gt; 403, error =&gt; &quot;$addr: IDS blocked connexion for &quot; . $info-&gt;as_string());
-</span><span class="">  214: 	}
-</span><span class="">  215: 
-</span><span class="">  216: 	# Refused whatever CGI::IDS makes of it
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">217 → 217 → 223</span></span>  217: 	if(grep { $_ eq &#39;/etc/passwd&#39; } values %{$params}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  218: 		$logger-&gt;warn(&quot;$addr: blocked connexion attempt for /etc/passwd from &quot;, $info-&gt;as_string()) if($logger);
-</span><span class="">  219: 		_set_status($addr, 0);
-</span><span class="">  220: 		$info-&gt;status(403);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  221: 		return 0;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  222: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  223: 	return 1;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  224: }
-</span><span class="">  225: 
-</span><span class="">  226: # Purpose: refuse known trawlers and Shellshock attempts in the Referer.
-</span><span class="">  227: # Entry: the address and the optional logger.
-</span><span class="">  228: # Exit: returns if acceptable, else throws.
-</span><span class="">  229: # Side effects: those of _refuse().
-</span><span class="">  230: sub _check_referer {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">231 → 238 → 243</span></span>  231: 	my ($addr, $logger) = @_;
-</span><span class="">  232: 
-</span><span class="">  233: 	my $referer = $ENV{&#39;HTTP_REFERER&#39;};
-</span><span class="">  234: 	return unless($referer);
-</span><span class="">  235: 
-</span><span class="">  236: 	$referer =~ tr/ /+/;	# Some clients send a space where a + was meant, which would fail the URL check
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">117 → 120 → 124</span></span>  117: 	_check_dshield($addr, $logger, $args{&#39;cache&#39;}, $args{&#39;config&#39;});
+</span><span class="">  118: 
+</span><span class="">  119: 	# A cookie that one kind of scanner sets
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  120: 	if($info-&gt;get_cookie(cookie_name =&gt; &#39;mycustomtrackid&#39;)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  121: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &#39;Blocking possible jqic&#39;, error =&gt; &#39;Blocking possible jqic&#39;);
+</span><span class="">  122: 	}
+</span><span class="">  123: 
+</span><span class="">  124: 	$logger-&gt;trace(&quot;Allowing connexion from $addr&quot;) if($logger);
+</span><span class="">  125: 	_set_status($addr, 1);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  126: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  127: }
+</span><span class="">  128: 
+</span><span class="">  129: # Purpose: refuse the robots listed in %blacklist_agents.
+</span><span class="">  130: # Entry: the address and the optional logger.
+</span><span class="">  131: # Exit: returns if the user agent is acceptable, else throws.
+</span><span class="">  132: # Side effects: those of _refuse().
+</span><span class="">  133: sub _check_user_agent {
+</span><span class="">  134: 	my ($addr, $logger) = @_;
+</span><span class="">  135: 
+</span><span class="">  136: 	my $agent = $ENV{&#39;HTTP_USER_AGENT&#39;};
+</span><span class="">  137: 	return unless($agent);
+</span><span class="">  138: 
+</span><span class="">  139: 	# A real user agent has a version and a URL around the robot&#39;s name
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  140: 	my $match = first { index($agent, $_) &gt;= 0 } sort keys %blacklist_agents;
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="">  141: 	return unless(defined($match));
+</span><span class="">  142: 
+</span><span class="">  143: 	my $blocked = $blacklist_agents{$match};
+</span><span class="">  144: 	$logger-&gt;info(&quot;$blocked blacklisted&quot;) if($logger);
+</span><span class="">  145: 	_refuse(addr =&gt; $addr, error =&gt; &quot;$addr: $blocked is blacklisted&quot;);
+</span><span class="">  146: }
+</span><span class="">  147: 
+</span><span class="">  148: # Purpose: refuse an address that asks too often.
+</span><span class="">  149: # Entry: the address, CGI::Info, the optional logger and configuration.
+</span><span class="">  150: # Exit: returns if under the limit, else throws.
+</span><span class="">  151: # Side effects: counts the request; sets status 429 when refusing.
+</span><span class="">  152: sub _check_throttle {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">153 → 155 → 0</span></span>  153: 	my ($addr, $info, $logger, $config) = @_;
+</span><span class="">  154: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  155: 	if(Web::VWF::Throttle::over_limit(config =&gt; $config, info =&gt; $info, logger =&gt; $logger, key =&gt; $addr)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  156: 		# Remembered only for as long as the window that the client overran, so
+</span><span class="">  157: 		# that it is served again once it has waited, rather than for the
+</span><span class="">  158: 		# five minutes that other refusals are remembered
+</span><span class="">  159: 		my $interval = ($config &amp;&amp; $config-&gt;{&#39;throttle&#39;} &amp;&amp; $config-&gt;{&#39;throttle&#39;}-&gt;{&#39;interval&#39;}) // $Web::VWF::Throttle::DEFAULT_INTERVAL;
+</span><span class="">  160: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr has been throttled&quot;,
+</span><span class="">  161: 			info =&gt; $info, status =&gt; 429, ttl =&gt; $interval, error =&gt; &quot;$addr has been throttled&quot;);
+</span><span class="">  162: 	}
+</span><span class="">  163: }
+</span><span class="">  164: 
+</span><span class="">  165: # Purpose: refuse the blacklisted countries.
+</span><span class="">  166: # Entry: the address, CGI::Info, and the optional logger, CGI::Lingua and configuration.
+</span><span class="">  167: # Exit: returns if allowed, else throws.
+</span><span class="">  168: # Side effects: sets status 403 when refusing.
+</span><span class="">  169: sub _check_country {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">170 → 176 → 0</span></span>  170: 	my ($addr, $info, $logger, $lingua, $config) = @_;
+</span><span class="">  171: 
+</span><span class="">  172: 	# The local network has no country, and Baidu is wanted though it is in China
+</span><span class="">  173: 	return if(($addr =~ /^192\.168\./) || $info-&gt;baidu() || !defined($lingua));
+</span><span class="">  174: 
+</span><span class="">  175: 	my $countries = $config ? $config-&gt;{&#39;blacklist_countries&#39;} : undef;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  176: 	if(Web::VWF::Blacklist-&gt;new(countries =&gt; $countries)-&gt;is_blocked($lingua-&gt;country())) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  177: 		my $country = $lingua-&gt;country();
+</span><span class="">  178: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr blocked connexion from $country&quot;,
+</span><span class="">  179: 			info =&gt; $info, status =&gt; 403, error =&gt; &quot;$addr: blocked connexion from $country&quot;);
+</span><span class="">  180: 	}
+</span><span class="">  181: }
+</span><span class="">  182: 
+</span><span class="">  183: # Purpose: run CGI::IDS over the parameters of a GET.
+</span><span class="">  184: # Entry: the address, CGI::Info and the optional logger and configuration.
+</span><span class="">  185: # Exit: 0 for a request for /etc/passwd, 1 if acceptable; throws for an attack.
+</span><span class="">  186: # Side effects: removes fbclid from the parameters; sets status 403 when refusing.
+</span><span class="">  187: sub _check_parameters {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">188 → 208 → 214</span></span>  188: 	my ($addr, $info, $logger, $config) = @_;
+</span><span class="">  189: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  190: 	return 1 unless(($ENV{&#39;REQUEST_METHOD&#39;} // &#39;&#39;) eq &#39;GET&#39;);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  191: 
+</span><span class="">  192: 	my $params = $info-&gt;params();
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  193: 	return 1 unless(defined($params) &amp;&amp; scalar(%{$params}));
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  194: 
+</span><span class="">  195: 	require CGI::IDS;
+</span><span class="">  196: 	CGI::IDS-&gt;import();
+</span><span class="">  197: 
+</span><span class="">  198: 	my $ids = CGI::IDS-&gt;new();
+</span><span class="">  199: 	$ids-&gt;set_scan_keys(scan_keys =&gt; 1);
+</span><span class="">  200: 	delete($params-&gt;{&#39;fbclid&#39;});	# Facebook key is OK
+</span><span class="">  201: 	my $impact = $ids-&gt;detect_attacks(request =&gt; $params);
+</span><span class="">  202: 
+</span><span class="">  203: 	# Anything suspicious is logged, but only a high score is refused.  A refusal
+</span><span class="">  204: 	# is a warning, which the site&#39;s logging may e-mail to the administrator; a
+</span><span class="">  205: 	# request that scored but is allowed (a subject with [brackets] scores 7) is
+</span><span class="">  206: 	# only information, and must not say &quot;blocked&quot;, which it was not.
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  207: 	my $refuse = ($impact &gt; Web::VWF::Utils::ids_threshold($config));
+</span><p> <b> Mutants (Total: 3, Killed: 3, Survived: 0)</b><p><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  208: 	if(($impact &gt; 0) &amp;&amp; $logger) {
+</span><p> <b> Mutants (Total: 4, Killed: 4, Survived: 0)</b><p><span class="">  209: 		my $level = $refuse ? &#39;warn&#39; : &#39;info&#39;;
+</span><span class="">  210: 		$logger-&gt;$level(&quot;$addr: IDS &quot;, ($refuse ? &#39;blocked&#39; : &#39;noticed but allowed&#39;), &#39; connexion for &#39;, $info-&gt;as_string(), &quot; impact = $impact&quot;);
+</span><span class="">  211: 		require Data::Dumper;
+</span><span class="">  212: 		$logger-&gt;$level(Data::Dumper-&gt;new([$ids-&gt;get_attacks()])-&gt;Dump());
+</span><span class="">  213: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">214 → 214 → 219</span></span>  214: 	if($refuse) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  215: 		_refuse(addr =&gt; $addr, info =&gt; $info, status =&gt; 403, error =&gt; &quot;$addr: IDS blocked connexion for &quot; . $info-&gt;as_string());
+</span><span class="">  216: 	}
+</span><span class="">  217: 
+</span><span class="">  218: 	# Refused whatever CGI::IDS makes of it
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic."><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">219 → 219 → 225</span></span>  219: 	if(grep { $_ eq &#39;/etc/passwd&#39; } values %{$params}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  220: 		$logger-&gt;warn(&quot;$addr: blocked connexion attempt for /etc/passwd from &quot;, $info-&gt;as_string()) if($logger);
+</span><span class="">  221: 		_set_status($addr, 0);
+</span><span class="">  222: 		$info-&gt;status(403);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  223: 		return 0;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  224: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  225: 	return 1;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  226: }
+</span><span class="">  227: 
+</span><span class="">  228: # Purpose: refuse known trawlers and Shellshock attempts in the Referer.
+</span><span class="">  229: # Entry: the address and the optional logger.
+</span><span class="">  230: # Exit: returns if acceptable, else throws.
+</span><span class="">  231: # Side effects: those of _refuse().
+</span><span class="">  232: sub _check_referer {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">233 → 240 → 245</span></span>  233: 	my ($addr, $logger) = @_;
+</span><span class="">  234: 
+</span><span class="">  235: 	my $referer = $ENV{&#39;HTTP_REFERER&#39;};
+</span><span class="">  236: 	return unless($referer);
 </span><span class="">  237: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  238: 	if($referer =~ m{^http://(?:keywords-monitoring-your-success\.com/try\.php|www\.tcsindustry\.com/|free-video-tool\.com/)}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  239: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked trawler&quot;, error =&gt; &quot;$addr: Blocked trawler&quot;);
-</span><span class="">  240: 	}
-</span><span class="">  241: 
-</span><span class="">  242: 	# Protect against Shellshocker
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">243 → 246 → 0</span></span>  243: 	require Data::Validate::URI;
-</span><span class="">  244: 	Data::Validate::URI-&gt;import();
-</span><span class="">  245: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  246: 	unless(Data::Validate::URI-&gt;new()-&gt;is_uri($referer)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  247: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked shellshocker for $referer&quot;,
-</span><span class="">  248: 			error =&gt; &quot;$addr: Blocked shellshocker for $referer&quot;);
-</span><span class="">  249: 	}
-</span><span class="">  250: }
-</span><span class="">  251: 
-</span><span class="">  252: # Purpose: refuse requests for scripts that only an attacker looks for.
-</span><span class="">  253: # Entry: the address and the optional logger.
-</span><span class="">  254: # Exit: returns if acceptable, else throws.
-</span><span class="">  255: # Side effects: those of _refuse().
-</span><span class="">  256: sub _check_script_uri {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">257 → 259 → 0</span></span>  257: 	my ($addr, $logger) = @_;
-</span><span class="">  258: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  259: 	if(($ENV{&#39;SCRIPT_URI&#39;} // &#39;&#39;) =~ /\/(?:shell|cmd)\.php$/) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  260: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked attacker from $addr&quot;,
-</span><span class="">  261: 			error =&gt; &quot;$addr: Blocked attacker for $addr&quot;);
-</span><span class="">  262: 	}
-</span><span class="">  263: }
-</span><span class="">  264: 
-</span><span class="">  265: # Purpose: refuse the addresses that DShield lists as attacking.
-</span><span class="">  266: # Entry: the address, the optional logger, and a cache or a configuration.
-</span><span class="">  267: # Exit: returns if not listed, else throws; throws without a cache or configuration.
-</span><span class="">  268: # Side effects: may download the list and cache it.
-</span><span class="">  269: sub _check_dshield {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">270 → 272 → 278</span></span>  270: 	my ($addr, $logger, $cache, $config) = @_;
-</span><span class="">  271: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  272: 	if(!defined($cache)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  273: 		throw Error::Simple(&#39;Either cache or config must be given&#39;) unless($config);
-</span><span class="">  274: 		$cache = Web::VWF::Utils::create_memory_cache(config =&gt; $config, namespace =&gt; __PACKAGE__, logger =&gt; $logger);
-</span><span class="">  275: 	}
-</span><span class="">  276: 
-</span><span class="">  277: 	# Both sides are normalised, or 001.002.003.004 would not match 1.2.3.4
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">278 → 279 → 0</span></span>  278: 	my $wanted = _normalise_ip($addr);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  279: 	if(grep { $_ eq $wanted } @{_dshield_list($cache, $logger)}) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  280: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;Dshield blocked connexion from $addr&quot;,
-</span><span class="">  281: 			error =&gt; &quot;Dshield blocked connexion from $addr&quot;);
-</span><span class="">  282: 	}
-</span><span class="">  283: }
-</span><span class="">  284: 
-</span><span class="">  285: # Purpose: today&#39;s list of attacking addresses.
-</span><span class="">  286: # Entry: the cache to keep it in and the optional logger.
-</span><span class="">  287: # Exit: a reference to the list, empty if it cannot be had.
-</span><span class="">  288: # Side effects: downloads and caches the list when the cache has none.
-</span><span class="">  289: sub _dshield_list {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">290 → 296 → 307</span></span>  290: 	my ($cache, $logger) = @_;
-</span><span class="">  291: 
-</span><span class="">  292: 	require DateTime;
-</span><span class="">  293: 	DateTime-&gt;import();
-</span><span class="">  294: 	my $today = DateTime-&gt;today()-&gt;ymd();
-</span><span class="">  295: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  296: 	if(my $cached = $cache-&gt;get($today)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  297: 		$logger-&gt;debug(&quot;read from cache $cached&quot;) if($logger);
-</span><span class="">  298: 		my @ips = split(/,/, $cached);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  299: 		return \@ips if(@ips);
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  300: 
-</span><span class="">  301: 		$logger-&gt;info(&quot;DShield cache for $today is empty, deleting to force reread&quot;) if($logger);
-</span><span class="">  302: 		$cache-&gt;remove($today);
-</span><span class="">  303: 	} elsif($logger) {
-</span><span class="">  304: 		$logger-&gt;debug(&quot;Can&#39;t find $today in the cache&quot;);
-</span><span class="">  305: 	}
-</span><span class="">  306: 
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">307 → 328 → 333</span></span>  307: 	require LWP::Simple::WithCache;
-</span><span class="">  308: 	LWP::Simple::WithCache-&gt;import();
-</span><span class="">  309: 	require XML::PP;
-</span><span class="">  310: 
-</span><span class="">  311: 	$logger-&gt;trace(&#39;Downloading DShield signatures&#39;) if($logger);
-</span><span class="">  312: 
-</span><span class="">  313: 	# A download that fails or cannot be parsed must not take the site down.  The
-</span><span class="">  314: 	# eval must not overwrite the caller&#39;s $@.
-</span><span class="">  315: 	my @ips;
-</span><span class="">  316: 	local $@;
-</span><span class="">  317: 	eval {
-</span><span class="">  318: 		my $url = $DSHIELD_BASE . $today;
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  319: 		if(my $string = LWP::Simple::WithCache::get($url)) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  320: 			push @ips, map { _normalise_ip($_) } _dshield_addresses(XML::PP-&gt;new()-&gt;parse($string));
-</span><span class="">  321: 		} elsif($logger) {
-</span><span class="">  322: 			$logger-&gt;warn(&quot;Couldn&#39;t download $url&quot;);
-</span><span class="">  323: 		} else {
-</span><span class="">  324: 			carp(&quot;Couldn&#39;t download $url&quot;);
-</span><span class="">  325: 		}
-</span><span class="">  326: 	};
-</span><span class="">  327: 
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  328: 	if(@ips) {
-</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  329: 		my $list = join(&#39;,&#39;, @ips);
-</span><span class="">  330: 		$logger-&gt;info(&quot;Setting DShield cache for $today to $list&quot;) if($logger);
-</span><span class="">  331: 		$cache-&gt;set($today, $list, $DSHIELD_CACHE_TIME);
-</span><span class="">  332: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  333: 	return \@ips;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  334: }
-</span><span class="">  335: 
-</span><span class="">  336: # Purpose: the addresses in a parsed DShield feed, &lt;sources&gt;&lt;data&gt;&lt;ip&gt;...&lt;/ip&gt;&lt;/data&gt;...
-</span><span class="">  337: # This is XML::PP and not XML::LibXML because XML::LibXML needs libxml2, and it
-</span><span class="">  338: # failed to link on Windows, which stopped the Windows CI job before any test.  The
-</span><span class="">  339: # feed is small and flat, so a pure-Perl parser is enough.
-</span><span class="">  340: # Entry: the tree that XML::PP-&gt;parse returns.
-</span><span class="">  341: # Exit: the text of each &lt;ip&gt; inside each &lt;data&gt; of the root, in order; an empty
-</span><span class="">  342: # list for any other shape.
-</span><span class="">  343: # Side effects: none.
-</span><span class="">  344: sub _dshield_addresses {
-</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">345 → 350 → 355</span></span>  345: 	my $root = shift;
-</span><span class="">  346: 
-</span><span class="">  347: 	return unless(ref($root) eq &#39;HASH&#39;);
-</span><span class="">  348: 
-</span><span class="">  349: 	my @ips;
-</span><span class="">  350: 	foreach my $source (grep { ($_-&gt;{&#39;name&#39;} // &#39;&#39;) eq &#39;data&#39; } @{$root-&gt;{&#39;children&#39;} // []}) {
-</span><span class="">  351: 		foreach my $field (grep { ($_-&gt;{&#39;name&#39;} // &#39;&#39;) eq &#39;ip&#39; } @{$source-&gt;{&#39;children&#39;} // []}) {
-</span><span class="">  352: 			push @ips, join(&#39;&#39;, map { $_-&gt;{&#39;text&#39;} // &#39;&#39; } @{$field-&gt;{&#39;children&#39;} // []});
-</span><span class="">  353: 		}
-</span><span class="">  354: 	}
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  355: 	return @ips;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  356: }
-</span><span class="">  357: 
-</span><span class="">  358: # Purpose: write an IPv4 address without leading zeros, which Perl and others
-</span><span class="">  359: # would read as octal.  DShield pads them: 010.000.000.001.
-</span><span class="">  360: # Entry: an address.
-</span><span class="">  361: # Exit: the normalised address; anything that is not dotted digits is unchanged.
-</span><span class="">  362: # Side effects: none.
-</span><span class="">  363: sub _normalise_ip {
-</span><span class="">  364: 	my $ip = q{} . shift;
-</span><span class="">  365: 
-</span><span class="">  366: 	$ip =~ s/0*(\d+)/$1/g if($ip =~ /\A[\d.]+\z/);
-</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  367: 	return $ip;
-</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  368: }
-</span><span class="">  369: 
-</span><span class="">  370: 1;
+</span><span class="">  238: 	$referer =~ tr/ /+/;	# Some clients send a space where a + was meant, which would fail the URL check
+</span><span class="">  239: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  240: 	if($referer =~ m{^http://(?:keywords-monitoring-your-success\.com/try\.php|www\.tcsindustry\.com/|free-video-tool\.com/)}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  241: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked trawler&quot;, error =&gt; &quot;$addr: Blocked trawler&quot;);
+</span><span class="">  242: 	}
+</span><span class="">  243: 
+</span><span class="">  244: 	# Protect against Shellshocker
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">245 → 248 → 0</span></span>  245: 	require Data::Validate::URI;
+</span><span class="">  246: 	Data::Validate::URI-&gt;import();
+</span><span class="">  247: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  248: 	unless(Data::Validate::URI-&gt;new()-&gt;is_uri($referer)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  249: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked shellshocker for $referer&quot;,
+</span><span class="">  250: 			error =&gt; &quot;$addr: Blocked shellshocker for $referer&quot;);
+</span><span class="">  251: 	}
+</span><span class="">  252: }
+</span><span class="">  253: 
+</span><span class="">  254: # Purpose: refuse requests for scripts that only an attacker looks for.
+</span><span class="">  255: # Entry: the address and the optional logger.
+</span><span class="">  256: # Exit: returns if acceptable, else throws.
+</span><span class="">  257: # Side effects: those of _refuse().
+</span><span class="">  258: sub _check_script_uri {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">259 → 261 → 0</span></span>  259: 	my ($addr, $logger) = @_;
+</span><span class="">  260: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  261: 	if(($ENV{&#39;SCRIPT_URI&#39;} // &#39;&#39;) =~ /\/(?:shell|cmd)\.php$/) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  262: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;$addr: Blocked attacker from $addr&quot;,
+</span><span class="">  263: 			error =&gt; &quot;$addr: Blocked attacker for $addr&quot;);
+</span><span class="">  264: 	}
+</span><span class="">  265: }
+</span><span class="">  266: 
+</span><span class="">  267: # Purpose: refuse the addresses that DShield lists as attacking.
+</span><span class="">  268: # Entry: the address, the optional logger, and a cache or a configuration.
+</span><span class="">  269: # Exit: returns if not listed, else throws; throws without a cache or configuration.
+</span><span class="">  270: # Side effects: may download the list and cache it.
+</span><span class="">  271: sub _check_dshield {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">272 → 274 → 280</span></span>  272: 	my ($addr, $logger, $cache, $config) = @_;
+</span><span class="">  273: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  274: 	if(!defined($cache)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  275: 		throw Error::Simple(&#39;Either cache or config must be given&#39;) unless($config);
+</span><span class="">  276: 		$cache = Web::VWF::Utils::create_memory_cache(config =&gt; $config, namespace =&gt; __PACKAGE__, logger =&gt; $logger);
+</span><span class="">  277: 	}
+</span><span class="">  278: 
+</span><span class="">  279: 	# Both sides are normalised, or 001.002.003.004 would not match 1.2.3.4
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">280 → 281 → 0</span></span>  280: 	my $wanted = _normalise_ip($addr);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  281: 	if(grep { $_ eq $wanted } @{_dshield_list($cache, $logger)}) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  282: 		_refuse(addr =&gt; $addr, logger =&gt; $logger, log =&gt; &quot;Dshield blocked connexion from $addr&quot;,
+</span><span class="">  283: 			error =&gt; &quot;Dshield blocked connexion from $addr&quot;);
+</span><span class="">  284: 	}
+</span><span class="">  285: }
+</span><span class="">  286: 
+</span><span class="">  287: # Purpose: today&#39;s list of attacking addresses.
+</span><span class="">  288: # Entry: the cache to keep it in and the optional logger.
+</span><span class="">  289: # Exit: a reference to the list, empty if it cannot be had.
+</span><span class="">  290: # Side effects: downloads and caches the list when the cache has none; after a
+</span><span class="">  291: # failure, caches that for $DSHIELD_RETRY_TIME so that it is not tried again sooner.
+</span><span class="">  292: sub _dshield_list {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">293 → 299 → 311</span></span>  293: 	my ($cache, $logger) = @_;
+</span><span class="">  294: 
+</span><span class="">  295: 	require DateTime;
+</span><span class="">  296: 	DateTime-&gt;import();
+</span><span class="">  297: 	my $today = DateTime-&gt;today()-&gt;ymd();
+</span><span class="">  298: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  299: 	if(my $cached = $cache-&gt;get($today)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  300: 		$logger-&gt;debug(&quot;read from cache $cached&quot;) if($logger);
+</span><span class="">  301: 		my @ips = split(/,/, $cached);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  302: 		return \@ips if(@ips);
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  303: 
+</span><span class="">  304: 		$logger-&gt;info(&quot;DShield cache for $today is empty, deleting to force reread&quot;) if($logger);
+</span><span class="">  305: 		$cache-&gt;remove($today);
+</span><span class="">  306: 	} elsif($logger) {
+</span><span class="">  307: 		$logger-&gt;debug(&quot;Can&#39;t find $today in the cache&quot;);
+</span><span class="">  308: 	}
+</span><span class="">  309: 
+</span><span class="">  310: 	# Its own key, because an empty list under $today is deleted when it is read
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">311 → 312 → 317</span></span>  311: 	my $failed_key = &quot;$today failed&quot;;
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  312: 	if($cache-&gt;get($failed_key)) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  313: 		$logger-&gt;debug(&quot;DShield failed recently, not trying again yet&quot;) if($logger);
+</span><span class="">  314: 		return [];
+</span><span class="">  315: 	}
+</span><span class="">  316: 
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">317 → 346 → 358</span></span>  317: 	require LWP::Simple::WithCache;
+</span><span class="">  318: 	LWP::Simple::WithCache-&gt;import();
+</span><span class="">  319: 	require XML::PP;
+</span><span class="">  320: 
+</span><span class="">  321: 	$logger-&gt;trace(&#39;Downloading DShield signatures&#39;) if($logger);
+</span><span class="">  322: 
+</span><span class="">  323: 	# A download that fails or cannot be parsed must not take the site down.  The
+</span><span class="">  324: 	# eval must not overwrite the caller&#39;s $@.
+</span><span class="">  325: 	my @ips;
+</span><span class="">  326: 	my $url = $DSHIELD_BASE . $today;
+</span><span class="">  327: 	my $problem;
+</span><span class="">  328: 	local $@;
+</span><span class="">  329: 	eval {
+</span><span class="">  330: 		my $string = LWP::Simple::WithCache::get($url);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  331: 		if(!$string) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  332: 			$problem = &quot;Couldn&#39;t download $url&quot;;
+</span><span class="">  333: 		} elsif($string !~ /\A\s*(?:&lt;\?xml[^&gt;]*\?&gt;\s*)?(?:&lt;!--.*?--&gt;\s*)*&lt;sources\b/s) {
+</span><span class="">  334: 			# DShield has sent an HTML error page with a 200, which is not worth parsing
+</span><span class="">  335: 			$problem = &quot;DShield sent something other than its feed from $url&quot;;
+</span><span class="">  336: 		} else {
+</span><span class="">  337: 			# Strict, so that the first error dies here.  Otherwise XML::PP prints
+</span><span class="">  338: 			# every error to STDERR itself, where a site&#39;s handler mails each line.
+</span><span class="">  339: 			push @ips, map { _normalise_ip($_) } _dshield_addresses(XML::PP-&gt;new(strict =&gt; 1)-&gt;parse($string));
+</span><span class="">  340: 		}
+</span><span class="">  341: 		1;
+</span><span class="">  342: 	} or do {
+</span><span class="">  343: 		($problem = &quot;Couldn&#39;t parse the DShield feed from $url: $@&quot;) =~ s/\s+\z//;
+</span><span class="">  344: 	};
+</span><span class="">  345: 
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  346: 	if(@ips) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  347: 		my $list = join(&#39;,&#39;, @ips);
+</span><span class="">  348: 		$logger-&gt;info(&quot;Setting DShield cache for $today to $list&quot;) if($logger);
+</span><span class="">  349: 		$cache-&gt;set($today, $list, $DSHIELD_CACHE_TIME);
+</span><span class="">  350: 	} elsif($problem) {
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  351: 		if($logger) {
+</span><p> <b> Mutants (Total: 1, Killed: 1, Survived: 0)</b><p><span class="">  352: 			$logger-&gt;warn($problem);
+</span><span class="">  353: 		} else {
+</span><span class="">  354: 			carp($problem);
+</span><span class="">  355: 		}
+</span><span class="">  356: 		$cache-&gt;set($failed_key, 1, $DSHIELD_RETRY_TIME);
+</span><span class="">  357: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  358: 	return \@ips;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  359: }
+</span><span class="">  360: 
+</span><span class="">  361: # Purpose: the addresses in a parsed DShield feed, &lt;sources&gt;&lt;data&gt;&lt;ip&gt;...&lt;/ip&gt;&lt;/data&gt;...
+</span><span class="">  362: # This is XML::PP and not XML::LibXML because XML::LibXML needs libxml2, and it
+</span><span class="">  363: # failed to link on Windows, which stopped the Windows CI job before any test.  The
+</span><span class="">  364: # feed is small and flat, so a pure-Perl parser is enough.
+</span><span class="">  365: # Entry: the tree that XML::PP-&gt;parse returns.
+</span><span class="">  366: # Exit: the text of each &lt;ip&gt; inside each &lt;data&gt; of the root, in order; an empty
+</span><span class="">  367: # list for any other shape.
+</span><span class="">  368: # Side effects: none.
+</span><span class="">  369: sub _dshield_addresses {
+</span><span class=""><span class="lcsaj-tip"><span class="lcsaj-dot">●</span><span class="lcsaj-tip-text">370 → 375 → 380</span></span>  370: 	my $root = shift;
 </span><span class="">  371: 
-</span><span class="">  372: =encoding utf8
+</span><span class="">  372: 	return unless(ref($root) eq &#39;HASH&#39;);
 </span><span class="">  373: 
-</span><span class="">  374: =head1 NAME
-</span><span class="">  375: 
-</span><span class="">  376: Web::VWF::Allow - The last access check a request must pass
-</span><span class="">  377: 
-</span><span class="">  378: =head1 VERSION
-</span><span class="">  379: 
-</span><span class="">  380: Version 0.006.2
-</span><span class="">  381: 
-</span><span class="">  382: =head1 SYNOPSIS
-</span><span class="">  383: 
-</span><span class="">  384: 	unless(Web::VWF::Allow::allow({ info =&gt; $info, lingua =&gt; $lingua, config =&gt; $config, logger =&gt; $logger })) {
-</span><span class="">  385: 		# refused
-</span><span class="">  386: 	}
-</span><span class="">  387: 
-</span><span class="">  388: =head1 DESCRIPTION
-</span><span class="">  389: 
-</span><span class="">  390: Decides whether a client may be shown the site.  It checks, in this order, the
-</span><span class="">  391: user agent for the name of an unwelcome robot, the per-address L&lt;Data::Throttler&gt;
-</span><span class="">  392: limit (the C&lt;throttle&gt; settings, see L&lt;Web::VWF/CONFIGURATION&gt;), the country
-</span><span class="">  393: against the C&lt;blacklist_countries&gt; setting, L&lt;CGI::IDS&gt;, a few known attack
-</span><span class="">  394: signatures in the Referer and URL, the DShield list of attacking addresses, and a
-</span><span class="">  395: cookie set by one kind of scanner.
+</span><span class="">  374: 	my @ips;
+</span><span class="">  375: 	foreach my $source (grep { ($_-&gt;{&#39;name&#39;} // &#39;&#39;) eq &#39;data&#39; } @{$root-&gt;{&#39;children&#39;} // []}) {
+</span><span class="">  376: 		foreach my $field (grep { ($_-&gt;{&#39;name&#39;} // &#39;&#39;) eq &#39;ip&#39; } @{$source-&gt;{&#39;children&#39;} // []}) {
+</span><span class="">  377: 			push @ips, join(&#39;&#39;, map { $_-&gt;{&#39;text&#39;} // &#39;&#39; } @{$field-&gt;{&#39;children&#39;} // []});
+</span><span class="">  378: 		}
+</span><span class="">  379: 	}
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  380: 	return @ips;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  381: }
+</span><span class="">  382: 
+</span><span class="">  383: # Purpose: write an IPv4 address without leading zeros, which Perl and others
+</span><span class="">  384: # would read as octal.  DShield pads them: 010.000.000.001.
+</span><span class="">  385: # Entry: an address.
+</span><span class="">  386: # Exit: the normalised address; anything that is not dotted digits is unchanged.
+</span><span class="">  387: # Side effects: none.
+</span><span class="">  388: sub _normalise_ip {
+</span><span class="">  389: 	my $ip = q{} . shift;
+</span><span class="">  390: 
+</span><span class="">  391: 	$ip =~ s/0*(\d+)/$1/g if($ip =~ /\A[\d.]+\z/);
+</span><span class="killed tooltip" data-tooltip="Mutations here were killed. Tests are effectively covering this logic.">  392: 	return $ip;
+</span><p> <b> Mutants (Total: 2, Killed: 2, Survived: 0)</b><p><span class="">  393: }
+</span><span class="">  394: 
+</span><span class="">  395: 1;
 </span><span class="">  396: 
-</span><span class="">  397: Search engines are not throttled.  The verdict for an address is remembered for
-</span><span class="">  398: five minutes, except that a throttled address is remembered for the length of the
-</span><span class="">  399: throttle&#39;s interval, with its C&lt;429&gt;, so that it is served again once it has
-</span><span class="">  400: waited.
-</span><span class="">  401: 
-</span><span class="">  402: =head1 FUNCTIONS
-</span><span class="">  403: 
-</span><span class="">  404: =head2 allow
-</span><span class="">  405: 
-</span><span class="">  406: Takes a hash or a hash reference: C&lt;info&gt; (a L&lt;CGI::Info&gt;, required in practice),
-</span><span class="">  407: C&lt;lingua&gt; (a L&lt;CGI::Lingua&gt;), C&lt;logger&gt;, C&lt;config&gt; and C&lt;cache&gt;.  One of
-</span><span class="">  408: C&lt;cache&gt; and C&lt;config&gt; is needed for the DShield list.
-</span><span class="">  409: 
-</span><span class="">  410: Returns true when the client is allowed, which is always so when C&lt;REMOTE_ADDR&gt;
-</span><span class="">  411: is not set (the script is being run from a command line), and when C&lt;info&gt; is
-</span><span class="">  412: not given, which is logged.  A client that is refused makes it throw an
-</span><span class="">  413: L&lt;Error::Simple&gt;, and the next calls for the same address in the following five
-</span><span class="">  414: minutes return false instead of throwing.  C&lt;info-E&lt;gt&gt;status&gt; is set to 429 for
-</span><span class="">  415: a throttled address.
-</span><span class="">  416: 
-</span><span class="">  417: =head3 API SPECIFICATION
-</span><span class="">  418: 
-</span><span class="">  419: =head4 INPUT
-</span><span class="">  420: 
-</span><span class="">  421: 	{
-</span><span class="">  422: 		info =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
-</span><span class="">  423: 		lingua =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
-</span><span class="">  424: 		logger =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
-</span><span class="">  425: 		config =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
-</span><span class="">  426: 		cache =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
-</span><span class="">  427: 	}
+</span><span class="">  397: =encoding utf8
+</span><span class="">  398: 
+</span><span class="">  399: =head1 NAME
+</span><span class="">  400: 
+</span><span class="">  401: Web::VWF::Allow - The last access check a request must pass
+</span><span class="">  402: 
+</span><span class="">  403: =head1 VERSION
+</span><span class="">  404: 
+</span><span class="">  405: Version 0.007.0
+</span><span class="">  406: 
+</span><span class="">  407: =head1 SYNOPSIS
+</span><span class="">  408: 
+</span><span class="">  409: 	unless(Web::VWF::Allow::allow({ info =&gt; $info, lingua =&gt; $lingua, config =&gt; $config, logger =&gt; $logger })) {
+</span><span class="">  410: 		# refused
+</span><span class="">  411: 	}
+</span><span class="">  412: 
+</span><span class="">  413: =head1 DESCRIPTION
+</span><span class="">  414: 
+</span><span class="">  415: Decides whether a client may be shown the site.  It checks, in this order, the
+</span><span class="">  416: user agent for the name of an unwelcome robot, the per-address L&lt;Data::Throttler&gt;
+</span><span class="">  417: limit (the C&lt;throttle&gt; settings, see L&lt;Web::VWF/CONFIGURATION&gt;), the country
+</span><span class="">  418: against the C&lt;blacklist_countries&gt; setting, L&lt;CGI::IDS&gt;, a few known attack
+</span><span class="">  419: signatures in the Referer and URL, the DShield list of attacking addresses, and a
+</span><span class="">  420: cookie set by one kind of scanner.
+</span><span class="">  421: 
+</span><span class="">  422: Search engines are not throttled.  The verdict for an address is remembered for
+</span><span class="">  423: five minutes, except that a throttled address is remembered for the length of the
+</span><span class="">  424: throttle&#39;s interval, with its C&lt;429&gt;, so that it is served again once it has
+</span><span class="">  425: waited.
+</span><span class="">  426: 
+</span><span class="">  427: =head1 FUNCTIONS
 </span><span class="">  428: 
-</span><span class="">  429: =head4 OUTPUT
+</span><span class="">  429: =head2 allow
 </span><span class="">  430: 
-</span><span class="">  431: 	{ type =&gt; &#39;boolean&#39; }
-</span><span class="">  432: 
-</span><span class="">  433: and throws L&lt;Error::Simple&gt; when the client is refused.
+</span><span class="">  431: Takes a hash or a hash reference: C&lt;info&gt; (a L&lt;CGI::Info&gt;, required in practice),
+</span><span class="">  432: C&lt;lingua&gt; (a L&lt;CGI::Lingua&gt;), C&lt;logger&gt;, C&lt;config&gt; and C&lt;cache&gt;.  One of
+</span><span class="">  433: C&lt;cache&gt; and C&lt;config&gt; is needed for the DShield list.
 </span><span class="">  434: 
-</span><span class="">  435: =head3 SIDE EFFECTS
-</span><span class="">  436: 
-</span><span class="">  437: Counts the request against the throttle, may download and cache the DShield list
-</span><span class="">  438: (for a day), sets C&lt;&lt; $info-&gt;status &gt;&gt; to 429 or 403 when it refuses, removes
-</span><span class="">  439: C&lt;fbclid&gt; from C&lt;&lt; $info-&gt;params &gt;&gt;, and remembers its verdict per address.  It
-</span><span class="">  440: leaves C&lt;$@&gt;, C&lt;$_&gt; and any pending C&lt;alarm&gt; as it found them.
+</span><span class="">  435: Returns true when the client is allowed, which is always so when C&lt;REMOTE_ADDR&gt;
+</span><span class="">  436: is not set (the script is being run from a command line), and when C&lt;info&gt; is
+</span><span class="">  437: not given, which is logged.  A client that is refused makes it throw an
+</span><span class="">  438: L&lt;Error::Simple&gt;, and the next calls for the same address in the following five
+</span><span class="">  439: minutes return false instead of throwing.  C&lt;info-E&lt;gt&gt;status&gt; is set to 429 for
+</span><span class="">  440: a throttled address.
 </span><span class="">  441: 
-</span><span class="">  442: =head3 MESSAGES
+</span><span class="">  442: =head3 API SPECIFICATION
 </span><span class="">  443: 
-</span><span class="">  444: The text of each exception, where C&lt;ADDR&gt; is the client&#39;s address.  Those marked
-</span><span class="">  445: C&lt;*&gt; are also logged at warn, C&lt;I&lt;name&gt; is blacklisted&gt; at info:
-</span><span class="">  446: 
-</span><span class="">  447: 	ADDR: &lt;robot&gt; is blacklisted              the robot is one of Barkrowler, Masscan, Warebay, Majestic,
-</span><span class="">  448: 	                                          wise-guys, zgrab, iodc, adscanner, SemrushBot, zoominfobot
-</span><span class="">  449: 	ADDR has been throttled *                 status 429
-</span><span class="">  450: 	ADDR: blocked connexion from &lt;country&gt; *  status 403
-</span><span class="">  451: 	ADDR: IDS blocked connexion for &lt;request&gt; status 403, above security.ids_threshold (default 8)
-</span><span class="">  452: 	ADDR: Blocked trawler *
-</span><span class="">  453: 	ADDR: Blocked shellshocker for &lt;referer&gt; *
-</span><span class="">  454: 	ADDR: Blocked attacker for ADDR *         SCRIPT_URI ends in /shell.php or /cmd.php
-</span><span class="">  455: 	Dshield blocked connexion from ADDR *
-</span><span class="">  456: 	Blocking possible jqic *                  the cookie mycustomtrackid is set
-</span><span class="">  457: 	Either cache or config must be given      the DShield list has nowhere to be kept
-</span><span class="">  458: 
-</span><span class="">  459: Not exceptions: a request for C&lt;/etc/passwd&gt; in a GET parameter returns 0 with
-</span><span class="">  460: status 403 (logged at warn); a request that C&lt;CGI::IDS&gt; scores above 0 but not
-</span><span class="">  461: above the threshold is allowed and logged at info; C&lt;Info not given&gt; is logged
-</span><span class="">  462: at warn (or carped without a logger) and the client is allowed; C&lt;Couldn&#39;t
-</span><span class="">  463: download URL&gt; is logged at warn (or carped) and the client is allowed.
-</span><span class="">  464: 
-</span><span class="">  465: =head3 FORMAL SPECIFICATION
-</span><span class="">  466: 
-</span><span class="">  467: 	Allow
-</span><span class="">  468: 	  addr? : ADDRESS &acirc;&#136;&ordf; {&acirc;&#138;&yen;} ; r! : {0, 1} ; verdict : ADDRESS &acirc;&#135;&cedil; (&eth;&#157;&#148;&sup1; &Atilde;&#151; TIME)
-</span><span class="">  469: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
-</span><span class="">  470: 	  addr? = &acirc;&#138;&yen; &acirc;&#135;&#146; r! = 1
-</span><span class="">  471: 	  addr? &acirc;&#136;&#136; dom verdict &acirc;&#136;&sect; now &lt; expiry(verdict addr?) &acirc;&#135;&#146; r! = first(verdict addr?)
-</span><span class="">  472: 	  otherwise: r! = 1 &acirc;&#136;&sect; verdict&#39; addr? = (1, now + 300), or the call raises
-</span><span class="">  473: 	  an exception and verdict&#39; addr? = (0, now + ttl) with ttl = 300, or the
-</span><span class="">  474: 	  throttle interval when the refusal is a 429
-</span><span class="">  475: 
-</span><span class="">  476: =head1 LIMITATIONS
-</span><span class="">  477: 
-</span><span class="">  478: =over 4
-</span><span class="">  479: 
-</span><span class="">  480: =item * Search engines, which are recognised by what the client says about
-</span><span class="">  481: itself, skip the throttle, country, IDS and Referer checks.
-</span><span class="">  482: 
-</span><span class="">  483: =item * The IDS threshold is C&lt;security.ids_threshold&gt;, the same setting that
-</span><span class="">  484: L&lt;Web::VWF::Display&gt; uses (see C&lt;ids_threshold&gt; in L&lt;Web::VWF::Utils&gt;).  Without
-</span><span class="">  485: it, requests are refused above 8.  Only a C&lt;GET&gt; is scanned here; Display
-</span><span class="">  486: scans the parameters of any request.
-</span><span class="">  487: 
-</span><span class="">  488: =item * When the DShield list cannot be downloaded, every new address tries again
-</span><span class="">  489: and waits for it.
-</span><span class="">  490: 
-</span><span class="">  491: =item * A remembered verdict is only forgotten when the same address returns, so
-</span><span class="">  492: a long-lived worker&#39;s memory grows with the number of addresses seen.
+</span><span class="">  444: =head4 INPUT
+</span><span class="">  445: 
+</span><span class="">  446: 	{
+</span><span class="">  447: 		info =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  448: 		lingua =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  449: 		logger =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  450: 		config =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  451: 		cache =&gt; { type =&gt; &#39;object&#39;, optional =&gt; 1 },
+</span><span class="">  452: 	}
+</span><span class="">  453: 
+</span><span class="">  454: =head4 OUTPUT
+</span><span class="">  455: 
+</span><span class="">  456: 	{ type =&gt; &#39;boolean&#39; }
+</span><span class="">  457: 
+</span><span class="">  458: and throws L&lt;Error::Simple&gt; when the client is refused.
+</span><span class="">  459: 
+</span><span class="">  460: =head3 SIDE EFFECTS
+</span><span class="">  461: 
+</span><span class="">  462: Counts the request against the throttle, may download and cache the DShield list
+</span><span class="">  463: (for a day, or a failure to get it for 15 minutes), sets C&lt;&lt; $info-&gt;status &gt;&gt;
+</span><span class="">  464: to 429 or 403 when it refuses, removes C&lt;fbclid&gt; from C&lt;&lt; $info-&gt;params &gt;&gt;,
+</span><span class="">  465: and remembers its verdict per address.  It leaves C&lt;$@&gt;, C&lt;$_&gt; and any
+</span><span class="">  466: pending C&lt;alarm&gt; as it found them.
+</span><span class="">  467: 
+</span><span class="">  468: =head3 MESSAGES
+</span><span class="">  469: 
+</span><span class="">  470: The text of each exception, where C&lt;ADDR&gt; is the client&#39;s address.  Those marked
+</span><span class="">  471: C&lt;*&gt; are also logged at warn, C&lt;I&lt;name&gt; is blacklisted&gt; at info:
+</span><span class="">  472: 
+</span><span class="">  473: 	ADDR: &lt;robot&gt; is blacklisted              the robot is one of Barkrowler, Masscan, Warebay, Majestic,
+</span><span class="">  474: 	                                          wise-guys, zgrab, iodc, adscanner, SemrushBot, zoominfobot
+</span><span class="">  475: 	ADDR has been throttled *                 status 429
+</span><span class="">  476: 	ADDR: blocked connexion from &lt;country&gt; *  status 403
+</span><span class="">  477: 	ADDR: IDS blocked connexion for &lt;request&gt; status 403, above security.ids_threshold (default 8)
+</span><span class="">  478: 	ADDR: Blocked trawler *
+</span><span class="">  479: 	ADDR: Blocked shellshocker for &lt;referer&gt; *
+</span><span class="">  480: 	ADDR: Blocked attacker for ADDR *         SCRIPT_URI ends in /shell.php or /cmd.php
+</span><span class="">  481: 	Dshield blocked connexion from ADDR *
+</span><span class="">  482: 	Blocking possible jqic *                  the cookie mycustomtrackid is set
+</span><span class="">  483: 	Either cache or config must be given      the DShield list has nowhere to be kept
+</span><span class="">  484: 
+</span><span class="">  485: Not exceptions: a request for C&lt;/etc/passwd&gt; in a GET parameter returns 0 with
+</span><span class="">  486: status 403 (logged at warn); a request that C&lt;CGI::IDS&gt; scores above 0 but not
+</span><span class="">  487: above the threshold is allowed and logged at info; C&lt;Info not given&gt; is logged
+</span><span class="">  488: at warn (or carped without a logger) and the client is allowed; C&lt;Couldn&#39;t
+</span><span class="">  489: download URL&gt;, C&lt;DShield sent something other than its feed from URL&gt; and
+</span><span class="">  490: C&lt;Couldn&#39;t parse the DShield feed from URL: ERROR&gt; are logged at warn (or
+</span><span class="">  491: carped) and the client is allowed; the download is then not tried again for 15
+</span><span class="">  492: minutes.
 </span><span class="">  493: 
-</span><span class="">  494: =back
+</span><span class="">  494: =head3 FORMAL SPECIFICATION
 </span><span class="">  495: 
-</span><span class="">  496: =head1 AUTHOR
-</span><span class="">  497: 
-</span><span class="">  498: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
-</span><span class="">  499: 
-</span><span class="">  500: =head1 LICENCE AND COPYRIGHT
-</span><span class="">  501: 
-</span><span class="">  502: Copyright 2010-2026 Nigel Horne.
-</span><span class="">  503: 
-</span><span class="">  504: Usage is subject to the GPL2 licence terms.
-</span><span class="">  505: If you use it,
-</span><span class="">  506: please let me know.
-</span><span class="">  507: 
-</span><span class="">  508: =cut
+</span><span class="">  496: 	Allow
+</span><span class="">  497: 	  addr? : ADDRESS &acirc;&#136;&ordf; {&acirc;&#138;&yen;} ; r! : {0, 1} ; verdict : ADDRESS &acirc;&#135;&cedil; (&eth;&#157;&#148;&sup1; &Atilde;&#151; TIME)
+</span><span class="">  498: 	  &acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;&acirc;&#148;&#128;
+</span><span class="">  499: 	  addr? = &acirc;&#138;&yen; &acirc;&#135;&#146; r! = 1
+</span><span class="">  500: 	  addr? &acirc;&#136;&#136; dom verdict &acirc;&#136;&sect; now &lt; expiry(verdict addr?) &acirc;&#135;&#146; r! = first(verdict addr?)
+</span><span class="">  501: 	  otherwise: r! = 1 &acirc;&#136;&sect; verdict&#39; addr? = (1, now + 300), or the call raises
+</span><span class="">  502: 	  an exception and verdict&#39; addr? = (0, now + ttl) with ttl = 300, or the
+</span><span class="">  503: 	  throttle interval when the refusal is a 429
+</span><span class="">  504: 
+</span><span class="">  505: =head1 LIMITATIONS
+</span><span class="">  506: 
+</span><span class="">  507: =over 4
+</span><span class="">  508: 
+</span><span class="">  509: =item * Search engines, which are recognised by what the client says about
+</span><span class="">  510: itself, skip the throttle, country, IDS and Referer checks.
+</span><span class="">  511: 
+</span><span class="">  512: =item * The IDS threshold is C&lt;security.ids_threshold&gt;, the same setting that
+</span><span class="">  513: L&lt;Web::VWF::Display&gt; uses (see C&lt;ids_threshold&gt; in L&lt;Web::VWF::Utils&gt;).  Without
+</span><span class="">  514: it, requests are refused above 8.  Only a C&lt;GET&gt; is scanned here; Display
+</span><span class="">  515: scans the parameters of any request.
+</span><span class="">  516: 
+</span><span class="">  517: =item * When the DShield list cannot be had, every address is allowed past that
+</span><span class="">  518: check, and the download is not tried again for 15 minutes.
+</span><span class="">  519: 
+</span><span class="">  520: =item * A remembered verdict is only forgotten when the same address returns, so
+</span><span class="">  521: a long-lived worker&#39;s memory grows with the number of addresses seen.
+</span><span class="">  522: 
+</span><span class="">  523: =back
+</span><span class="">  524: 
+</span><span class="">  525: =head1 AUTHOR
+</span><span class="">  526: 
+</span><span class="">  527: Nigel Horne, C&lt;&lt; &lt;njh at nigelhorne.com&gt; &gt;&gt;
+</span><span class="">  528: 
+</span><span class="">  529: =head1 LICENCE AND COPYRIGHT
+</span><span class="">  530: 
+</span><span class="">  531: Copyright 2010-2026 Nigel Horne.
+</span><span class="">  532: 
+</span><span class="">  533: Usage is subject to the GPL2 licence terms.
+</span><span class="">  534: If you use it,
+</span><span class="">  535: please let me know.
+</span><span class="">  536: 
+</span><span class="">  537: =cut
 </span></pre>
 
 <script>

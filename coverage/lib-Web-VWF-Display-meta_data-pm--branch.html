@@ -20,7 +20,7 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">lib/Web/VWF/Display/meta_data.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">90.5%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">93.8%</td></tr>
 </table>
 <div><br/></div>
 <table>
@@ -32,26 +32,37 @@ https://pjcj.net
 1
 }
 })</td></tr>
-<tr><td class="h"><a id="L67">67</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L69">69</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless my $vwf_log = $args{&quot;vwf_log&quot;}</td></tr>
-<tr><td class="h"><a id="L77">77</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;logger&quot;})</td></tr>
-<tr><td class="h"><a id="L107">107</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">grep({$$_[1];} @browser) ? :</td></tr>
-<tr><td class="h"><a id="L110">110</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">@status ? :</td></tr>
-<tr><td class="h"><a id="L117">117</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$$rate_24h{&#39;total&#39;};} ? :</td></tr>
-<tr><td class="h"><a id="L123">123</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$$latency_24h{&#39;avg&#39;};} ? :</td></tr>
-<tr><td class="h"><a id="L127">127</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$slow;} ? :</td></tr>
-<tr><td class="h"><a id="L186">186</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $df = df(&#39;/&#39;)) { }</td></tr>
-<tr><td class="h"><a id="L190">190</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$$df{&#39;blocks&#39;} ? :</td></tr>
-<tr><td class="h"><a id="L198">198</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $total_mem and defined $free_mem and $total_mem &gt; 0) { }</td></tr>
-<tr><td class="h"><a id="L239">239</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (($$entry{&quot;http_code&quot;} // 0) &gt;= 400)</td></tr>
-<tr><td class="h"><a id="L254">254</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total ? :</td></tr>
-<tr><td class="h"><a id="L271">271</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _is_duration($$entry{&quot;duration_ms&quot;})</td></tr>
-<tr><td class="h"><a id="L304">304</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _is_duration($$row{&quot;duration_ms&quot;}) and $$row{&quot;duration_ms&quot;} &gt; 0</td></tr>
-<tr><td class="h"><a id="L314">314</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if scalar @ranked &gt; $SLOWEST_SHOWN</td></tr>
-<tr><td class="h"><a id="L347">347</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $row eq &quot;HASH&quot; and $$row{&quot;time&quot;}</td></tr>
-<tr><td class="h"><a id="L350">350</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $tp and $tp-&gt;epoch &gt;= $start</td></tr>
-<tr><td class="h"><a id="L411">411</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($day_diff &gt; 1)</td></tr>
-<tr><td class="h"><a id="L412">412</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($day_diff &lt; -1)</td></tr>
+<tr><td class="h"><a id="L77">77</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L79">79</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless my $vwf_log = $args{&quot;vwf_log&quot;}</td></tr>
+<tr><td class="h"><a id="L87">87</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($$self{&quot;logger&quot;})</td></tr>
+<tr><td class="h"><a id="L118">118</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">grep({$$_[1];} @browser) ? :</td></tr>
+<tr><td class="h"><a id="L121">121</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">@status ? :</td></tr>
+<tr><td class="h"><a id="L128">128</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$$rate_24h{&#39;total&#39;};} ? :</td></tr>
+<tr><td class="h"><a id="L134">134</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$$latency_24h{&#39;avg&#39;};} ? :</td></tr>
+<tr><td class="h"><a id="L138">138</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$slow;} ? :</td></tr>
+<tr><td class="h"><a id="L148">148</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">scalar @{$$captcha{&#39;by_hour&#39;}{&#39;sent&#39;};} ? :</td></tr>
+<tr><td class="h"><a id="L206">206</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $df = df(&#39;/&#39;)) { }</td></tr>
+<tr><td class="h"><a id="L210">210</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$$df{&#39;blocks&#39;} ? :</td></tr>
+<tr><td class="h"><a id="L218">218</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $total_mem and defined $free_mem and $total_mem &gt; 0) { }</td></tr>
+<tr><td class="h"><a id="L259">259</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (($$entry{&quot;http_code&quot;} // 0) &gt;= 400)</td></tr>
+<tr><td class="h"><a id="L274">274</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">$total ? :</td></tr>
+<tr><td class="h"><a id="L293">293</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $row eq &quot;HASH&quot;</td></tr>
+<tr><td class="h"><a id="L294">294</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless my $kind = _captcha_kind($$row{&quot;error&quot;})</td></tr>
+<tr><td class="h"><a id="L296">296</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $kind eq &quot;denied&quot; and $$row{&quot;error&quot;} =~ /$CAPTCHA_SENT/</td></tr>
+<tr><td class="h"><a id="L302">302</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless my $kind = _captcha_kind($$row{&quot;error&quot;})</td></tr>
+<tr><td class="h"><a id="L307">307</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $kind eq &quot;denied&quot; and $$row{&quot;error&quot;} =~ /$CAPTCHA_SENT/</td></tr>
+<tr><td class="h"><a id="L321">321</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$answered ? :</td></tr>
+<tr><td class="h"><a id="L334">334</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $message and length $message</td></tr>
+<tr><td class="h"><a id="L335">335</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $message =~ /$CAPTCHA_SOLVED/</td></tr>
+<tr><td class="h"><a id="L336">336</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $message =~ /$CAPTCHA_DENIED/</td></tr>
+<tr><td class="h"><a id="L337">337</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $message =~ /$CAPTCHA_SENT/</td></tr>
+<tr><td class="h"><a id="L348">348</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _is_duration($$entry{&quot;duration_ms&quot;})</td></tr>
+<tr><td class="h"><a id="L381">381</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _is_duration($$row{&quot;duration_ms&quot;}) and $$row{&quot;duration_ms&quot;} &gt; 0</td></tr>
+<tr><td class="h"><a id="L391">391</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if scalar @ranked &gt; $SLOWEST_SHOWN</td></tr>
+<tr><td class="h"><a id="L424">424</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $row eq &quot;HASH&quot; and $$row{&quot;time&quot;}</td></tr>
+<tr><td class="h"><a id="L427">427</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $tp and $tp-&gt;epoch &gt;= $start</td></tr>
+<tr><td class="h"><a id="L488">488</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($day_diff &gt; 1)</td></tr>
+<tr><td class="h"><a id="L489">489</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($day_diff &lt; -1)</td></tr>
 </table>
 </body>
 </html>

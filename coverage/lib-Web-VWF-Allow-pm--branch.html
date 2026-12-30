@@ -20,60 +20,79 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">lib/Web/VWF/Allow.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">98.0%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c2">98.1%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L64">64</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $args{&quot;logger&quot;} and defined $args{&quot;log&quot;}</td></tr>
-<tr><td class="h"><a id="L66">66</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $args{&quot;status&quot;}</td></tr>
-<tr><td class="h"><a id="L74">74</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $addr</td></tr>
-<tr><td class="h"><a id="L76">76</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
-<tr><td class="h"><a id="L80">80</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $status{$addr})</td></tr>
-<tr><td class="h"><a id="L82">82</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (time &lt; $expires)</td></tr>
-<tr><td class="h"><a id="L83">83</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L85">85</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $http_status and $args{&quot;info&quot;}</td></tr>
-<tr><td class="h"><a id="L91">91</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L96">96</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $info)</td></tr>
-<tr><td class="h"><a id="L97">97</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger) { }</td></tr>
-<tr><td class="h"><a id="L107">107</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($info-&gt;is_search_engine)</td></tr>
-<tr><td class="h"><a id="L110">110</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _check_parameters($addr, $info, $logger, $args{&quot;config&quot;})</td></tr>
-<tr><td class="h"><a id="L118">118</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;get_cookie(&quot;cookie_name&quot;, &quot;mycustomtrackid&quot;))</td></tr>
-<tr><td class="h"><a id="L122">122</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L135">135</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $agent</td></tr>
-<tr><td class="h"><a id="L139">139</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $match</td></tr>
-<tr><td class="h"><a id="L142">142</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L153">153</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (Web::VWF::Throttle::over_limit(&quot;config&quot;, $config, &quot;info&quot;, $info, &quot;logger&quot;, $logger, &quot;key&quot;, $addr))</td></tr>
-<tr><td class="h"><a id="L171">171</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $addr =~ /^192\.168\./ or $info-&gt;baidu or not defined $lingua</td></tr>
-<tr><td class="h"><a id="L173">173</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$config ? :</td></tr>
-<tr><td class="h"><a id="L174">174</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (&quot;Web::VWF::Blacklist&quot;-&gt;new(&quot;countries&quot;, $countries)-&gt;is_blocked($lingua-&gt;country))</td></tr>
-<tr><td class="h"><a id="L188">188</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($ENV{&quot;REQUEST_METHOD&quot;} // &quot;&quot;) eq &quot;GET&quot;</td></tr>
-<tr><td class="h"><a id="L191">191</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $params and scalar %{$params;}</td></tr>
-<tr><td class="h"><a id="L206">206</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($impact &gt; 0 and $logger)</td></tr>
-<tr><td class="h"><a id="L207">207</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$refuse ? :</td></tr>
-<tr><td class="h"><a id="L208">208</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$refuse ? :</td></tr>
-<tr><td class="h"><a id="L212">212</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($refuse)</td></tr>
-<tr><td class="h"><a id="L217">217</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (grep {$_ eq &quot;/etc/passwd&quot;;} values %{$params;})</td></tr>
-<tr><td class="h"><a id="L218">218</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L234">234</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $referer</td></tr>
-<tr><td class="h"><a id="L238">238</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($referer =~ m[^http://(?:keywords-monitoring-your-success\.com/try\.php|www\.tcsindustry\.com/|free-video-tool\.com/)])</td></tr>
-<tr><td class="h"><a id="L246">246</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (&quot;Data::Validate::URI&quot;-&gt;new-&gt;is_uri($referer))</td></tr>
-<tr><td class="h"><a id="L259">259</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (($ENV{&quot;SCRIPT_URI&quot;} // &quot;&quot;) =~ m[/(?:shell|cmd)\.php$])</td></tr>
-<tr><td class="h"><a id="L272">272</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $cache)</td></tr>
-<tr><td class="h"><a id="L273">273</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $config</td></tr>
-<tr><td class="h"><a id="L279">279</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (grep {$_ eq $wanted;} @{_dshield_list($cache, $logger);})</td></tr>
-<tr><td class="h"><a id="L296">296</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $cached = $cache-&gt;get($today)) { }</td></tr>
+<tr><td class="h"><a id="L66">66</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $args{&quot;logger&quot;} and defined $args{&quot;log&quot;}</td></tr>
+<tr><td class="h"><a id="L68">68</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $args{&quot;status&quot;}</td></tr>
+<tr><td class="h"><a id="L76">76</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $addr</td></tr>
+<tr><td class="h"><a id="L78">78</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $_[0] eq &#39;HASH&#39; ? :</td></tr>
+<tr><td class="h"><a id="L82">82</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $status{$addr})</td></tr>
+<tr><td class="h"><a id="L84">84</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (time &lt; $expires)</td></tr>
+<tr><td class="h"><a id="L85">85</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L87">87</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $http_status and $args{&quot;info&quot;}</td></tr>
+<tr><td class="h"><a id="L93">93</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L98">98</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $info)</td></tr>
+<tr><td class="h"><a id="L99">99</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger) { }</td></tr>
+<tr><td class="h"><a id="L109">109</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($info-&gt;is_search_engine)</td></tr>
+<tr><td class="h"><a id="L112">112</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless _check_parameters($addr, $info, $logger, $args{&quot;config&quot;})</td></tr>
+<tr><td class="h"><a id="L120">120</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;get_cookie(&quot;cookie_name&quot;, &quot;mycustomtrackid&quot;))</td></tr>
+<tr><td class="h"><a id="L124">124</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L137">137</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $agent</td></tr>
+<tr><td class="h"><a id="L141">141</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $match</td></tr>
+<tr><td class="h"><a id="L144">144</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L155">155</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (Web::VWF::Throttle::over_limit(&quot;config&quot;, $config, &quot;info&quot;, $info, &quot;logger&quot;, $logger, &quot;key&quot;, $addr))</td></tr>
+<tr><td class="h"><a id="L173">173</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $addr =~ /^192\.168\./ or $info-&gt;baidu or not defined $lingua</td></tr>
+<tr><td class="h"><a id="L175">175</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$config ? :</td></tr>
+<tr><td class="h"><a id="L176">176</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (&quot;Web::VWF::Blacklist&quot;-&gt;new(&quot;countries&quot;, $countries)-&gt;is_blocked($lingua-&gt;country))</td></tr>
+<tr><td class="h"><a id="L190">190</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($ENV{&quot;REQUEST_METHOD&quot;} // &quot;&quot;) eq &quot;GET&quot;</td></tr>
+<tr><td class="h"><a id="L193">193</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $params and scalar %{$params;}</td></tr>
+<tr><td class="h"><a id="L208">208</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($impact &gt; 0 and $logger)</td></tr>
+<tr><td class="h"><a id="L209">209</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$refuse ? :</td></tr>
+<tr><td class="h"><a id="L210">210</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$refuse ? :</td></tr>
+<tr><td class="h"><a id="L214">214</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($refuse)</td></tr>
+<tr><td class="h"><a id="L219">219</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (grep {$_ eq &quot;/etc/passwd&quot;;} values %{$params;})</td></tr>
+<tr><td class="h"><a id="L220">220</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L236">236</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $referer</td></tr>
+<tr><td class="h"><a id="L240">240</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($referer =~ m[^http://(?:keywords-monitoring-your-success\.com/try\.php|www\.tcsindustry\.com/|free-video-tool\.com/)])</td></tr>
+<tr><td class="h"><a id="L248">248</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (&quot;Data::Validate::URI&quot;-&gt;new-&gt;is_uri($referer))</td></tr>
+<tr><td class="h"><a id="L261">261</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (($ENV{&quot;SCRIPT_URI&quot;} // &quot;&quot;) =~ m[/(?:shell|cmd)\.php$])</td></tr>
+<tr><td class="h"><a id="L274">274</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (defined $cache)</td></tr>
+<tr><td class="h"><a id="L275">275</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $config</td></tr>
+<tr><td class="h"><a id="L281">281</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (grep {$_ eq $wanted;} @{_dshield_list($cache, $logger);})</td></tr>
+<tr><td class="h"><a id="L299">299</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $cached = $cache-&gt;get($today)) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($logger) { }</td></tr>
-<tr><td class="h"><a id="L297">297</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L299">299</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if @ips</td></tr>
-<tr><td class="h"><a id="L301">301</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L311">311</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L319">319</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (my $string = LWP::Simple::WithCache::get($url)) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($logger) { }</td></tr>
-<tr><td class="h"><a id="L328">328</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@ips)</td></tr>
-<tr><td class="h"><a id="L330">330</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
-<tr><td class="h"><a id="L347">347</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $root eq &quot;HASH&quot;</td></tr>
-<tr><td class="h"><a id="L366">366</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $ip =~ /\A[\d.]+\z/</td></tr>
+<tr><td class="h"><a id="L300">300</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L302">302</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if @ips</td></tr>
+<tr><td class="h"><a id="L304">304</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L312">312</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($cache-&gt;get($failed_key))</td></tr>
+<tr><td class="h"><a id="L313">313</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L321">321</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L331">331</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (not $string) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif (not $string =~ /\A\s*(?:&lt;\?xml[^&gt;]*\?&gt;\s*)?(?:&lt;!--.*?--&gt;\s*)*&lt;sources\b/s) { }</td></tr>
+<tr><td class="h"><a id="L342">342</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (eval {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;do {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;my $string = LWP::Simple::WithCache::get($url);
+if (not $string) {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$problem = &quot;Couldn&#39;t download $url&quot;;
+}
+elsif (not $string =~ /\A\s*(?:&lt;\?xml[^&gt;]*\?&gt;\s*)?(?:&lt;!--.*?--&gt;\s*)*&lt;sources\b/s) {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$problem = &quot;DShield sent something other than its feed from $url&quot;;
+}
+else {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;push @ips, map({_normalise_ip($_);} _dshield_addresses(&quot;XML::PP&quot;-&gt;new(&quot;strict&quot;, 1)-&gt;parse($string)));
+}&#11;;
+1
+}
+})</td></tr>
+<tr><td class="h"><a id="L346">346</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@ips) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($problem) { }</td></tr>
+<tr><td class="h"><a id="L348">348</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $logger</td></tr>
+<tr><td class="h"><a id="L351">351</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($logger) { }</td></tr>
+<tr><td class="h"><a id="L372">372</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ref $root eq &quot;HASH&quot;</td></tr>
+<tr><td class="h"><a id="L391">391</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $ip =~ /\A[\d.]+\z/</td></tr>
 </table>
 </body>
 </html>
