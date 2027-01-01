@@ -1254,10 +1254,11 @@ subtest 'Web::VWF::Allow' => sub {
 	my $FEED_IP = '192.0.2.99';
 	my $CACHED_IP = '192.0.2.250';
 	my @DOWNLOADS;
+	my @AGENTS;
 	my $install_mocks = sub {
 		mock 'Web::VWF::Throttle::over_limit' => sub { return $THROTTLED };
 		mock 'CGI::IDS::new' => sub { return Local::IDS->new() };
-		mock 'LWP::Simple::WithCache::get' => sub { push @DOWNLOADS, $_[0]; return $FEED };
+		mock 'LWP::Simple::WithCache::get' => sub { push @DOWNLOADS, $_[0]; push @AGENTS, $LWP::Simple::ua->agent(); return $FEED };
 	};
 	$install_mocks->();
 
@@ -1608,6 +1609,8 @@ subtest 'Web::VWF::Allow' => sub {
 		my $got = $call->($addr->(), cache => $empty);
 		is($got->{result}, 1, 'allowed when not on the downloaded list');
 		is_deeply(\@DOWNLOADS, ['https://secure.dshield.org/api/sources/attacks/100/' . $today->()], 'from the DShield URL for today');
+		is($AGENTS[-1], "Web-VWF/$Web::VWF::Allow::VERSION", 'asked for with our own user agent, as DShield refuses that of LWP');
+		unlike($LWP::Simple::ua->agent(), qr/^Web-VWF/, 'and the shared user agent is put back');
 		is_deeply($empty->{sets}, [[$today->(), $FEED_IP, '1 day']], 'stored for one day, unpadded');
 		seen('Allow::allow: Dshield list downloaded and cached');
 

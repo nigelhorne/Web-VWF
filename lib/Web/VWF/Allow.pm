@@ -19,6 +19,7 @@ use List::Util qw(first);
 use Readonly;
 
 Readonly::Scalar my $DSHIELD_BASE => 'https://secure.dshield.org/api/sources/attacks/100/';
+Readonly::Scalar my $DSHIELD_AGENT => "Web-VWF/$VERSION";	# DShield answers 403 to LWP's own
 Readonly::Scalar my $DSHIELD_CACHE_TIME => '1 day';
 # After a failed download, how long to wait before trying again
 Readonly::Scalar my $DSHIELD_RETRY_TIME => '15 minutes';
@@ -327,7 +328,11 @@ sub _dshield_list {
 	my $problem;
 	local $@;
 	eval {
+		# The user agent is shared with any other LWP::Simple user, so put it back
+		my $previous = $LWP::Simple::ua->agent();
+		$LWP::Simple::ua->agent($DSHIELD_AGENT);
 		my $string = LWP::Simple::WithCache::get($url);
+		$LWP::Simple::ua->agent($previous);
 		if(!$string) {
 			$problem = "Couldn't download $url";
 		} elsif($string !~ /\A\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--.*?-->\s*)*<sources\b/s) {

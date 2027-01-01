@@ -15,6 +15,9 @@ Revision history for Web-VWF
 	module and template to a site together.
 
 	[ Bug Fixes ]
+	- DShield answers "403 Forbidden" to LWP's own user agent, so the list of
+	attacking addresses was never downloaded and "Couldn't download" was logged.
+	Web::VWF::Allow now asks for it as Web-VWF/VERSION.
 	- When DShield sent an HTML page in place of its feed, XML::PP printed one
 	"XML Parsing Error" line to STDERR for each fault in it, which a site that
 	mails its errors sent as an alert.  Web::VWF::Allow now only parses what
