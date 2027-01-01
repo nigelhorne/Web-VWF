@@ -768,7 +768,7 @@ Approximate LCSAJ segments: 31<br>
 </span><span class="">  427: 	my($self, $data) = @_;
 </span><span class="">  428: 
 </span><span class="">  429: 	# Before the first lock the store is being created - see load() above
-</span><span class="survived-2 tooltip" data-tooltip="Return value mutation survived. Add tests asserting exact return values. Boolean logic mutation survived. Add tests covering both true and false paths.">  430: 	return $self-&gt;SUPER::save($data) unless $self-&gt;{&#39;fh&#39;};
+</span><span class="survived-2 tooltip" data-tooltip="Boolean logic mutation survived. Add tests covering both true and false paths. Return value mutation survived. Add tests asserting exact return values.">  430: 	return $self-&gt;SUPER::save($data) unless $self-&gt;{&#39;fh&#39;};
 </span>
 					<details class="mutant-details">
 					<summary>Mutants (Total: 2, Killed: 0, Survived: 2)</summary>
